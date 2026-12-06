@@ -1,0 +1,431 @@
+{
+  "task": "strong passing link: >= 3 completed passes between two teammates in a match",
+  "threshold": 3,
+  "data": "StatsBomb Open Data, 1. Bundesliga 2023/24, all 34 Bayer Leverkusen matches (both teams)",
+  "split": {
+    "train_matches": [
+      3895052,
+      3895060,
+      3895067,
+      3895074,
+      3895086,
+      3895095,
+      3895107,
+      3895113,
+      3895121,
+      3895134,
+      3895139,
+      3895153,
+      3895158,
+      3895167,
+      3895180,
+      3895182,
+      3895194,
+      3895202,
+      3895210,
+      3895220,
+      3895232,
+      3895244
+    ],
+    "val_matches": [
+      3895250,
+      3895258,
+      3895266,
+      3895275,
+      3895286,
+      3895292
+    ],
+    "test_matches": [
+      3895302,
+      3895309,
+      3895320,
+      3895333,
+      3895340,
+      3895348
+    ],
+    "train_graphs": 44,
+    "val_graphs": 12,
+    "test_graphs": 12,
+    "train_pairs": 3806,
+    "test_pairs": 1127,
+    "test_positive_rate": 0.4809228181838989
+  },
+  "node_features": [
+    "passes_per90",
+    "completed_passes_per90",
+    "pass_accuracy",
+    "shots_per90",
+    "xg_per90",
+    "carries_per90",
+    "pressures_per90",
+    "duels_per90",
+    "interceptions_per90",
+    "ball_recoveries_per90",
+    "profile_missing",
+    "pos_x",
+    "pos_y",
+    "grp_GK",
+    "grp_DEF",
+    "grp_MID",
+    "grp_ATT",
+    "minutes_share",
+    "started"
+  ],
+  "variant": "gcn_residual_struct",
+  "variant_selection_val_auc": {
+    "gcn_plain": 0.7930501095309056,
+    "gcn_residual": 0.8524594666977977,
+    "gcn_residual_struct": 0.8630348644769641,
+    "gcn_residual_struct_cn": 0.8607309385322173
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "results": {
+    "gcn": {
+      "roc_auc": {
+        "mean": 0.862444255211783,
+        "std": 0.002341895013265344
+      },
+      "average_precision": {
+        "mean": 0.8578042751686634,
+        "std": 0.0069307258980256655
+      },
+      "spearman_vs_passes": {
+        "mean": 0.7120401908377074,
+        "std": 0.004836886088133937
+      },
+      "n_pairs": {
+        "mean": 1127.0,
+        "std": 0.0
+      },
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      },
+      "log_loss": {
+        "mean": 0.5013987243175506,
+        "std": 0.023380671920559617
+      },
+      "brier": {
+        "mean": 0.15998632907867433,
+        "std": 0.00681027271201975
+      },
+      "best_epoch": {
+        "mean": 52.0,
+        "std": 15.543487382180357
+      },
+      "val_auc": {
+        "mean": 0.8587229863824586,
+        "std": 0.002599684611191067
+      },
+      "per_seed": [
+        {
+          "roc_auc": 0.8611883811145804,
+          "average_precision": 0.8516255275754004,
+          "spearman_vs_passes": 0.7047377118283965,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.46615439653396606,
+          "brier": 0.15185485780239105,
+          "best_epoch": 28,
+          "val_auc": 0.8542277556121713
+        },
+        {
+          "roc_auc": 0.8660800454158388,
+          "average_precision": 0.8641174422996785,
+          "spearman_vs_passes": 0.7162174424778659,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.5347949266433716,
+          "brier": 0.16718891263008118,
+          "best_epoch": 62,
+          "val_auc": 0.8607378056736322
+        },
+        {
+          "roc_auc": 0.8643264894187404,
+          "average_precision": 0.8641646465404547,
+          "spearman_vs_passes": 0.7149767701801426,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.5070298314094543,
+          "brier": 0.16175124049186707,
+          "best_epoch": 70,
+          "val_auc": 0.8606279314109916
+        },
+        {
+          "roc_auc": 0.8602989876052607,
+          "average_precision": 0.847464759866625,
+          "spearman_vs_passes": 0.7078009013514635,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.48652753233909607,
+          "brier": 0.1521374136209488,
+          "best_epoch": 60,
+          "val_auc": 0.8573179692489405
+        },
+        {
+          "roc_auc": 0.8603273725044942,
+          "average_precision": 0.8616489995611586,
+          "spearman_vs_passes": 0.7164681283506686,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.5124869346618652,
+          "brier": 0.1669992208480835,
+          "best_epoch": 40,
+          "val_auc": 0.8607034699665571
+        }
+      ]
+    },
+    "mlp_no_message_passing": {
+      "roc_auc": {
+        "mean": 0.8553701075472293,
+        "std": 0.00452478442732932
+      },
+      "average_precision": {
+        "mean": 0.8511134599103244,
+        "std": 0.00973198442371902
+      },
+      "spearman_vs_passes": {
+        "mean": 0.6999520272496211,
+        "std": 0.010434181240888962
+      },
+      "n_pairs": {
+        "mean": 1127.0,
+        "std": 0.0
+      },
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      },
+      "log_loss": {
+        "mean": 0.4908661901950836,
+        "std": 0.00941037318660933
+      },
+      "brier": {
+        "mean": 0.15887515842914582,
+        "std": 0.003264278784596778
+      },
+      "best_epoch": {
+        "mean": 47.6,
+        "std": 18.44559568027013
+      },
+      "val_auc": {
+        "mean": 0.8606361719806894,
+        "std": 0.0021599366075260155
+      },
+      "per_seed": [
+        {
+          "roc_auc": 0.8486422556533257,
+          "average_precision": 0.8333739270680979,
+          "spearman_vs_passes": 0.6793343097369986,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.5020672082901001,
+          "brier": 0.1598011553287506,
+          "best_epoch": 32,
+          "val_auc": 0.8567411293700773
+        },
+        {
+          "roc_auc": 0.8576591919765351,
+          "average_precision": 0.8600044101226864,
+          "spearman_vs_passes": 0.7046233975133172,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.4937233328819275,
+          "brier": 0.15879260003566742,
+          "best_epoch": 62,
+          "val_auc": 0.8607481063857548
+        },
+        {
+          "roc_auc": 0.8596335194121173,
+          "average_precision": 0.8579255893950166,
+          "spearman_vs_passes": 0.7058926388696115,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.4801620543003082,
+          "brier": 0.155549556016922,
+          "best_epoch": 73,
+          "val_auc": 0.8607618406685849
+        },
+        {
+          "roc_auc": 0.8595609802251869,
+          "average_precision": 0.8481732206086129,
+          "spearman_vs_passes": 0.7074146182304336,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.4794694483280182,
+          "brier": 0.15574170649051666,
+          "best_epoch": 23,
+          "val_auc": 0.8633129837042735
+        },
+        {
+          "roc_auc": 0.8513545904689817,
+          "average_precision": 0.8560901523572085,
+          "spearman_vs_passes": 0.7024951718977451,
+          "n_pairs": 1127,
+          "positive_rate": 0.4809228181838989,
+          "log_loss": 0.4989089071750641,
+          "brier": 0.16449077427387238,
+          "best_epoch": 48,
+          "val_auc": 0.8616167997747577
+        }
+      ]
+    },
+    "feature_cosine": {
+      "roc_auc": {
+        "mean": 0.6247579398870912,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.5806959972746688,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.24204979932409987,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      }
+    },
+    "common_neighbours": {
+      "roc_auc": {
+        "mean": 0.7341896111268805,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.6750686312345465,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.4562222225293995,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      }
+    },
+    "adamic_adar": {
+      "roc_auc": {
+        "mean": 0.7390434288958274,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.7059276254515918,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.4599287740712172,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      }
+    },
+    "pref_attachment": {
+      "roc_auc": {
+        "mean": 0.7842400731699624,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.7551946396017255,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.5900528564467205,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      }
+    },
+    "logreg_pair_topology": {
+      "roc_auc": {
+        "mean": 0.8664711262497239,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.8572406689467587,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.720282558870653,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      },
+      "log_loss": {
+        "mean": 0.46282889853212494,
+        "std": 0.0
+      },
+      "brier": {
+        "mean": 0.1480821436543863,
+        "std": 0.0
+      }
+    },
+    "historical_pair_rate": {
+      "roc_auc": {
+        "mean": 0.6712776358532816,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.6845337927233381,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.3455750842005505,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      },
+      "coverage": 0.7231588287488908
+    },
+    "gcn_ensemble": {
+      "roc_auc": {
+        "mean": 0.8729933453180686,
+        "std": 0.0
+      },
+      "average_precision": {
+        "mean": 0.8686860201522215,
+        "std": 0.0
+      },
+      "spearman_vs_passes": {
+        "mean": 0.7304390411342659,
+        "std": 0.0
+      },
+      "n_pairs": 1127,
+      "positive_rate": {
+        "mean": 0.4809228181838989,
+        "std": 0.0
+      },
+      "log_loss": {
+        "mean": 0.4667308032512665,
+        "std": 0.0
+      },
+      "brier": {
+        "mean": 0.1507035344839096,
+        "std": 0.0
+      }
+    }
+  },
+  "runtime_seconds": 165.9
+}

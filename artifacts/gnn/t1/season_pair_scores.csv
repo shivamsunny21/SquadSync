@@ -1,0 +1,1371 @@
+team,player_u_id,player_v_id,player_u,player_v,gcn_strong_link_prob,passes_per_match_together,matches_together,status
+Augsburg,3428,6874,Tomáš Koubek,Ermedin Demirović,0.5855,1.0,1,observed
+Augsburg,3428,8245,Tomáš Koubek,Felix Uduokhai,0.9991,11.0,1,observed
+Augsburg,3428,8318,Tomáš Koubek,Jeffrey Gouweleeuw,0.9994,14.0,1,observed
+Augsburg,3428,9198,Tomáš Koubek,Niklas Dorsch,0.9861,1.0,1,observed
+Augsburg,3428,9221,Tomáš Koubek,Phillip Tietz,0.6582,4.0,1,observed
+Augsburg,3428,12411,Tomáš Koubek,Arne Maier,0.6773,0.0,1,observed
+Augsburg,3428,16027,Tomáš Koubek,Kevin Mbabu,0.7315,0.0,0,never played together
+Augsburg,3428,24442,Tomáš Koubek,Mads Pedersen,0.9893,3.0,1,observed
+Augsburg,3428,25118,Tomáš Koubek,Iago Amaral Borduchi,0.9471,4.0,1,observed
+Augsburg,3428,37005,Tomáš Koubek,Finn Dahmen,1.0,0.0,0,never played together
+Augsburg,6874,8245,Ermedin Demirović,Felix Uduokhai,0.8707,1.0,2,observed
+Augsburg,6874,8318,Ermedin Demirović,Jeffrey Gouweleeuw,0.9195,0.5,2,observed
+Augsburg,6874,9198,Ermedin Demirović,Niklas Dorsch,0.9375,1.5,2,observed
+Augsburg,6874,9221,Ermedin Demirović,Phillip Tietz,0.9979,7.0,2,observed
+Augsburg,6874,12411,Ermedin Demirović,Arne Maier,0.9953,3.5,2,observed
+Augsburg,6874,16027,Ermedin Demirović,Kevin Mbabu,0.9967,0.0,1,observed
+Augsburg,6874,24442,Ermedin Demirović,Mads Pedersen,0.9501,5.0,1,observed
+Augsburg,6874,25118,Ermedin Demirović,Iago Amaral Borduchi,0.8844,3.0,2,observed
+Augsburg,6874,37005,Ermedin Demirović,Finn Dahmen,0.6046,3.0,1,observed
+Augsburg,8245,8318,Felix Uduokhai,Jeffrey Gouweleeuw,0.982,8.0,2,observed
+Augsburg,8245,9198,Felix Uduokhai,Niklas Dorsch,0.9969,12.5,2,observed
+Augsburg,8245,9221,Felix Uduokhai,Phillip Tietz,0.8891,2.0,2,observed
+Augsburg,8245,12411,Felix Uduokhai,Arne Maier,0.8866,0.5,2,observed
+Augsburg,8245,16027,Felix Uduokhai,Kevin Mbabu,0.5759,0.0,1,observed
+Augsburg,8245,24442,Felix Uduokhai,Mads Pedersen,0.9584,2.0,1,observed
+Augsburg,8245,25118,Felix Uduokhai,Iago Amaral Borduchi,0.9944,11.5,2,observed
+Augsburg,8245,37005,Felix Uduokhai,Finn Dahmen,0.9994,18.0,1,observed
+Augsburg,8318,9198,Jeffrey Gouweleeuw,Niklas Dorsch,0.9988,10.0,2,observed
+Augsburg,8318,9221,Jeffrey Gouweleeuw,Phillip Tietz,0.9189,1.5,2,observed
+Augsburg,8318,12411,Jeffrey Gouweleeuw,Arne Maier,0.948,6.5,2,observed
+Augsburg,8318,16027,Jeffrey Gouweleeuw,Kevin Mbabu,0.7686,6.0,1,observed
+Augsburg,8318,24442,Jeffrey Gouweleeuw,Mads Pedersen,0.9838,22.0,1,observed
+Augsburg,8318,25118,Jeffrey Gouweleeuw,Iago Amaral Borduchi,0.9578,2.0,2,observed
+Augsburg,8318,37005,Jeffrey Gouweleeuw,Finn Dahmen,0.9997,8.0,1,observed
+Augsburg,9198,9221,Niklas Dorsch,Phillip Tietz,0.9766,2.0,2,observed
+Augsburg,9198,12411,Niklas Dorsch,Arne Maier,0.9924,6.0,2,observed
+Augsburg,9198,16027,Niklas Dorsch,Kevin Mbabu,0.8026,3.0,1,observed
+Augsburg,9198,24442,Niklas Dorsch,Mads Pedersen,0.9866,8.0,1,observed
+Augsburg,9198,25118,Niklas Dorsch,Iago Amaral Borduchi,0.9912,4.5,2,observed
+Augsburg,9198,37005,Niklas Dorsch,Finn Dahmen,0.9898,3.0,1,observed
+Augsburg,9221,12411,Phillip Tietz,Arne Maier,0.9966,5.0,2,observed
+Augsburg,9221,16027,Phillip Tietz,Kevin Mbabu,0.9461,1.0,1,observed
+Augsburg,9221,24442,Phillip Tietz,Mads Pedersen,0.9248,5.0,1,observed
+Augsburg,9221,25118,Phillip Tietz,Iago Amaral Borduchi,0.9248,3.5,2,observed
+Augsburg,9221,37005,Phillip Tietz,Finn Dahmen,0.6827,6.0,1,observed
+Augsburg,12411,16027,Arne Maier,Kevin Mbabu,0.9607,1.0,1,observed
+Augsburg,12411,24442,Arne Maier,Mads Pedersen,0.9142,18.0,1,observed
+Augsburg,12411,25118,Arne Maier,Iago Amaral Borduchi,0.9176,1.5,2,observed
+Augsburg,12411,37005,Arne Maier,Finn Dahmen,0.7047,1.0,1,observed
+Augsburg,16027,24442,Kevin Mbabu,Mads Pedersen,0.8577,0.0,0,never played together
+Augsburg,16027,25118,Kevin Mbabu,Iago Amaral Borduchi,0.5783,0.0,1,observed
+Augsburg,16027,37005,Kevin Mbabu,Finn Dahmen,0.8102,2.0,1,observed
+Augsburg,24442,25118,Mads Pedersen,Iago Amaral Borduchi,0.9551,1.0,1,observed
+Augsburg,24442,37005,Mads Pedersen,Finn Dahmen,0.9947,0.0,0,never played together
+Augsburg,25118,37005,Iago Amaral Borduchi,Finn Dahmen,0.9457,2.0,1,observed
+Bayer Leverkusen,3500,7044,Granit Xhaka,Patrik Schick,0.9996,3.33,18,observed
+Bayer Leverkusen,3500,8221,Granit Xhaka,Jonathan Tah,1.0,24.1,29,observed
+Bayer Leverkusen,3500,8403,Granit Xhaka,Nadiem Amiri,1.0,33.0,1,observed
+Bayer Leverkusen,3500,8667,Granit Xhaka,Lukáš Hrádecký,0.9973,4.53,32,observed
+Bayer Leverkusen,3500,8804,Granit Xhaka,Jonas Hofmann,1.0,12.93,30,observed
+Bayer Leverkusen,3500,9195,Granit Xhaka,Robert Andrich,1.0,19.26,23,observed
+Bayer Leverkusen,3500,10336,Granit Xhaka,Alejandro Grimaldo García,0.9999,18.31,29,observed
+Bayer Leverkusen,3500,11391,Granit Xhaka,Borja Iglesias Quintas,0.9981,3.29,7,observed
+Bayer Leverkusen,3500,27133,Granit Xhaka,Odilon Kossonou,1.0,16.2,20,observed
+Bayer Leverkusen,3500,28239,Granit Xhaka,Adam Hložek,0.9999,3.45,11,observed
+Bayer Leverkusen,3500,28268,Granit Xhaka,Exequiel Alejandro Palacios,1.0,40.1,20,observed
+Bayer Leverkusen,3500,30606,Granit Xhaka,Edmond Fayçal Tapsoba,1.0,26.78,23,observed
+Bayer Leverkusen,3500,32289,Granit Xhaka,Victor Okoh Boniface,0.994,4.43,21,observed
+Bayer Leverkusen,3500,32712,Granit Xhaka,Jeremie Frimpong,1.0,7.9,29,observed
+Bayer Leverkusen,3500,33401,Granit Xhaka,Amine Adli,0.9998,5.7,20,observed
+Bayer Leverkusen,3500,38004,Granit Xhaka,Piero Martín Hincapié Reyna,1.0,18.7,23,observed
+Bayer Leverkusen,3500,40724,Granit Xhaka,Florian Wirtz,1.0,19.52,31,observed
+Bayer Leverkusen,3500,41411,Granit Xhaka,Nathan Tella,0.9999,4.05,19,observed
+Bayer Leverkusen,3500,46046,Granit Xhaka,Matěj Kovář,0.9931,3.0,1,observed
+Bayer Leverkusen,3500,49337,Granit Xhaka,Josip Stanišić,1.0,17.94,17,observed
+Bayer Leverkusen,3500,196651,Granit Xhaka,Arthur Augusto de Matos Soares,0.9994,10.5,4,observed
+Bayer Leverkusen,7044,8221,Patrik Schick,Jonathan Tah,0.8581,1.0,16,observed
+Bayer Leverkusen,7044,8403,Patrik Schick,Nadiem Amiri,0.9995,9.0,1,observed
+Bayer Leverkusen,7044,8667,Patrik Schick,Lukáš Hrádecký,0.6147,0.89,18,observed
+Bayer Leverkusen,7044,8804,Patrik Schick,Jonas Hofmann,0.9983,2.58,12,observed
+Bayer Leverkusen,7044,9195,Patrik Schick,Robert Andrich,0.9957,2.23,13,observed
+Bayer Leverkusen,7044,10336,Patrik Schick,Alejandro Grimaldo García,0.9994,3.56,16,observed
+Bayer Leverkusen,7044,11391,Patrik Schick,Borja Iglesias Quintas,0.9876,1.0,1,observed
+Bayer Leverkusen,7044,27133,Patrik Schick,Odilon Kossonou,0.9369,1.22,9,observed
+Bayer Leverkusen,7044,28239,Patrik Schick,Adam Hložek,0.9898,1.4,5,observed
+Bayer Leverkusen,7044,28268,Patrik Schick,Exequiel Alejandro Palacios,0.9998,3.11,9,observed
+Bayer Leverkusen,7044,30606,Patrik Schick,Edmond Fayçal Tapsoba,0.9818,1.5,12,observed
+Bayer Leverkusen,7044,32289,Patrik Schick,Victor Okoh Boniface,0.9957,0.67,3,observed
+Bayer Leverkusen,7044,32712,Patrik Schick,Jeremie Frimpong,0.9895,2.38,16,observed
+Bayer Leverkusen,7044,33401,Patrik Schick,Amine Adli,0.9988,1.83,6,observed
+Bayer Leverkusen,7044,38004,Patrik Schick,Piero Martín Hincapié Reyna,0.9482,1.33,15,observed
+Bayer Leverkusen,7044,40724,Patrik Schick,Florian Wirtz,1.0,4.56,16,observed
+Bayer Leverkusen,7044,41411,Patrik Schick,Nathan Tella,0.9848,1.67,9,observed
+Bayer Leverkusen,7044,46046,Patrik Schick,Matěj Kovář,0.5852,1.0,1,observed
+Bayer Leverkusen,7044,49337,Patrik Schick,Josip Stanišić,0.9824,2.5,12,observed
+Bayer Leverkusen,7044,196651,Patrik Schick,Arthur Augusto de Matos Soares,0.9699,5.0,2,observed
+Bayer Leverkusen,8221,8403,Jonathan Tah,Nadiem Amiri,0.9998,0.0,0,never played together
+Bayer Leverkusen,8221,8667,Jonathan Tah,Lukáš Hrádecký,0.9996,5.45,31,observed
+Bayer Leverkusen,8221,8804,Jonathan Tah,Jonas Hofmann,0.9993,6.46,28,observed
+Bayer Leverkusen,8221,9195,Jonathan Tah,Robert Andrich,0.9999,13.86,21,observed
+Bayer Leverkusen,8221,10336,Jonathan Tah,Alejandro Grimaldo García,0.9899,4.7,30,observed
+Bayer Leverkusen,8221,11391,Jonathan Tah,Borja Iglesias Quintas,0.7937,1.57,7,observed
+Bayer Leverkusen,8221,27133,Jonathan Tah,Odilon Kossonou,0.9999,22.3,20,observed
+Bayer Leverkusen,8221,28239,Jonathan Tah,Adam Hložek,0.9657,1.11,9,observed
+Bayer Leverkusen,8221,28268,Jonathan Tah,Exequiel Alejandro Palacios,0.9999,17.32,22,observed
+Bayer Leverkusen,8221,30606,Jonathan Tah,Edmond Fayçal Tapsoba,0.9998,21.58,24,observed
+Bayer Leverkusen,8221,32289,Jonathan Tah,Victor Okoh Boniface,0.7264,0.7,20,observed
+Bayer Leverkusen,8221,32712,Jonathan Tah,Jeremie Frimpong,0.9746,2.82,28,observed
+Bayer Leverkusen,8221,33401,Jonathan Tah,Amine Adli,0.9656,0.76,21,observed
+Bayer Leverkusen,8221,38004,Jonathan Tah,Piero Martín Hincapié Reyna,0.9978,20.2,20,observed
+Bayer Leverkusen,8221,40724,Jonathan Tah,Florian Wirtz,0.9986,5.61,28,observed
+Bayer Leverkusen,8221,41411,Jonathan Tah,Nathan Tella,0.927,2.29,17,observed
+Bayer Leverkusen,8221,46046,Jonathan Tah,Matěj Kovář,0.999,0.0,0,never played together
+Bayer Leverkusen,8221,49337,Jonathan Tah,Josip Stanišić,0.9999,18.6,15,observed
+Bayer Leverkusen,8221,196651,Jonathan Tah,Arthur Augusto de Matos Soares,0.97,1.67,3,observed
+Bayer Leverkusen,8403,8667,Nadiem Amiri,Lukáš Hrádecký,0.9711,0.0,0,never played together
+Bayer Leverkusen,8403,8804,Nadiem Amiri,Jonas Hofmann,0.9998,18.0,1,observed
+Bayer Leverkusen,8403,9195,Nadiem Amiri,Robert Andrich,0.9999,28.0,1,observed
+Bayer Leverkusen,8403,10336,Nadiem Amiri,Alejandro Grimaldo García,0.9999,8.0,1,observed
+Bayer Leverkusen,8403,11391,Nadiem Amiri,Borja Iglesias Quintas,0.9983,0.0,0,never played together
+Bayer Leverkusen,8403,27133,Nadiem Amiri,Odilon Kossonou,0.9995,0.0,0,never played together
+Bayer Leverkusen,8403,28239,Nadiem Amiri,Adam Hložek,0.9988,0.0,0,never played together
+Bayer Leverkusen,8403,28268,Nadiem Amiri,Exequiel Alejandro Palacios,1.0,0.0,0,never played together
+Bayer Leverkusen,8403,30606,Nadiem Amiri,Edmond Fayçal Tapsoba,0.9999,0.0,0,never played together
+Bayer Leverkusen,8403,32289,Nadiem Amiri,Victor Okoh Boniface,0.9973,0.0,0,never played together
+Bayer Leverkusen,8403,32712,Nadiem Amiri,Jeremie Frimpong,0.998,6.0,1,observed
+Bayer Leverkusen,8403,33401,Nadiem Amiri,Amine Adli,0.9998,0.0,0,never played together
+Bayer Leverkusen,8403,38004,Nadiem Amiri,Piero Martín Hincapié Reyna,0.9999,24.0,1,observed
+Bayer Leverkusen,8403,40724,Nadiem Amiri,Florian Wirtz,0.9999,9.0,1,observed
+Bayer Leverkusen,8403,41411,Nadiem Amiri,Nathan Tella,0.9957,0.0,0,never played together
+Bayer Leverkusen,8403,46046,Nadiem Amiri,Matěj Kovář,0.9731,0.0,1,observed
+Bayer Leverkusen,8403,49337,Nadiem Amiri,Josip Stanišić,0.9997,19.0,1,observed
+Bayer Leverkusen,8403,196651,Nadiem Amiri,Arthur Augusto de Matos Soares,0.9996,0.0,0,never played together
+Bayer Leverkusen,8667,8804,Lukáš Hrádecký,Jonas Hofmann,0.8439,1.27,30,observed
+Bayer Leverkusen,8667,9195,Lukáš Hrádecký,Robert Andrich,0.9914,1.92,24,observed
+Bayer Leverkusen,8667,10336,Lukáš Hrádecký,Alejandro Grimaldo García,0.8558,1.84,32,observed
+Bayer Leverkusen,8667,11391,Lukáš Hrádecký,Borja Iglesias Quintas,0.5853,0.29,7,observed
+Bayer Leverkusen,8667,27133,Lukáš Hrádecký,Odilon Kossonou,0.9994,4.86,21,observed
+Bayer Leverkusen,8667,28239,Lukáš Hrádecký,Adam Hložek,0.7038,0.38,13,observed
+Bayer Leverkusen,8667,28268,Lukáš Hrádecký,Exequiel Alejandro Palacios,0.9841,2.25,24,observed
+Bayer Leverkusen,8667,30606,Lukáš Hrádecký,Edmond Fayçal Tapsoba,0.9991,8.32,25,observed
+Bayer Leverkusen,8667,32289,Lukáš Hrádecký,Victor Okoh Boniface,0.5574,1.22,23,observed
+Bayer Leverkusen,8667,32712,Lukáš Hrádecký,Jeremie Frimpong,0.8282,1.03,30,observed
+Bayer Leverkusen,8667,33401,Lukáš Hrádecký,Amine Adli,0.6424,0.45,22,observed
+Bayer Leverkusen,8667,38004,Lukáš Hrádecký,Piero Martín Hincapié Reyna,0.996,5.57,23,observed
+Bayer Leverkusen,8667,40724,Lukáš Hrádecký,Florian Wirtz,0.7332,0.52,31,observed
+Bayer Leverkusen,8667,41411,Lukáš Hrádecký,Nathan Tella,0.732,0.3,20,observed
+Bayer Leverkusen,8667,46046,Lukáš Hrádecký,Matěj Kovář,1.0,0.0,0,never played together
+Bayer Leverkusen,8667,49337,Lukáš Hrádecký,Josip Stanišić,0.9978,5.24,17,observed
+Bayer Leverkusen,8667,196651,Lukáš Hrádecký,Arthur Augusto de Matos Soares,0.896,1.25,4,observed
+Bayer Leverkusen,8804,9195,Jonas Hofmann,Robert Andrich,0.9999,7.5,20,observed
+Bayer Leverkusen,8804,10336,Jonas Hofmann,Alejandro Grimaldo García,0.9984,6.83,29,observed
+Bayer Leverkusen,8804,11391,Jonas Hofmann,Borja Iglesias Quintas,0.9957,1.33,3,observed
+Bayer Leverkusen,8804,27133,Jonas Hofmann,Odilon Kossonou,0.9998,14.42,19,observed
+Bayer Leverkusen,8804,28239,Jonas Hofmann,Adam Hložek,0.9998,2.2,5,observed
+Bayer Leverkusen,8804,28268,Jonas Hofmann,Exequiel Alejandro Palacios,0.9999,12.09,22,observed
+Bayer Leverkusen,8804,30606,Jonas Hofmann,Edmond Fayçal Tapsoba,0.9989,6.57,23,observed
+Bayer Leverkusen,8804,32289,Jonas Hofmann,Victor Okoh Boniface,0.996,4.24,17,observed
+Bayer Leverkusen,8804,32712,Jonas Hofmann,Jeremie Frimpong,1.0,10.89,28,observed
+Bayer Leverkusen,8804,33401,Jonas Hofmann,Amine Adli,0.999,3.25,12,observed
+Bayer Leverkusen,8804,38004,Jonas Hofmann,Piero Martín Hincapié Reyna,0.995,2.22,18,observed
+Bayer Leverkusen,8804,40724,Jonas Hofmann,Florian Wirtz,1.0,8.5,26,observed
+Bayer Leverkusen,8804,41411,Jonas Hofmann,Nathan Tella,0.9999,3.7,10,observed
+Bayer Leverkusen,8804,46046,Jonas Hofmann,Matěj Kovář,0.7603,1.0,1,observed
+Bayer Leverkusen,8804,49337,Jonas Hofmann,Josip Stanišić,1.0,10.43,14,observed
+Bayer Leverkusen,8804,196651,Jonas Hofmann,Arthur Augusto de Matos Soares,0.9757,2.5,4,observed
+Bayer Leverkusen,9195,10336,Robert Andrich,Alejandro Grimaldo García,0.9996,7.21,24,observed
+Bayer Leverkusen,9195,11391,Robert Andrich,Borja Iglesias Quintas,0.9864,1.83,6,observed
+Bayer Leverkusen,9195,27133,Robert Andrich,Odilon Kossonou,1.0,13.14,14,observed
+Bayer Leverkusen,9195,28239,Robert Andrich,Adam Hložek,0.999,1.55,11,observed
+Bayer Leverkusen,9195,28268,Robert Andrich,Exequiel Alejandro Palacios,1.0,13.1,10,observed
+Bayer Leverkusen,9195,30606,Robert Andrich,Edmond Fayçal Tapsoba,0.9999,12.17,18,observed
+Bayer Leverkusen,9195,32289,Robert Andrich,Victor Okoh Boniface,0.9636,1.71,14,observed
+Bayer Leverkusen,9195,32712,Robert Andrich,Jeremie Frimpong,0.9998,3.82,17,observed
+Bayer Leverkusen,9195,33401,Robert Andrich,Amine Adli,0.9987,4.21,14,observed
+Bayer Leverkusen,9195,38004,Robert Andrich,Piero Martín Hincapié Reyna,0.9997,15.06,18,observed
+Bayer Leverkusen,9195,40724,Robert Andrich,Florian Wirtz,0.9999,8.35,20,observed
+Bayer Leverkusen,9195,41411,Robert Andrich,Nathan Tella,0.9992,1.73,15,observed
+Bayer Leverkusen,9195,46046,Robert Andrich,Matěj Kovář,0.9788,3.0,1,observed
+Bayer Leverkusen,9195,49337,Robert Andrich,Josip Stanišić,1.0,13.27,15,observed
+Bayer Leverkusen,9195,196651,Robert Andrich,Arthur Augusto de Matos Soares,0.9977,4.0,4,observed
+Bayer Leverkusen,10336,11391,Alejandro Grimaldo García,Borja Iglesias Quintas,0.9985,2.71,7,observed
+Bayer Leverkusen,10336,27133,Alejandro Grimaldo García,Odilon Kossonou,0.9613,1.79,19,observed
+Bayer Leverkusen,10336,28239,Alejandro Grimaldo García,Adam Hložek,0.9952,3.08,12,observed
+Bayer Leverkusen,10336,28268,Alejandro Grimaldo García,Exequiel Alejandro Palacios,1.0,13.22,23,observed
+Bayer Leverkusen,10336,30606,Alejandro Grimaldo García,Edmond Fayçal Tapsoba,0.9987,16.75,24,observed
+Bayer Leverkusen,10336,32289,Alejandro Grimaldo García,Victor Okoh Boniface,0.9995,4.9,20,observed
+Bayer Leverkusen,10336,32712,Alejandro Grimaldo García,Jeremie Frimpong,0.8812,1.3,30,observed
+Bayer Leverkusen,10336,33401,Alejandro Grimaldo García,Amine Adli,0.9999,7.7,20,observed
+Bayer Leverkusen,10336,38004,Alejandro Grimaldo García,Piero Martín Hincapié Reyna,0.9995,29.7,20,observed
+Bayer Leverkusen,10336,40724,Alejandro Grimaldo García,Florian Wirtz,1.0,17.61,31,observed
+Bayer Leverkusen,10336,41411,Alejandro Grimaldo García,Nathan Tella,0.8487,1.94,16,observed
+Bayer Leverkusen,10336,46046,Alejandro Grimaldo García,Matěj Kovář,0.8482,4.0,1,observed
+Bayer Leverkusen,10336,49337,Alejandro Grimaldo García,Josip Stanišić,0.9763,1.94,17,observed
+Bayer Leverkusen,10336,196651,Alejandro Grimaldo García,Arthur Augusto de Matos Soares,0.9996,0.33,3,observed
+Bayer Leverkusen,11391,27133,Borja Iglesias Quintas,Odilon Kossonou,0.8663,2.0,1,observed
+Bayer Leverkusen,11391,28239,Borja Iglesias Quintas,Adam Hložek,0.9867,3.0,2,observed
+Bayer Leverkusen,11391,28268,Borja Iglesias Quintas,Exequiel Alejandro Palacios,0.9994,1.0,2,observed
+Bayer Leverkusen,11391,30606,Borja Iglesias Quintas,Edmond Fayçal Tapsoba,0.9584,0.5,4,observed
+Bayer Leverkusen,11391,32289,Borja Iglesias Quintas,Victor Okoh Boniface,0.9967,0.0,0,never played together
+Bayer Leverkusen,11391,32712,Borja Iglesias Quintas,Jeremie Frimpong,0.9858,1.5,2,observed
+Bayer Leverkusen,11391,33401,Borja Iglesias Quintas,Amine Adli,0.9978,1.17,6,observed
+Bayer Leverkusen,11391,38004,Borja Iglesias Quintas,Piero Martín Hincapié Reyna,0.9249,3.75,4,observed
+Bayer Leverkusen,11391,40724,Borja Iglesias Quintas,Florian Wirtz,0.9999,3.83,6,observed
+Bayer Leverkusen,11391,41411,Borja Iglesias Quintas,Nathan Tella,0.9836,2.0,5,observed
+Bayer Leverkusen,11391,46046,Borja Iglesias Quintas,Matěj Kovář,0.5531,0.0,0,never played together
+Bayer Leverkusen,11391,49337,Borja Iglesias Quintas,Josip Stanišić,0.9538,0.67,6,observed
+Bayer Leverkusen,11391,196651,Borja Iglesias Quintas,Arthur Augusto de Matos Soares,0.9555,0.0,1,observed
+Bayer Leverkusen,27133,28239,Odilon Kossonou,Adam Hložek,0.9939,1.38,8,observed
+Bayer Leverkusen,27133,28268,Odilon Kossonou,Exequiel Alejandro Palacios,0.9998,14.06,18,observed
+Bayer Leverkusen,27133,30606,Odilon Kossonou,Edmond Fayçal Tapsoba,0.9997,9.72,18,observed
+Bayer Leverkusen,27133,32289,Odilon Kossonou,Victor Okoh Boniface,0.7456,1.35,20,observed
+Bayer Leverkusen,27133,32712,Odilon Kossonou,Jeremie Frimpong,0.9963,16.3,20,observed
+Bayer Leverkusen,27133,33401,Odilon Kossonou,Amine Adli,0.9735,1.93,14,observed
+Bayer Leverkusen,27133,38004,Odilon Kossonou,Piero Martín Hincapié Reyna,0.9985,2.83,12,observed
+Bayer Leverkusen,27133,40724,Odilon Kossonou,Florian Wirtz,0.9982,5.68,19,observed
+Bayer Leverkusen,27133,41411,Odilon Kossonou,Nathan Tella,0.9888,5.5,12,observed
+Bayer Leverkusen,27133,46046,Odilon Kossonou,Matěj Kovář,0.9989,0.0,0,never played together
+Bayer Leverkusen,27133,49337,Odilon Kossonou,Josip Stanišić,1.0,9.33,3,observed
+Bayer Leverkusen,27133,196651,Odilon Kossonou,Arthur Augusto de Matos Soares,0.9391,1.25,4,observed
+Bayer Leverkusen,28239,28268,Adam Hložek,Exequiel Alejandro Palacios,0.9995,3.33,6,observed
+Bayer Leverkusen,28239,30606,Adam Hložek,Edmond Fayçal Tapsoba,0.9891,1.57,7,observed
+Bayer Leverkusen,28239,32289,Adam Hložek,Victor Okoh Boniface,0.9968,1.67,3,observed
+Bayer Leverkusen,28239,32712,Adam Hložek,Jeremie Frimpong,0.9998,2.8,5,observed
+Bayer Leverkusen,28239,33401,Adam Hložek,Amine Adli,0.9963,1.25,4,observed
+Bayer Leverkusen,28239,38004,Adam Hložek,Piero Martín Hincapié Reyna,0.9462,2.1,10,observed
+Bayer Leverkusen,28239,40724,Adam Hložek,Florian Wirtz,0.9999,3.5,6,observed
+Bayer Leverkusen,28239,41411,Adam Hložek,Nathan Tella,0.9995,1.22,9,observed
+Bayer Leverkusen,28239,46046,Adam Hložek,Matěj Kovář,0.6273,0.0,1,observed
+Bayer Leverkusen,28239,49337,Adam Hložek,Josip Stanišić,0.9988,2.57,7,observed
+Bayer Leverkusen,28239,196651,Adam Hložek,Arthur Augusto de Matos Soares,0.9166,5.5,2,observed
+Bayer Leverkusen,28268,30606,Exequiel Alejandro Palacios,Edmond Fayçal Tapsoba,1.0,20.68,19,observed
+Bayer Leverkusen,28268,32289,Exequiel Alejandro Palacios,Victor Okoh Boniface,0.999,6.06,18,observed
+Bayer Leverkusen,28268,32712,Exequiel Alejandro Palacios,Jeremie Frimpong,0.9984,7.0,22,observed
+Bayer Leverkusen,28268,33401,Exequiel Alejandro Palacios,Amine Adli,1.0,4.46,13,observed
+Bayer Leverkusen,28268,38004,Exequiel Alejandro Palacios,Piero Martín Hincapié Reyna,1.0,19.0,9,observed
+Bayer Leverkusen,28268,40724,Exequiel Alejandro Palacios,Florian Wirtz,1.0,18.68,22,observed
+Bayer Leverkusen,28268,41411,Exequiel Alejandro Palacios,Nathan Tella,0.996,3.0,7,observed
+Bayer Leverkusen,28268,46046,Exequiel Alejandro Palacios,Matěj Kovář,0.9777,0.0,0,never played together
+Bayer Leverkusen,28268,49337,Exequiel Alejandro Palacios,Josip Stanišić,0.9999,13.14,7,observed
+Bayer Leverkusen,28268,196651,Exequiel Alejandro Palacios,Arthur Augusto de Matos Soares,1.0,7.5,2,observed
+Bayer Leverkusen,30606,32289,Edmond Fayçal Tapsoba,Victor Okoh Boniface,0.9097,3.75,20,observed
+Bayer Leverkusen,30606,32712,Edmond Fayçal Tapsoba,Jeremie Frimpong,0.9349,2.5,22,observed
+Bayer Leverkusen,30606,33401,Edmond Fayçal Tapsoba,Amine Adli,0.9968,4.6,15,observed
+Bayer Leverkusen,30606,38004,Edmond Fayçal Tapsoba,Piero Martín Hincapié Reyna,0.9998,6.58,12,observed
+Bayer Leverkusen,30606,40724,Edmond Fayçal Tapsoba,Florian Wirtz,0.9996,8.09,23,observed
+Bayer Leverkusen,30606,41411,Edmond Fayçal Tapsoba,Nathan Tella,0.8964,1.58,12,observed
+Bayer Leverkusen,30606,46046,Edmond Fayçal Tapsoba,Matěj Kovář,0.9988,0.0,0,never played together
+Bayer Leverkusen,30606,49337,Edmond Fayçal Tapsoba,Josip Stanišić,0.9997,11.09,11,observed
+Bayer Leverkusen,30606,196651,Edmond Fayçal Tapsoba,Arthur Augusto de Matos Soares,0.9979,10.25,4,observed
+Bayer Leverkusen,32289,32712,Victor Okoh Boniface,Jeremie Frimpong,0.9949,3.0,21,observed
+Bayer Leverkusen,32289,33401,Victor Okoh Boniface,Amine Adli,0.9991,2.6,10,observed
+Bayer Leverkusen,32289,38004,Victor Okoh Boniface,Piero Martín Hincapié Reyna,0.9007,2.0,6,observed
+Bayer Leverkusen,32289,40724,Victor Okoh Boniface,Florian Wirtz,1.0,7.95,20,observed
+Bayer Leverkusen,32289,41411,Victor Okoh Boniface,Nathan Tella,0.9959,1.6,5,observed
+Bayer Leverkusen,32289,46046,Victor Okoh Boniface,Matěj Kovář,0.5017,0.0,0,never played together
+Bayer Leverkusen,32289,49337,Victor Okoh Boniface,Josip Stanišić,0.883,1.17,6,observed
+Bayer Leverkusen,32289,196651,Victor Okoh Boniface,Arthur Augusto de Matos Soares,0.9702,2.33,3,observed
+Bayer Leverkusen,32712,33401,Jeremie Frimpong,Amine Adli,0.9893,3.0,11,observed
+Bayer Leverkusen,32712,38004,Jeremie Frimpong,Piero Martín Hincapié Reyna,0.8772,0.39,18,observed
+Bayer Leverkusen,32712,40724,Jeremie Frimpong,Florian Wirtz,0.9997,6.23,30,observed
+Bayer Leverkusen,32712,41411,Jeremie Frimpong,Nathan Tella,0.9999,2.5,2,observed
+Bayer Leverkusen,32712,46046,Jeremie Frimpong,Matěj Kovář,0.7366,3.0,1,observed
+Bayer Leverkusen,32712,49337,Jeremie Frimpong,Josip Stanišić,0.9995,14.09,11,observed
+Bayer Leverkusen,32712,196651,Jeremie Frimpong,Arthur Augusto de Matos Soares,0.6698,0.0,0,never played together
+Bayer Leverkusen,33401,38004,Amine Adli,Piero Martín Hincapié Reyna,0.9963,3.92,12,observed
+Bayer Leverkusen,33401,40724,Amine Adli,Florian Wirtz,1.0,10.5,12,observed
+Bayer Leverkusen,33401,41411,Amine Adli,Nathan Tella,0.9849,0.85,13,observed
+Bayer Leverkusen,33401,46046,Amine Adli,Matěj Kovář,0.5939,0.0,0,never played together
+Bayer Leverkusen,33401,49337,Amine Adli,Josip Stanišić,0.9916,1.62,8,observed
+Bayer Leverkusen,33401,196651,Amine Adli,Arthur Augusto de Matos Soares,0.9977,1.0,1,observed
+Bayer Leverkusen,38004,40724,Piero Martín Hincapié Reyna,Florian Wirtz,0.9998,7.68,19,observed
+Bayer Leverkusen,38004,41411,Piero Martín Hincapié Reyna,Nathan Tella,0.8196,2.12,17,observed
+Bayer Leverkusen,38004,46046,Piero Martín Hincapié Reyna,Matěj Kovář,0.9887,9.0,1,observed
+Bayer Leverkusen,38004,49337,Piero Martín Hincapié Reyna,Josip Stanišić,0.9985,4.25,12,observed
+Bayer Leverkusen,38004,196651,Piero Martín Hincapié Reyna,Arthur Augusto de Matos Soares,0.9976,0.0,0,never played together
+Bayer Leverkusen,40724,41411,Florian Wirtz,Nathan Tella,0.9995,6.9,10,observed
+Bayer Leverkusen,40724,46046,Florian Wirtz,Matěj Kovář,0.7208,0.0,1,observed
+Bayer Leverkusen,40724,49337,Florian Wirtz,Josip Stanišić,0.9996,7.5,16,observed
+Bayer Leverkusen,40724,196651,Florian Wirtz,Arthur Augusto de Matos Soares,0.9997,2.0,1,observed
+Bayer Leverkusen,41411,46046,Nathan Tella,Matěj Kovář,0.678,0.0,1,observed
+Bayer Leverkusen,41411,49337,Nathan Tella,Josip Stanišić,0.9981,8.09,11,observed
+Bayer Leverkusen,41411,196651,Nathan Tella,Arthur Augusto de Matos Soares,0.6332,2.5,2,observed
+Bayer Leverkusen,46046,49337,Matěj Kovář,Josip Stanišić,0.9942,3.0,1,observed
+Bayer Leverkusen,46046,196651,Matěj Kovář,Arthur Augusto de Matos Soares,0.8706,0.0,0,never played together
+Bayer Leverkusen,49337,196651,Josip Stanišić,Arthur Augusto de Matos Soares,0.9493,3.5,2,observed
+Bayern Munich,3053,5562,Leroy Sané,Thomas Müller,0.9953,8.0,2,observed
+Bayern Munich,3053,5570,Leroy Sané,Manuel Neuer,0.9506,2.0,1,observed
+Bayern Munich,3053,5579,Leroy Sané,Joshua Kimmich,1.0,9.0,2,observed
+Bayern Munich,3053,6324,Leroy Sané,Leon Goretzka,0.9979,7.0,2,observed
+Bayern Munich,3053,8208,Leroy Sané,Sven Ulreich,0.7982,1.0,1,observed
+Bayern Munich,3053,8519,Leroy Sané,Dayotchanculle Upamecano,1.0,10.0,2,observed
+Bayern Munich,3053,10955,Leroy Sané,Harry Kane,0.994,0.5,2,observed
+Bayern Munich,3053,10956,Leroy Sané,Eric Dier,0.9994,14.0,1,observed
+Bayern Munich,3053,12365,Leroy Sané,Alphonso Davies,0.6931,2.0,1,observed
+Bayern Munich,3053,15890,Leroy Sané,Noussair Mazraoui,0.9998,13.0,2,observed
+Bayern Munich,3053,39565,Leroy Sané,Jamal Musiala,0.9956,6.0,2,observed
+Bayern Munich,3053,43565,Leroy Sané,Min Jae Kim,0.963,4.0,2,observed
+Bayern Munich,5562,5570,Thomas Müller,Manuel Neuer,0.9432,0.0,1,observed
+Bayern Munich,5562,5579,Thomas Müller,Joshua Kimmich,0.999,9.5,2,observed
+Bayern Munich,5562,6324,Thomas Müller,Leon Goretzka,0.991,3.0,2,observed
+Bayern Munich,5562,8208,Thomas Müller,Sven Ulreich,0.7975,5.0,1,observed
+Bayern Munich,5562,8519,Thomas Müller,Dayotchanculle Upamecano,0.9999,1.0,1,observed
+Bayern Munich,5562,10955,Thomas Müller,Harry Kane,0.8088,3.0,2,observed
+Bayern Munich,5562,10956,Thomas Müller,Eric Dier,0.9966,5.0,1,observed
+Bayern Munich,5562,12365,Thomas Müller,Alphonso Davies,0.9848,3.0,1,observed
+Bayern Munich,5562,15890,Thomas Müller,Noussair Mazraoui,0.9754,5.0,1,observed
+Bayern Munich,5562,39565,Thomas Müller,Jamal Musiala,0.9949,2.0,1,observed
+Bayern Munich,5562,43565,Thomas Müller,Min Jae Kim,0.998,1.5,2,observed
+Bayern Munich,5570,5579,Manuel Neuer,Joshua Kimmich,0.9886,1.0,1,observed
+Bayern Munich,5570,6324,Manuel Neuer,Leon Goretzka,0.9927,1.0,1,observed
+Bayern Munich,5570,8208,Manuel Neuer,Sven Ulreich,1.0,0.0,0,never played together
+Bayern Munich,5570,8519,Manuel Neuer,Dayotchanculle Upamecano,0.9995,9.0,1,observed
+Bayern Munich,5570,10955,Manuel Neuer,Harry Kane,0.6701,0.0,1,observed
+Bayern Munich,5570,10956,Manuel Neuer,Eric Dier,0.9998,14.0,1,observed
+Bayern Munich,5570,12365,Manuel Neuer,Alphonso Davies,0.9899,0.0,0,never played together
+Bayern Munich,5570,15890,Manuel Neuer,Noussair Mazraoui,0.9832,0.0,1,observed
+Bayern Munich,5570,39565,Manuel Neuer,Jamal Musiala,0.8973,2.0,1,observed
+Bayern Munich,5570,43565,Manuel Neuer,Min Jae Kim,0.9994,11.0,1,observed
+Bayern Munich,5579,6324,Joshua Kimmich,Leon Goretzka,0.9986,7.5,2,observed
+Bayern Munich,5579,8208,Joshua Kimmich,Sven Ulreich,0.9332,10.0,1,observed
+Bayern Munich,5579,8519,Joshua Kimmich,Dayotchanculle Upamecano,1.0,18.0,1,observed
+Bayern Munich,5579,10955,Joshua Kimmich,Harry Kane,0.9702,2.5,2,observed
+Bayern Munich,5579,10956,Joshua Kimmich,Eric Dier,0.9987,14.0,1,observed
+Bayern Munich,5579,12365,Joshua Kimmich,Alphonso Davies,0.9853,10.0,1,observed
+Bayern Munich,5579,15890,Joshua Kimmich,Noussair Mazraoui,0.9994,5.0,1,observed
+Bayern Munich,5579,39565,Joshua Kimmich,Jamal Musiala,0.9996,1.0,1,observed
+Bayern Munich,5579,43565,Joshua Kimmich,Min Jae Kim,0.9991,21.0,2,observed
+Bayern Munich,6324,8208,Leon Goretzka,Sven Ulreich,0.9542,2.0,1,observed
+Bayern Munich,6324,8519,Leon Goretzka,Dayotchanculle Upamecano,0.9999,12.5,2,observed
+Bayern Munich,6324,10955,Leon Goretzka,Harry Kane,0.9237,1.5,2,observed
+Bayern Munich,6324,10956,Leon Goretzka,Eric Dier,0.9909,31.0,1,observed
+Bayern Munich,6324,12365,Leon Goretzka,Alphonso Davies,0.9981,11.0,1,observed
+Bayern Munich,6324,15890,Leon Goretzka,Noussair Mazraoui,0.9726,4.5,2,observed
+Bayern Munich,6324,39565,Leon Goretzka,Jamal Musiala,0.9994,4.5,2,observed
+Bayern Munich,6324,43565,Leon Goretzka,Min Jae Kim,0.9996,13.0,2,observed
+Bayern Munich,8208,8519,Sven Ulreich,Dayotchanculle Upamecano,0.9948,9.0,1,observed
+Bayern Munich,8208,10955,Sven Ulreich,Harry Kane,0.571,0.0,1,observed
+Bayern Munich,8208,10956,Sven Ulreich,Eric Dier,0.9956,0.0,0,never played together
+Bayern Munich,8208,12365,Sven Ulreich,Alphonso Davies,0.9988,2.0,1,observed
+Bayern Munich,8208,15890,Sven Ulreich,Noussair Mazraoui,0.9134,0.0,1,observed
+Bayern Munich,8208,39565,Sven Ulreich,Jamal Musiala,0.7765,2.0,1,observed
+Bayern Munich,8208,43565,Sven Ulreich,Min Jae Kim,0.9995,17.0,1,observed
+Bayern Munich,8519,10955,Dayotchanculle Upamecano,Harry Kane,0.9722,2.0,2,observed
+Bayern Munich,8519,10956,Dayotchanculle Upamecano,Eric Dier,1.0,33.0,1,observed
+Bayern Munich,8519,12365,Dayotchanculle Upamecano,Alphonso Davies,0.9833,4.0,1,observed
+Bayern Munich,8519,15890,Dayotchanculle Upamecano,Noussair Mazraoui,0.9999,17.0,2,observed
+Bayern Munich,8519,39565,Dayotchanculle Upamecano,Jamal Musiala,0.9998,2.0,2,observed
+Bayern Munich,8519,43565,Dayotchanculle Upamecano,Min Jae Kim,0.9998,18.5,2,observed
+Bayern Munich,10955,10956,Harry Kane,Eric Dier,0.77,3.0,1,observed
+Bayern Munich,10955,12365,Harry Kane,Alphonso Davies,0.6513,3.0,1,observed
+Bayern Munich,10955,15890,Harry Kane,Noussair Mazraoui,0.8301,0.5,2,observed
+Bayern Munich,10955,39565,Harry Kane,Jamal Musiala,0.8439,2.5,2,observed
+Bayern Munich,10955,43565,Harry Kane,Min Jae Kim,0.7413,2.5,2,observed
+Bayern Munich,10956,12365,Eric Dier,Alphonso Davies,0.9938,0.0,0,never played together
+Bayern Munich,10956,15890,Eric Dier,Noussair Mazraoui,0.9942,9.0,1,observed
+Bayern Munich,10956,39565,Eric Dier,Jamal Musiala,0.998,1.0,1,observed
+Bayern Munich,10956,43565,Eric Dier,Min Jae Kim,0.9993,41.0,1,observed
+Bayern Munich,12365,15890,Alphonso Davies,Noussair Mazraoui,0.8728,0.0,1,observed
+Bayern Munich,12365,39565,Alphonso Davies,Jamal Musiala,0.9884,6.0,1,observed
+Bayern Munich,12365,43565,Alphonso Davies,Min Jae Kim,1.0,44.0,1,observed
+Bayern Munich,15890,39565,Noussair Mazraoui,Jamal Musiala,0.9667,8.0,2,observed
+Bayern Munich,15890,43565,Noussair Mazraoui,Min Jae Kim,0.9585,5.0,2,observed
+Bayern Munich,39565,43565,Jamal Musiala,Min Jae Kim,0.9991,7.0,2,observed
+Bochum,5602,8241,Cristian Gamboa Luna,Felix Passlack,0.8954,0.0,0,never played together
+Bochum,5602,8924,Cristian Gamboa Luna,Maximilian Wittek,0.9027,0.0,0,never played together
+Bochum,5602,8960,Cristian Gamboa Luna,Bernardo Fernandes da Silva Junior,0.9482,1.0,1,observed
+Bochum,5602,9089,Cristian Gamboa Luna,Anthony Losilla,0.9587,6.0,1,observed
+Bochum,5602,9095,Cristian Gamboa Luna,Manuel Riemann,0.9345,11.0,1,observed
+Bochum,5602,12303,Cristian Gamboa Luna,Kevin Stöger,0.9572,0.0,0,never played together
+Bochum,5602,15546,Cristian Gamboa Luna,Matúš Bero,0.9263,5.0,1,observed
+Bochum,5602,23351,Cristian Gamboa Luna,Keven Schlotterbeck,0.971,2.0,1,observed
+Bochum,5602,29760,Cristian Gamboa Luna,Erhan Mašović,0.9654,6.0,1,observed
+Bochum,5602,44198,Cristian Gamboa Luna,Ivan Ordets,0.9348,0.0,0,never played together
+Bochum,5602,133208,Cristian Gamboa Luna,Patrick Osterhage,0.9366,7.0,1,observed
+Bochum,8241,8924,Felix Passlack,Maximilian Wittek,0.804,0.0,1,observed
+Bochum,8241,8960,Felix Passlack,Bernardo Fernandes da Silva Junior,0.8873,1.0,1,observed
+Bochum,8241,9089,Felix Passlack,Anthony Losilla,0.8459,0.0,1,observed
+Bochum,8241,9095,Felix Passlack,Manuel Riemann,0.9896,3.0,1,observed
+Bochum,8241,12303,Felix Passlack,Kevin Stöger,0.9408,7.0,1,observed
+Bochum,8241,15546,Felix Passlack,Matúš Bero,0.8184,0.0,1,observed
+Bochum,8241,23351,Felix Passlack,Keven Schlotterbeck,0.863,1.0,1,observed
+Bochum,8241,29760,Felix Passlack,Erhan Mašović,0.8552,0.0,1,observed
+Bochum,8241,44198,Felix Passlack,Ivan Ordets,0.8513,3.0,1,observed
+Bochum,8241,133208,Felix Passlack,Patrick Osterhage,0.9446,0.0,1,observed
+Bochum,8924,8960,Maximilian Wittek,Bernardo Fernandes da Silva Junior,0.9998,4.0,1,observed
+Bochum,8924,9089,Maximilian Wittek,Anthony Losilla,0.9337,1.0,1,observed
+Bochum,8924,9095,Maximilian Wittek,Manuel Riemann,0.8719,3.0,1,observed
+Bochum,8924,12303,Maximilian Wittek,Kevin Stöger,0.9999,7.0,1,observed
+Bochum,8924,15546,Maximilian Wittek,Matúš Bero,0.9535,3.0,1,observed
+Bochum,8924,23351,Maximilian Wittek,Keven Schlotterbeck,0.9838,1.0,1,observed
+Bochum,8924,29760,Maximilian Wittek,Erhan Mašović,0.881,0.0,1,observed
+Bochum,8924,44198,Maximilian Wittek,Ivan Ordets,0.6443,1.0,1,observed
+Bochum,8924,133208,Maximilian Wittek,Patrick Osterhage,0.9428,3.0,1,observed
+Bochum,8960,9089,Bernardo Fernandes da Silva Junior,Anthony Losilla,0.9783,2.5,2,observed
+Bochum,8960,9095,Bernardo Fernandes da Silva Junior,Manuel Riemann,0.9449,4.0,2,observed
+Bochum,8960,12303,Bernardo Fernandes da Silva Junior,Kevin Stöger,0.9999,5.0,1,observed
+Bochum,8960,15546,Bernardo Fernandes da Silva Junior,Matúš Bero,0.9496,1.0,1,observed
+Bochum,8960,23351,Bernardo Fernandes da Silva Junior,Keven Schlotterbeck,0.9952,4.0,2,observed
+Bochum,8960,29760,Bernardo Fernandes da Silva Junior,Erhan Mašović,0.9677,0.0,1,observed
+Bochum,8960,44198,Bernardo Fernandes da Silva Junior,Ivan Ordets,0.8484,2.0,1,observed
+Bochum,8960,133208,Bernardo Fernandes da Silva Junior,Patrick Osterhage,0.9812,4.0,2,observed
+Bochum,9089,9095,Anthony Losilla,Manuel Riemann,0.9687,2.0,2,observed
+Bochum,9089,12303,Anthony Losilla,Kevin Stöger,0.9981,8.0,1,observed
+Bochum,9089,15546,Anthony Losilla,Matúš Bero,0.9722,5.0,1,observed
+Bochum,9089,23351,Anthony Losilla,Keven Schlotterbeck,0.9792,5.0,2,observed
+Bochum,9089,29760,Anthony Losilla,Erhan Mašović,0.942,0.5,2,observed
+Bochum,9089,44198,Anthony Losilla,Ivan Ordets,0.9621,0.0,1,observed
+Bochum,9089,133208,Anthony Losilla,Patrick Osterhage,0.9979,4.5,2,observed
+Bochum,9095,12303,Manuel Riemann,Kevin Stöger,0.9057,5.0,1,observed
+Bochum,9095,15546,Manuel Riemann,Matúš Bero,0.7805,2.5,2,observed
+Bochum,9095,23351,Manuel Riemann,Keven Schlotterbeck,0.9959,10.5,2,observed
+Bochum,9095,29760,Manuel Riemann,Erhan Mašović,0.9974,6.0,2,observed
+Bochum,9095,44198,Manuel Riemann,Ivan Ordets,0.9994,5.0,1,observed
+Bochum,9095,133208,Manuel Riemann,Patrick Osterhage,0.9654,3.5,2,observed
+Bochum,12303,15546,Kevin Stöger,Matúš Bero,0.9837,7.0,1,observed
+Bochum,12303,23351,Kevin Stöger,Keven Schlotterbeck,0.9995,22.0,1,observed
+Bochum,12303,29760,Kevin Stöger,Erhan Mašović,0.9916,6.0,1,observed
+Bochum,12303,44198,Kevin Stöger,Ivan Ordets,0.9807,4.0,1,observed
+Bochum,12303,133208,Kevin Stöger,Patrick Osterhage,0.996,17.0,1,observed
+Bochum,15546,23351,Matúš Bero,Keven Schlotterbeck,0.9511,1.5,2,observed
+Bochum,15546,29760,Matúš Bero,Erhan Mašović,0.896,0.0,2,observed
+Bochum,15546,44198,Matúš Bero,Ivan Ordets,0.9051,1.0,1,observed
+Bochum,15546,133208,Matúš Bero,Patrick Osterhage,0.956,3.5,2,observed
+Bochum,23351,29760,Keven Schlotterbeck,Erhan Mašović,0.9602,2.0,2,observed
+Bochum,23351,44198,Keven Schlotterbeck,Ivan Ordets,0.9053,0.0,1,observed
+Bochum,23351,133208,Keven Schlotterbeck,Patrick Osterhage,0.9912,3.5,2,observed
+Bochum,29760,44198,Erhan Mašović,Ivan Ordets,0.9548,1.0,1,observed
+Bochum,29760,133208,Erhan Mašović,Patrick Osterhage,0.9761,2.5,2,observed
+Bochum,44198,133208,Ivan Ordets,Patrick Osterhage,0.9922,1.0,1,observed
+Borussia Dortmund,3493,5555,Emre Can,Julian Brandt,0.9981,10.0,2,observed
+Borussia Dortmund,3493,5559,Emre Can,Marco Reus,0.9508,4.0,1,observed
+Borussia Dortmund,3493,5572,Emre Can,Mats Hummels,0.9948,12.0,2,observed
+Borussia Dortmund,3493,8518,Emre Can,Marcel Sabitzer,0.9962,1.5,2,observed
+Borussia Dortmund,3493,8546,Emre Can,Niclas Füllkrug,0.9331,1.5,2,observed
+Borussia Dortmund,3493,9410,Emre Can,Marius Wolf,0.9934,8.0,2,observed
+Borussia Dortmund,3493,12387,Emre Can,Julian Ryerson,0.996,5.5,2,observed
+Borussia Dortmund,3493,17974,Emre Can,Gregor Kobel,0.9846,3.5,2,observed
+Borussia Dortmund,3493,24118,Emre Can,Nico Schlotterbeck,0.9969,12.0,2,observed
+Borussia Dortmund,3493,161995,Emre Can,Jamie Jermaine Bynoe-Gittens,0.9902,3.0,2,observed
+Borussia Dortmund,5555,5559,Julian Brandt,Marco Reus,0.9487,2.0,2,observed
+Borussia Dortmund,5555,5572,Julian Brandt,Mats Hummels,0.9804,9.0,2,observed
+Borussia Dortmund,5555,8518,Julian Brandt,Marcel Sabitzer,0.994,3.0,2,observed
+Borussia Dortmund,5555,8546,Julian Brandt,Niclas Füllkrug,0.9748,4.0,2,observed
+Borussia Dortmund,5555,9410,Julian Brandt,Marius Wolf,0.9924,8.0,2,observed
+Borussia Dortmund,5555,12387,Julian Brandt,Julian Ryerson,0.9966,4.5,2,observed
+Borussia Dortmund,5555,17974,Julian Brandt,Gregor Kobel,0.8924,2.5,2,observed
+Borussia Dortmund,5555,24118,Julian Brandt,Nico Schlotterbeck,0.9943,6.5,2,observed
+Borussia Dortmund,5555,161995,Julian Brandt,Jamie Jermaine Bynoe-Gittens,0.9975,7.5,2,observed
+Borussia Dortmund,5559,5572,Marco Reus,Mats Hummels,0.8777,1.5,2,observed
+Borussia Dortmund,5559,8518,Marco Reus,Marcel Sabitzer,0.783,2.5,2,observed
+Borussia Dortmund,5559,8546,Marco Reus,Niclas Füllkrug,0.923,5.0,2,observed
+Borussia Dortmund,5559,9410,Marco Reus,Marius Wolf,0.9994,2.0,2,observed
+Borussia Dortmund,5559,12387,Marco Reus,Julian Ryerson,0.7425,1.0,2,observed
+Borussia Dortmund,5559,17974,Marco Reus,Gregor Kobel,0.6624,0.0,2,observed
+Borussia Dortmund,5559,24118,Marco Reus,Nico Schlotterbeck,0.8129,0.5,2,observed
+Borussia Dortmund,5559,161995,Marco Reus,Jamie Jermaine Bynoe-Gittens,0.88,0.5,2,observed
+Borussia Dortmund,5572,8518,Mats Hummels,Marcel Sabitzer,0.9884,5.5,2,observed
+Borussia Dortmund,5572,8546,Mats Hummels,Niclas Füllkrug,0.8905,1.5,2,observed
+Borussia Dortmund,5572,9410,Mats Hummels,Marius Wolf,0.9601,7.0,2,observed
+Borussia Dortmund,5572,12387,Mats Hummels,Julian Ryerson,0.9884,10.5,2,observed
+Borussia Dortmund,5572,17974,Mats Hummels,Gregor Kobel,0.9977,12.0,2,observed
+Borussia Dortmund,5572,24118,Mats Hummels,Nico Schlotterbeck,0.9942,15.0,2,observed
+Borussia Dortmund,5572,161995,Mats Hummels,Jamie Jermaine Bynoe-Gittens,0.9396,1.5,2,observed
+Borussia Dortmund,8518,8546,Marcel Sabitzer,Niclas Füllkrug,0.9762,2.5,2,observed
+Borussia Dortmund,8518,9410,Marcel Sabitzer,Marius Wolf,0.9119,4.0,2,observed
+Borussia Dortmund,8518,12387,Marcel Sabitzer,Julian Ryerson,0.9991,5.5,2,observed
+Borussia Dortmund,8518,17974,Marcel Sabitzer,Gregor Kobel,0.9459,4.0,2,observed
+Borussia Dortmund,8518,24118,Marcel Sabitzer,Nico Schlotterbeck,0.9962,3.0,2,observed
+Borussia Dortmund,8518,161995,Marcel Sabitzer,Jamie Jermaine Bynoe-Gittens,0.996,4.5,2,observed
+Borussia Dortmund,8546,9410,Niclas Füllkrug,Marius Wolf,0.9498,5.0,2,observed
+Borussia Dortmund,8546,12387,Niclas Füllkrug,Julian Ryerson,0.9942,3.5,2,observed
+Borussia Dortmund,8546,17974,Niclas Füllkrug,Gregor Kobel,0.6753,6.0,2,observed
+Borussia Dortmund,8546,24118,Niclas Füllkrug,Nico Schlotterbeck,0.9318,2.5,2,observed
+Borussia Dortmund,8546,161995,Niclas Füllkrug,Jamie Jermaine Bynoe-Gittens,0.9992,3.0,2,observed
+Borussia Dortmund,9410,12387,Marius Wolf,Julian Ryerson,0.7805,1.5,2,observed
+Borussia Dortmund,9410,17974,Marius Wolf,Gregor Kobel,0.9245,8.5,2,observed
+Borussia Dortmund,9410,24118,Marius Wolf,Nico Schlotterbeck,0.8829,2.5,2,observed
+Borussia Dortmund,9410,161995,Marius Wolf,Jamie Jermaine Bynoe-Gittens,0.8697,5.5,2,observed
+Borussia Dortmund,12387,17974,Julian Ryerson,Gregor Kobel,0.9555,4.0,2,observed
+Borussia Dortmund,12387,24118,Julian Ryerson,Nico Schlotterbeck,0.9981,8.0,2,observed
+Borussia Dortmund,12387,161995,Julian Ryerson,Jamie Jermaine Bynoe-Gittens,0.9985,2.0,2,observed
+Borussia Dortmund,17974,24118,Gregor Kobel,Nico Schlotterbeck,0.998,22.0,2,observed
+Borussia Dortmund,17974,161995,Gregor Kobel,Jamie Jermaine Bynoe-Gittens,0.6578,0.0,2,observed
+Borussia Dortmund,24118,161995,Nico Schlotterbeck,Jamie Jermaine Bynoe-Gittens,0.9849,3.5,2,observed
+Borussia Mönchengladbach,3230,7198,Alassane Pléa,Franck Honorat,0.9947,12.0,1,observed
+Borussia Mönchengladbach,3230,8068,Alassane Pléa,Maximilian Wöber,0.9368,8.0,1,observed
+Borussia Mönchengladbach,3230,8814,Alassane Pléa,Nico Elvedi,0.8916,0.0,0,never played together
+Borussia Mönchengladbach,3230,8816,Alassane Pléa,Julian Weigl,0.9845,7.0,1,observed
+Borussia Mönchengladbach,3230,9174,Alassane Pléa,Marvin Friedrich,0.9875,3.0,1,observed
+Borussia Mönchengladbach,3230,12323,Alassane Pléa,Florian Neuhaus,0.9968,9.0,1,observed
+Borussia Mönchengladbach,3230,29003,Alassane Pléa,Jonas Omlin,0.8804,0.0,1,observed
+Borussia Mönchengladbach,3230,29595,Alassane Pléa,Ko Itakura,0.9407,2.0,1,observed
+Borussia Mönchengladbach,3230,36811,Alassane Pléa,Moritz Nicolas,0.7537,0.0,0,never played together
+Borussia Mönchengladbach,3230,36830,Alassane Pléa,Joseph Scally,0.9694,8.0,1,observed
+Borussia Mönchengladbach,3230,40943,Alassane Pléa,Luca Netz,0.982,0.0,0,never played together
+Borussia Mönchengladbach,7198,8068,Franck Honorat,Maximilian Wöber,0.4723,1.0,1,observed
+Borussia Mönchengladbach,7198,8814,Franck Honorat,Nico Elvedi,0.521,0.0,1,observed
+Borussia Mönchengladbach,7198,8816,Franck Honorat,Julian Weigl,0.97,7.5,2,observed
+Borussia Mönchengladbach,7198,9174,Franck Honorat,Marvin Friedrich,0.8087,11.5,2,observed
+Borussia Mönchengladbach,7198,12323,Franck Honorat,Florian Neuhaus,0.9987,2.5,2,observed
+Borussia Mönchengladbach,7198,29003,Franck Honorat,Jonas Omlin,0.983,3.0,1,observed
+Borussia Mönchengladbach,7198,29595,Franck Honorat,Ko Itakura,0.8708,2.0,1,observed
+Borussia Mönchengladbach,7198,36811,Franck Honorat,Moritz Nicolas,0.6126,0.0,1,observed
+Borussia Mönchengladbach,7198,36830,Franck Honorat,Joseph Scally,0.9322,2.0,2,observed
+Borussia Mönchengladbach,7198,40943,Franck Honorat,Luca Netz,0.6734,0.0,1,observed
+Borussia Mönchengladbach,8068,8814,Maximilian Wöber,Nico Elvedi,1.0,0.0,0,never played together
+Borussia Mönchengladbach,8068,8816,Maximilian Wöber,Julian Weigl,0.9661,12.0,1,observed
+Borussia Mönchengladbach,8068,9174,Maximilian Wöber,Marvin Friedrich,0.9635,5.0,1,observed
+Borussia Mönchengladbach,8068,12323,Maximilian Wöber,Florian Neuhaus,0.9905,5.0,1,observed
+Borussia Mönchengladbach,8068,29003,Maximilian Wöber,Jonas Omlin,0.9924,10.0,1,observed
+Borussia Mönchengladbach,8068,29595,Maximilian Wöber,Ko Itakura,0.9922,14.0,1,observed
+Borussia Mönchengladbach,8068,36811,Maximilian Wöber,Moritz Nicolas,0.9955,0.0,0,never played together
+Borussia Mönchengladbach,8068,36830,Maximilian Wöber,Joseph Scally,0.9118,14.0,1,observed
+Borussia Mönchengladbach,8068,40943,Maximilian Wöber,Luca Netz,0.9941,0.0,0,never played together
+Borussia Mönchengladbach,8814,8816,Nico Elvedi,Julian Weigl,0.9682,13.0,1,observed
+Borussia Mönchengladbach,8814,9174,Nico Elvedi,Marvin Friedrich,0.9783,10.0,1,observed
+Borussia Mönchengladbach,8814,12323,Nico Elvedi,Florian Neuhaus,0.9629,4.0,1,observed
+Borussia Mönchengladbach,8814,29003,Nico Elvedi,Jonas Omlin,0.9733,0.0,0,never played together
+Borussia Mönchengladbach,8814,29595,Nico Elvedi,Ko Itakura,0.9841,0.0,0,never played together
+Borussia Mönchengladbach,8814,36811,Nico Elvedi,Moritz Nicolas,0.9978,7.0,1,observed
+Borussia Mönchengladbach,8814,36830,Nico Elvedi,Joseph Scally,0.9184,0.0,1,observed
+Borussia Mönchengladbach,8814,40943,Nico Elvedi,Luca Netz,0.9854,17.0,1,observed
+Borussia Mönchengladbach,8816,9174,Julian Weigl,Marvin Friedrich,0.9965,9.5,2,observed
+Borussia Mönchengladbach,8816,12323,Julian Weigl,Florian Neuhaus,0.9999,10.5,2,observed
+Borussia Mönchengladbach,8816,29003,Julian Weigl,Jonas Omlin,0.9901,3.0,1,observed
+Borussia Mönchengladbach,8816,29595,Julian Weigl,Ko Itakura,0.9975,10.0,1,observed
+Borussia Mönchengladbach,8816,36811,Julian Weigl,Moritz Nicolas,0.899,2.0,1,observed
+Borussia Mönchengladbach,8816,36830,Julian Weigl,Joseph Scally,0.9945,6.0,2,observed
+Borussia Mönchengladbach,8816,40943,Julian Weigl,Luca Netz,0.9717,1.0,1,observed
+Borussia Mönchengladbach,9174,12323,Marvin Friedrich,Florian Neuhaus,0.9996,3.0,2,observed
+Borussia Mönchengladbach,9174,29003,Marvin Friedrich,Jonas Omlin,0.9999,5.0,1,observed
+Borussia Mönchengladbach,9174,29595,Marvin Friedrich,Ko Itakura,0.9978,16.0,1,observed
+Borussia Mönchengladbach,9174,36811,Marvin Friedrich,Moritz Nicolas,0.9874,9.0,1,observed
+Borussia Mönchengladbach,9174,36830,Marvin Friedrich,Joseph Scally,0.982,7.5,2,observed
+Borussia Mönchengladbach,9174,40943,Marvin Friedrich,Luca Netz,0.8721,5.0,1,observed
+Borussia Mönchengladbach,12323,29003,Florian Neuhaus,Jonas Omlin,0.9018,1.0,1,observed
+Borussia Mönchengladbach,12323,29595,Florian Neuhaus,Ko Itakura,0.9918,7.0,1,observed
+Borussia Mönchengladbach,12323,36811,Florian Neuhaus,Moritz Nicolas,0.8054,3.0,1,observed
+Borussia Mönchengladbach,12323,36830,Florian Neuhaus,Joseph Scally,0.9975,3.5,2,observed
+Borussia Mönchengladbach,12323,40943,Florian Neuhaus,Luca Netz,0.998,10.0,1,observed
+Borussia Mönchengladbach,29003,29595,Jonas Omlin,Ko Itakura,0.996,14.0,1,observed
+Borussia Mönchengladbach,29003,36811,Jonas Omlin,Moritz Nicolas,1.0,0.0,0,never played together
+Borussia Mönchengladbach,29003,36830,Jonas Omlin,Joseph Scally,0.9996,4.0,1,observed
+Borussia Mönchengladbach,29003,40943,Jonas Omlin,Luca Netz,0.6407,0.0,0,never played together
+Borussia Mönchengladbach,29595,36811,Ko Itakura,Moritz Nicolas,0.9797,0.0,0,never played together
+Borussia Mönchengladbach,29595,36830,Ko Itakura,Joseph Scally,0.9866,1.0,1,observed
+Borussia Mönchengladbach,29595,40943,Ko Itakura,Luca Netz,0.8802,0.0,0,never played together
+Borussia Mönchengladbach,36811,36830,Moritz Nicolas,Joseph Scally,0.9846,5.0,1,observed
+Borussia Mönchengladbach,36811,40943,Moritz Nicolas,Luca Netz,0.6775,1.0,1,observed
+Borussia Mönchengladbach,36830,40943,Joseph Scally,Luca Netz,0.6705,0.0,1,observed
+Darmstadt 98,8606,8919,Emir Karic,Marcel Schuhen,0.883,5.5,2,observed
+Darmstadt 98,8606,9209,Emir Karic,Tim Skarke,0.8714,4.5,2,observed
+Darmstadt 98,8606,9222,Emir Karic,Fabian Holland,0.9959,12.0,2,observed
+Darmstadt 98,8606,9225,Emir Karic,Marvin Mehlem,0.9947,4.5,2,observed
+Darmstadt 98,8606,11814,Emir Karic,Christoph Zimmermann,0.8996,3.0,2,observed
+Darmstadt 98,8606,15797,Emir Karic,Matthias Bader,0.7655,1.5,2,observed
+Darmstadt 98,8606,35578,Emir Karic,Christoph Klarer,0.8084,1.5,2,observed
+Darmstadt 98,8606,39160,Emir Karic,Bartol Franjić,0.9752,2.5,2,observed
+Darmstadt 98,8606,42543,Emir Karic,Oscar Vilhelmsson,0.9971,2.0,2,observed
+Darmstadt 98,8606,48655,Emir Karic,Luca Pfeiffer,0.9938,5.5,2,observed
+Darmstadt 98,8606,153361,Emir Karic,Matej Maglica,0.9712,8.0,2,observed
+Darmstadt 98,8919,9209,Marcel Schuhen,Tim Skarke,0.6873,1.0,2,observed
+Darmstadt 98,8919,9222,Marcel Schuhen,Fabian Holland,0.8165,2.5,2,observed
+Darmstadt 98,8919,9225,Marcel Schuhen,Marvin Mehlem,0.9621,1.0,2,observed
+Darmstadt 98,8919,11814,Marcel Schuhen,Christoph Zimmermann,0.9986,4.5,2,observed
+Darmstadt 98,8919,15797,Marcel Schuhen,Matthias Bader,0.8031,5.5,2,observed
+Darmstadt 98,8919,35578,Marcel Schuhen,Christoph Klarer,0.9315,6.0,2,observed
+Darmstadt 98,8919,39160,Marcel Schuhen,Bartol Franjić,0.9855,2.5,2,observed
+Darmstadt 98,8919,42543,Marcel Schuhen,Oscar Vilhelmsson,0.5672,1.5,2,observed
+Darmstadt 98,8919,48655,Marcel Schuhen,Luca Pfeiffer,0.6699,1.0,2,observed
+Darmstadt 98,8919,153361,Marcel Schuhen,Matej Maglica,0.9914,4.0,2,observed
+Darmstadt 98,9209,9222,Tim Skarke,Fabian Holland,0.8557,1.0,2,observed
+Darmstadt 98,9209,9225,Tim Skarke,Marvin Mehlem,0.7931,3.0,2,observed
+Darmstadt 98,9209,11814,Tim Skarke,Christoph Zimmermann,0.9068,3.0,1,observed
+Darmstadt 98,9209,15797,Tim Skarke,Matthias Bader,0.9994,6.0,2,observed
+Darmstadt 98,9209,35578,Tim Skarke,Christoph Klarer,0.9838,0.5,2,observed
+Darmstadt 98,9209,39160,Tim Skarke,Bartol Franjić,0.7053,7.0,2,observed
+Darmstadt 98,9209,42543,Tim Skarke,Oscar Vilhelmsson,0.9139,2.0,1,observed
+Darmstadt 98,9209,48655,Tim Skarke,Luca Pfeiffer,0.9906,2.5,2,observed
+Darmstadt 98,9209,153361,Tim Skarke,Matej Maglica,0.6479,0.5,2,observed
+Darmstadt 98,9222,9225,Fabian Holland,Marvin Mehlem,0.9905,3.0,1,observed
+Darmstadt 98,9222,11814,Fabian Holland,Christoph Zimmermann,0.9142,2.5,2,observed
+Darmstadt 98,9222,15797,Fabian Holland,Matthias Bader,0.8876,2.0,2,observed
+Darmstadt 98,9222,35578,Fabian Holland,Christoph Klarer,0.8546,3.0,1,observed
+Darmstadt 98,9222,39160,Fabian Holland,Bartol Franjić,0.9376,4.0,2,observed
+Darmstadt 98,9222,42543,Fabian Holland,Oscar Vilhelmsson,0.9469,2.0,2,observed
+Darmstadt 98,9222,48655,Fabian Holland,Luca Pfeiffer,0.935,2.0,2,observed
+Darmstadt 98,9222,153361,Fabian Holland,Matej Maglica,0.9846,4.0,2,observed
+Darmstadt 98,9225,11814,Marvin Mehlem,Christoph Zimmermann,0.9914,3.5,2,observed
+Darmstadt 98,9225,15797,Marvin Mehlem,Matthias Bader,0.8532,7.0,2,observed
+Darmstadt 98,9225,35578,Marvin Mehlem,Christoph Klarer,0.9661,1.5,2,observed
+Darmstadt 98,9225,39160,Marvin Mehlem,Bartol Franjić,0.9895,2.0,2,observed
+Darmstadt 98,9225,42543,Marvin Mehlem,Oscar Vilhelmsson,0.9924,3.0,1,observed
+Darmstadt 98,9225,48655,Marvin Mehlem,Luca Pfeiffer,0.8764,2.0,2,observed
+Darmstadt 98,9225,153361,Marvin Mehlem,Matej Maglica,1.0,5.0,1,observed
+Darmstadt 98,11814,15797,Christoph Zimmermann,Matthias Bader,0.9487,5.5,2,observed
+Darmstadt 98,11814,35578,Christoph Zimmermann,Christoph Klarer,0.846,1.5,2,observed
+Darmstadt 98,11814,39160,Christoph Zimmermann,Bartol Franjić,0.9698,7.0,2,observed
+Darmstadt 98,11814,42543,Christoph Zimmermann,Oscar Vilhelmsson,0.557,0.0,2,observed
+Darmstadt 98,11814,48655,Christoph Zimmermann,Luca Pfeiffer,0.7271,3.5,2,observed
+Darmstadt 98,11814,153361,Christoph Zimmermann,Matej Maglica,0.9374,11.0,1,observed
+Darmstadt 98,15797,35578,Matthias Bader,Christoph Klarer,0.9975,5.5,2,observed
+Darmstadt 98,15797,39160,Matthias Bader,Bartol Franjić,0.8273,9.0,2,observed
+Darmstadt 98,15797,42543,Matthias Bader,Oscar Vilhelmsson,0.9624,0.0,2,observed
+Darmstadt 98,15797,48655,Matthias Bader,Luca Pfeiffer,0.9952,4.5,2,observed
+Darmstadt 98,15797,153361,Matthias Bader,Matej Maglica,0.7682,3.0,2,observed
+Darmstadt 98,35578,39160,Christoph Klarer,Bartol Franjić,0.8185,10.0,1,observed
+Darmstadt 98,35578,42543,Christoph Klarer,Oscar Vilhelmsson,0.7938,3.0,1,observed
+Darmstadt 98,35578,48655,Christoph Klarer,Luca Pfeiffer,0.9058,0.0,2,observed
+Darmstadt 98,35578,153361,Christoph Klarer,Matej Maglica,0.8094,1.0,1,observed
+Darmstadt 98,39160,42543,Bartol Franjić,Oscar Vilhelmsson,0.6968,0.0,2,observed
+Darmstadt 98,39160,48655,Bartol Franjić,Luca Pfeiffer,0.7506,2.0,2,observed
+Darmstadt 98,39160,153361,Bartol Franjić,Matej Maglica,0.9929,1.5,2,observed
+Darmstadt 98,42543,48655,Oscar Vilhelmsson,Luca Pfeiffer,0.9857,3.0,2,observed
+Darmstadt 98,42543,153361,Oscar Vilhelmsson,Matej Maglica,0.9017,0.0,1,observed
+Darmstadt 98,48655,153361,Luca Pfeiffer,Matej Maglica,0.808,1.5,2,observed
+Eintracht Frankfurt,3767,4440,Ellyes Joris Skhiri,Kevin Trapp,0.977,3.5,2,observed
+Eintracht Frankfurt,3767,8227,Ellyes Joris Skhiri,Mario Götze,0.9995,15.0,1,observed
+Eintracht Frankfurt,3767,13294,Ellyes Joris Skhiri,Robin Koch,0.9927,18.0,1,observed
+Eintracht Frankfurt,3767,23658,Ellyes Joris Skhiri,Aurélio Gabriel Ulineia Buta,0.9845,5.0,1,observed
+Eintracht Frankfurt,3767,28346,Ellyes Joris Skhiri,Eric Junior Dina Ebimbe,0.9756,7.0,1,observed
+Eintracht Frankfurt,3767,33088,Ellyes Joris Skhiri,Lucas Silva Melo,0.9957,4.0,2,observed
+Eintracht Frankfurt,3767,39070,Ellyes Joris Skhiri,Ansgar Knauff,0.9956,3.0,1,observed
+Eintracht Frankfurt,3767,40761,Ellyes Joris Skhiri,Omar Marmoush,0.9793,2.0,1,observed
+Eintracht Frankfurt,3767,41593,Ellyes Joris Skhiri,Willian Joel Pacho Tenorio,0.999,7.0,2,observed
+Eintracht Frankfurt,3767,48031,Ellyes Joris Skhiri,Niels Nkounkou,0.9972,2.0,2,observed
+Eintracht Frankfurt,3767,143728,Ellyes Joris Skhiri,Hugo Larsson,0.9989,0.0,0,never played together
+Eintracht Frankfurt,3767,217047,Ellyes Joris Skhiri,Fares Chaïbi,0.95,3.0,2,observed
+Eintracht Frankfurt,4440,8227,Kevin Trapp,Mario Götze,0.9585,1.0,2,observed
+Eintracht Frankfurt,4440,13294,Kevin Trapp,Robin Koch,0.9999,10.5,2,observed
+Eintracht Frankfurt,4440,23658,Kevin Trapp,Aurélio Gabriel Ulineia Buta,0.9564,5.0,2,observed
+Eintracht Frankfurt,4440,28346,Kevin Trapp,Eric Junior Dina Ebimbe,0.7558,0.5,2,observed
+Eintracht Frankfurt,4440,33088,Kevin Trapp,Lucas Silva Melo,0.997,7.5,2,observed
+Eintracht Frankfurt,4440,39070,Kevin Trapp,Ansgar Knauff,0.6186,2.0,2,observed
+Eintracht Frankfurt,4440,40761,Kevin Trapp,Omar Marmoush,0.6179,1.0,1,observed
+Eintracht Frankfurt,4440,41593,Kevin Trapp,Willian Joel Pacho Tenorio,0.9991,12.5,2,observed
+Eintracht Frankfurt,4440,48031,Kevin Trapp,Niels Nkounkou,0.8753,2.0,2,observed
+Eintracht Frankfurt,4440,143728,Kevin Trapp,Hugo Larsson,0.9941,4.0,2,observed
+Eintracht Frankfurt,4440,217047,Kevin Trapp,Fares Chaïbi,0.6211,0.0,2,observed
+Eintracht Frankfurt,8227,13294,Mario Götze,Robin Koch,0.9978,21.0,2,observed
+Eintracht Frankfurt,8227,23658,Mario Götze,Aurélio Gabriel Ulineia Buta,0.9974,4.0,2,observed
+Eintracht Frankfurt,8227,28346,Mario Götze,Eric Junior Dina Ebimbe,0.9986,8.0,2,observed
+Eintracht Frankfurt,8227,33088,Mario Götze,Lucas Silva Melo,0.9992,13.5,2,observed
+Eintracht Frankfurt,8227,39070,Mario Götze,Ansgar Knauff,0.9976,2.0,2,observed
+Eintracht Frankfurt,8227,40761,Mario Götze,Omar Marmoush,0.9973,9.0,1,observed
+Eintracht Frankfurt,8227,41593,Mario Götze,Willian Joel Pacho Tenorio,0.9991,6.5,2,observed
+Eintracht Frankfurt,8227,48031,Mario Götze,Niels Nkounkou,0.9969,4.5,2,observed
+Eintracht Frankfurt,8227,143728,Mario Götze,Hugo Larsson,0.9996,7.5,2,observed
+Eintracht Frankfurt,8227,217047,Mario Götze,Fares Chaïbi,0.9904,7.0,2,observed
+Eintracht Frankfurt,13294,23658,Robin Koch,Aurélio Gabriel Ulineia Buta,0.9806,3.0,2,observed
+Eintracht Frankfurt,13294,28346,Robin Koch,Eric Junior Dina Ebimbe,0.8869,2.5,2,observed
+Eintracht Frankfurt,13294,33088,Robin Koch,Lucas Silva Melo,0.9969,22.0,2,observed
+Eintracht Frankfurt,13294,39070,Robin Koch,Ansgar Knauff,0.8995,0.0,2,observed
+Eintracht Frankfurt,13294,40761,Robin Koch,Omar Marmoush,0.7177,0.0,1,observed
+Eintracht Frankfurt,13294,41593,Robin Koch,Willian Joel Pacho Tenorio,0.9989,22.0,2,observed
+Eintracht Frankfurt,13294,48031,Robin Koch,Niels Nkounkou,0.9708,3.0,2,observed
+Eintracht Frankfurt,13294,143728,Robin Koch,Hugo Larsson,0.9972,8.5,2,observed
+Eintracht Frankfurt,13294,217047,Robin Koch,Fares Chaïbi,0.876,2.5,2,observed
+Eintracht Frankfurt,23658,28346,Aurélio Gabriel Ulineia Buta,Eric Junior Dina Ebimbe,1.0,10.0,1,observed
+Eintracht Frankfurt,23658,33088,Aurélio Gabriel Ulineia Buta,Lucas Silva Melo,0.9914,14.5,2,observed
+Eintracht Frankfurt,23658,39070,Aurélio Gabriel Ulineia Buta,Ansgar Knauff,0.8564,1.5,2,observed
+Eintracht Frankfurt,23658,40761,Aurélio Gabriel Ulineia Buta,Omar Marmoush,0.9911,2.0,1,observed
+Eintracht Frankfurt,23658,41593,Aurélio Gabriel Ulineia Buta,Willian Joel Pacho Tenorio,0.9906,1.0,2,observed
+Eintracht Frankfurt,23658,48031,Aurélio Gabriel Ulineia Buta,Niels Nkounkou,0.446,2.0,1,observed
+Eintracht Frankfurt,23658,143728,Aurélio Gabriel Ulineia Buta,Hugo Larsson,0.9996,7.0,2,observed
+Eintracht Frankfurt,23658,217047,Aurélio Gabriel Ulineia Buta,Fares Chaïbi,0.981,8.0,1,observed
+Eintracht Frankfurt,28346,33088,Eric Junior Dina Ebimbe,Lucas Silva Melo,0.9731,10.0,2,observed
+Eintracht Frankfurt,28346,39070,Eric Junior Dina Ebimbe,Ansgar Knauff,0.9849,1.0,2,observed
+Eintracht Frankfurt,28346,40761,Eric Junior Dina Ebimbe,Omar Marmoush,0.9794,0.0,1,observed
+Eintracht Frankfurt,28346,41593,Eric Junior Dina Ebimbe,Willian Joel Pacho Tenorio,0.9854,0.0,2,observed
+Eintracht Frankfurt,28346,48031,Eric Junior Dina Ebimbe,Niels Nkounkou,0.85,1.0,2,observed
+Eintracht Frankfurt,28346,143728,Eric Junior Dina Ebimbe,Hugo Larsson,0.9953,3.5,2,observed
+Eintracht Frankfurt,28346,217047,Eric Junior Dina Ebimbe,Fares Chaïbi,0.9971,3.0,2,observed
+Eintracht Frankfurt,33088,39070,Lucas Silva Melo,Ansgar Knauff,0.9527,0.5,2,observed
+Eintracht Frankfurt,33088,40761,Lucas Silva Melo,Omar Marmoush,0.8974,3.0,1,observed
+Eintracht Frankfurt,33088,41593,Lucas Silva Melo,Willian Joel Pacho Tenorio,0.9977,7.0,2,observed
+Eintracht Frankfurt,33088,48031,Lucas Silva Melo,Niels Nkounkou,0.9826,3.0,2,observed
+Eintracht Frankfurt,33088,143728,Lucas Silva Melo,Hugo Larsson,0.9983,6.5,2,observed
+Eintracht Frankfurt,33088,217047,Lucas Silva Melo,Fares Chaïbi,0.9287,3.5,2,observed
+Eintracht Frankfurt,39070,40761,Ansgar Knauff,Omar Marmoush,0.999,2.0,1,observed
+Eintracht Frankfurt,39070,41593,Ansgar Knauff,Willian Joel Pacho Tenorio,0.9493,4.0,2,observed
+Eintracht Frankfurt,39070,48031,Ansgar Knauff,Niels Nkounkou,0.9961,3.0,1,observed
+Eintracht Frankfurt,39070,143728,Ansgar Knauff,Hugo Larsson,0.9832,2.5,2,observed
+Eintracht Frankfurt,39070,217047,Ansgar Knauff,Fares Chaïbi,0.9984,4.0,2,observed
+Eintracht Frankfurt,40761,41593,Omar Marmoush,Willian Joel Pacho Tenorio,0.9593,2.0,1,observed
+Eintracht Frankfurt,40761,48031,Omar Marmoush,Niels Nkounkou,0.9719,3.0,1,observed
+Eintracht Frankfurt,40761,143728,Omar Marmoush,Hugo Larsson,0.949,3.0,1,observed
+Eintracht Frankfurt,40761,217047,Omar Marmoush,Fares Chaïbi,0.9994,2.0,1,observed
+Eintracht Frankfurt,41593,48031,Willian Joel Pacho Tenorio,Niels Nkounkou,0.9766,26.5,2,observed
+Eintracht Frankfurt,41593,143728,Willian Joel Pacho Tenorio,Hugo Larsson,0.9995,10.0,2,observed
+Eintracht Frankfurt,41593,217047,Willian Joel Pacho Tenorio,Fares Chaïbi,0.8735,3.0,2,observed
+Eintracht Frankfurt,48031,143728,Niels Nkounkou,Hugo Larsson,0.9713,11.0,1,observed
+Eintracht Frankfurt,48031,217047,Niels Nkounkou,Fares Chaïbi,0.9768,6.0,2,observed
+Eintracht Frankfurt,143728,217047,Hugo Larsson,Fares Chaïbi,0.9102,2.0,2,observed
+FC Heidenheim,9109,9201,Jonas Föhrenbach,Nikola Dovedan,0.8417,3.0,2,observed
+FC Heidenheim,9109,9205,Jonas Föhrenbach,Kevin Müller,0.9858,3.5,2,observed
+FC Heidenheim,9109,10303,Jonas Föhrenbach,Patrick Mainka,0.8724,1.5,2,observed
+FC Heidenheim,9109,11382,Jonas Föhrenbach,Tim Kleindienst,0.9542,2.5,2,observed
+FC Heidenheim,9109,31310,Jonas Föhrenbach,Jan-Niklas Beste,0.9947,5.5,2,observed
+FC Heidenheim,9109,46430,Jonas Föhrenbach,Tim Siersleben,0.9714,18.0,1,observed
+FC Heidenheim,9109,48959,Jonas Föhrenbach,Omar Haktab Traorè,0.5344,0.0,2,observed
+FC Heidenheim,9109,67007,Jonas Föhrenbach,Eren Sami Dinkçi,0.4843,3.0,2,observed
+FC Heidenheim,9109,133483,Jonas Föhrenbach,Lennard Maloney,0.9957,7.5,2,observed
+FC Heidenheim,9201,9205,Nikola Dovedan,Kevin Müller,0.5604,0.0,2,observed
+FC Heidenheim,9201,10303,Nikola Dovedan,Patrick Mainka,0.9989,3.0,2,observed
+FC Heidenheim,9201,11382,Nikola Dovedan,Tim Kleindienst,0.9999,3.5,2,observed
+FC Heidenheim,9201,31310,Nikola Dovedan,Jan-Niklas Beste,0.999,1.5,2,observed
+FC Heidenheim,9201,46430,Nikola Dovedan,Tim Siersleben,0.9533,3.0,1,observed
+FC Heidenheim,9201,48959,Nikola Dovedan,Omar Haktab Traorè,0.9989,4.5,2,observed
+FC Heidenheim,9201,67007,Nikola Dovedan,Eren Sami Dinkçi,0.9997,3.0,2,observed
+FC Heidenheim,9201,133483,Nikola Dovedan,Lennard Maloney,0.9913,3.5,2,observed
+FC Heidenheim,9205,10303,Kevin Müller,Patrick Mainka,0.9846,8.0,2,observed
+FC Heidenheim,9205,11382,Kevin Müller,Tim Kleindienst,0.6344,5.5,2,observed
+FC Heidenheim,9205,31310,Kevin Müller,Jan-Niklas Beste,0.6515,1.0,2,observed
+FC Heidenheim,9205,46430,Kevin Müller,Tim Siersleben,0.9979,16.0,1,observed
+FC Heidenheim,9205,48959,Kevin Müller,Omar Haktab Traorè,0.91,5.0,2,observed
+FC Heidenheim,9205,67007,Kevin Müller,Eren Sami Dinkçi,0.5998,0.0,2,observed
+FC Heidenheim,9205,133483,Kevin Müller,Lennard Maloney,0.88,6.0,2,observed
+FC Heidenheim,10303,11382,Patrick Mainka,Tim Kleindienst,0.7851,0.5,2,observed
+FC Heidenheim,10303,31310,Patrick Mainka,Jan-Niklas Beste,0.8481,2.5,2,observed
+FC Heidenheim,10303,46430,Patrick Mainka,Tim Siersleben,0.9126,7.0,1,observed
+FC Heidenheim,10303,48959,Patrick Mainka,Omar Haktab Traorè,0.9963,13.5,2,observed
+FC Heidenheim,10303,67007,Patrick Mainka,Eren Sami Dinkçi,0.9925,4.5,2,observed
+FC Heidenheim,10303,133483,Patrick Mainka,Lennard Maloney,0.9938,12.0,2,observed
+FC Heidenheim,11382,31310,Tim Kleindienst,Jan-Niklas Beste,0.9998,4.0,2,observed
+FC Heidenheim,11382,46430,Tim Kleindienst,Tim Siersleben,0.7551,2.0,1,observed
+FC Heidenheim,11382,48959,Tim Kleindienst,Omar Haktab Traorè,0.9082,7.5,2,observed
+FC Heidenheim,11382,67007,Tim Kleindienst,Eren Sami Dinkçi,0.9818,3.5,2,observed
+FC Heidenheim,11382,133483,Tim Kleindienst,Lennard Maloney,0.9964,2.0,2,observed
+FC Heidenheim,31310,46430,Jan-Niklas Beste,Tim Siersleben,0.8317,5.0,1,observed
+FC Heidenheim,31310,48959,Jan-Niklas Beste,Omar Haktab Traorè,0.6389,1.5,2,observed
+FC Heidenheim,31310,67007,Jan-Niklas Beste,Eren Sami Dinkçi,0.7888,1.5,2,observed
+FC Heidenheim,31310,133483,Jan-Niklas Beste,Lennard Maloney,0.9987,2.0,2,observed
+FC Heidenheim,46430,48959,Tim Siersleben,Omar Haktab Traorè,0.7862,0.0,1,observed
+FC Heidenheim,46430,67007,Tim Siersleben,Eren Sami Dinkçi,0.7683,0.0,1,observed
+FC Heidenheim,46430,133483,Tim Siersleben,Lennard Maloney,0.983,10.0,1,observed
+FC Heidenheim,48959,67007,Omar Haktab Traorè,Eren Sami Dinkçi,0.9997,7.5,2,observed
+FC Heidenheim,48959,133483,Omar Haktab Traorè,Lennard Maloney,0.96,8.5,2,observed
+FC Heidenheim,67007,133483,Eren Sami Dinkçi,Lennard Maloney,0.8897,2.0,2,observed
+FC Köln,7095,8352,Marvin Schwäbe,Julian Chabot,0.9989,17.5,2,observed
+FC Köln,7095,8406,Marvin Schwäbe,Florian Kainz,0.7394,6.0,1,observed
+FC Köln,7095,8623,Marvin Schwäbe,Dejan Ljubicic,0.78,3.5,2,observed
+FC Köln,7095,10016,Marvin Schwäbe,Leart Paqarada,0.9926,5.0,2,observed
+FC Köln,7095,11279,Marvin Schwäbe,Davie Selke,0.7006,2.0,1,observed
+FC Köln,7095,29682,Marvin Schwäbe,Rasmus Carstensen,0.9601,1.0,2,observed
+FC Köln,7095,33335,Marvin Schwäbe,Jan Thielmann,0.9836,0.0,1,observed
+FC Köln,7095,35637,Marvin Schwäbe,Timo Hübers,0.9988,12.5,2,observed
+FC Köln,7095,38991,Marvin Schwäbe,Eric Martel,0.7856,1.5,2,observed
+FC Köln,7095,134880,Marvin Schwäbe,Faride Alidou,0.677,1.5,2,observed
+FC Köln,7095,405983,Marvin Schwäbe,Max Finkgräfe,0.6876,1.5,2,observed
+FC Köln,8352,8406,Julian Chabot,Florian Kainz,0.9591,6.0,1,observed
+FC Köln,8352,8623,Julian Chabot,Dejan Ljubicic,0.9815,2.5,2,observed
+FC Köln,8352,10016,Julian Chabot,Leart Paqarada,0.9929,14.0,2,observed
+FC Köln,8352,11279,Julian Chabot,Davie Selke,0.7933,3.0,1,observed
+FC Köln,8352,29682,Julian Chabot,Rasmus Carstensen,0.8486,0.5,2,observed
+FC Köln,8352,33335,Julian Chabot,Jan Thielmann,0.9451,0.0,1,observed
+FC Köln,8352,35637,Julian Chabot,Timo Hübers,0.9949,9.5,2,observed
+FC Köln,8352,38991,Julian Chabot,Eric Martel,0.8948,4.0,2,observed
+FC Köln,8352,134880,Julian Chabot,Faride Alidou,0.8417,1.5,2,observed
+FC Köln,8352,405983,Julian Chabot,Max Finkgräfe,0.8983,3.5,2,observed
+FC Köln,8406,8623,Florian Kainz,Dejan Ljubicic,0.9965,8.0,1,observed
+FC Köln,8406,10016,Florian Kainz,Leart Paqarada,0.9765,6.0,1,observed
+FC Köln,8406,11279,Florian Kainz,Davie Selke,0.8784,2.0,1,observed
+FC Köln,8406,29682,Florian Kainz,Rasmus Carstensen,0.8113,6.0,1,observed
+FC Köln,8406,33335,Florian Kainz,Jan Thielmann,0.7315,0.0,0,never played together
+FC Köln,8406,35637,Florian Kainz,Timo Hübers,0.9115,3.0,1,observed
+FC Köln,8406,38991,Florian Kainz,Eric Martel,0.931,4.0,1,observed
+FC Köln,8406,134880,Florian Kainz,Faride Alidou,0.948,2.0,1,observed
+FC Köln,8406,405983,Florian Kainz,Max Finkgräfe,0.9892,1.0,1,observed
+FC Köln,8623,10016,Dejan Ljubicic,Leart Paqarada,0.9862,2.0,2,observed
+FC Köln,8623,11279,Dejan Ljubicic,Davie Selke,0.9773,1.0,1,observed
+FC Köln,8623,29682,Dejan Ljubicic,Rasmus Carstensen,0.9004,5.5,2,observed
+FC Köln,8623,33335,Dejan Ljubicic,Jan Thielmann,0.9,0.0,1,observed
+FC Köln,8623,35637,Dejan Ljubicic,Timo Hübers,0.9529,7.5,2,observed
+FC Köln,8623,38991,Dejan Ljubicic,Eric Martel,0.9945,3.5,2,observed
+FC Köln,8623,134880,Dejan Ljubicic,Faride Alidou,0.9695,1.0,2,observed
+FC Köln,8623,405983,Dejan Ljubicic,Max Finkgräfe,0.9927,3.0,2,observed
+FC Köln,10016,11279,Leart Paqarada,Davie Selke,0.8428,5.0,1,observed
+FC Köln,10016,29682,Leart Paqarada,Rasmus Carstensen,0.6536,0.5,2,observed
+FC Köln,10016,33335,Leart Paqarada,Jan Thielmann,0.9439,0.0,1,observed
+FC Köln,10016,35637,Leart Paqarada,Timo Hübers,0.9878,0.5,2,observed
+FC Köln,10016,38991,Leart Paqarada,Eric Martel,0.9049,4.0,2,observed
+FC Köln,10016,134880,Leart Paqarada,Faride Alidou,0.768,1.0,2,observed
+FC Köln,10016,405983,Leart Paqarada,Max Finkgräfe,0.939,2.5,2,observed
+FC Köln,11279,29682,Davie Selke,Rasmus Carstensen,0.944,3.0,1,observed
+FC Köln,11279,33335,Davie Selke,Jan Thielmann,0.7253,0.0,0,never played together
+FC Köln,11279,35637,Davie Selke,Timo Hübers,0.7436,0.0,1,observed
+FC Köln,11279,38991,Davie Selke,Eric Martel,0.8207,3.0,1,observed
+FC Köln,11279,134880,Davie Selke,Faride Alidou,0.9619,0.0,1,observed
+FC Köln,11279,405983,Davie Selke,Max Finkgräfe,0.9196,1.0,1,observed
+FC Köln,29682,33335,Rasmus Carstensen,Jan Thielmann,0.8456,0.0,1,observed
+FC Köln,29682,35637,Rasmus Carstensen,Timo Hübers,0.9017,21.0,2,observed
+FC Köln,29682,38991,Rasmus Carstensen,Eric Martel,0.9862,4.0,2,observed
+FC Köln,29682,134880,Rasmus Carstensen,Faride Alidou,0.9982,5.5,2,observed
+FC Köln,29682,405983,Rasmus Carstensen,Max Finkgräfe,0.6387,0.0,2,observed
+FC Köln,33335,35637,Jan Thielmann,Timo Hübers,0.8902,0.0,1,observed
+FC Köln,33335,38991,Jan Thielmann,Eric Martel,0.6557,2.0,1,observed
+FC Köln,33335,134880,Jan Thielmann,Faride Alidou,0.703,1.0,1,observed
+FC Köln,33335,405983,Jan Thielmann,Max Finkgräfe,0.7097,0.0,1,observed
+FC Köln,35637,38991,Timo Hübers,Eric Martel,0.8427,6.5,2,observed
+FC Köln,35637,134880,Timo Hübers,Faride Alidou,0.863,1.0,2,observed
+FC Köln,35637,405983,Timo Hübers,Max Finkgräfe,0.9021,1.5,2,observed
+FC Köln,38991,134880,Eric Martel,Faride Alidou,0.9968,1.0,2,observed
+FC Köln,38991,405983,Eric Martel,Max Finkgräfe,0.9834,2.0,2,observed
+FC Köln,134880,405983,Faride Alidou,Max Finkgräfe,0.9569,2.0,1,observed
+FSV Mainz 05,3913,5623,Edimilson Fernandes,Jae-Sung Lee,0.9964,6.0,1,observed
+FSV Mainz 05,3913,8207,Edimilson Fernandes,Dominik Kohr,0.9986,12.0,1,observed
+FSV Mainz 05,3913,8403,Edimilson Fernandes,Nadiem Amiri,0.9811,0.0,0,never played together
+FSV Mainz 05,3913,8559,Edimilson Fernandes,Stefan Bell,0.9987,22.0,1,observed
+FSV Mainz 05,3913,10480,Edimilson Fernandes,Anthony Caci,0.9962,19.0,1,observed
+FSV Mainz 05,3913,11278,Edimilson Fernandes,Karim Onisiwo,0.9705,4.0,1,observed
+FSV Mainz 05,3913,13315,Edimilson Fernandes,Philipp Mwene,0.997,0.0,0,never played together
+FSV Mainz 05,3913,15458,Edimilson Fernandes,Sepp van den Berg,0.9996,1.0,1,observed
+FSV Mainz 05,3913,19405,Edimilson Fernandes,Robin Zentner,0.9972,12.0,1,observed
+FSV Mainz 05,3913,23402,Edimilson Fernandes,Leandro Barreiro Martins,0.9989,13.0,1,observed
+FSV Mainz 05,3913,363583,Edimilson Fernandes,Brajan Gruda,0.8875,3.0,1,observed
+FSV Mainz 05,5623,8207,Jae-Sung Lee,Dominik Kohr,0.9966,3.0,2,observed
+FSV Mainz 05,5623,8403,Jae-Sung Lee,Nadiem Amiri,0.9973,15.0,1,observed
+FSV Mainz 05,5623,8559,Jae-Sung Lee,Stefan Bell,0.9909,1.0,1,observed
+FSV Mainz 05,5623,10480,Jae-Sung Lee,Anthony Caci,0.9994,9.5,2,observed
+FSV Mainz 05,5623,11278,Jae-Sung Lee,Karim Onisiwo,0.998,3.0,2,observed
+FSV Mainz 05,5623,13315,Jae-Sung Lee,Philipp Mwene,0.9992,7.0,1,observed
+FSV Mainz 05,5623,15458,Jae-Sung Lee,Sepp van den Berg,0.9673,5.0,2,observed
+FSV Mainz 05,5623,19405,Jae-Sung Lee,Robin Zentner,0.7518,0.0,2,observed
+FSV Mainz 05,5623,23402,Jae-Sung Lee,Leandro Barreiro Martins,0.9964,5.0,2,observed
+FSV Mainz 05,5623,363583,Jae-Sung Lee,Brajan Gruda,0.9081,2.5,2,observed
+FSV Mainz 05,8207,8403,Dominik Kohr,Nadiem Amiri,0.9998,7.0,1,observed
+FSV Mainz 05,8207,8559,Dominik Kohr,Stefan Bell,0.9042,8.0,1,observed
+FSV Mainz 05,8207,10480,Dominik Kohr,Anthony Caci,0.9821,1.5,2,observed
+FSV Mainz 05,8207,11278,Dominik Kohr,Karim Onisiwo,0.8912,2.5,2,observed
+FSV Mainz 05,8207,13315,Dominik Kohr,Philipp Mwene,0.966,5.0,1,observed
+FSV Mainz 05,8207,15458,Dominik Kohr,Sepp van den Berg,0.9722,9.5,2,observed
+FSV Mainz 05,8207,19405,Dominik Kohr,Robin Zentner,0.9692,3.5,2,observed
+FSV Mainz 05,8207,23402,Dominik Kohr,Leandro Barreiro Martins,0.9917,10.5,2,observed
+FSV Mainz 05,8207,363583,Dominik Kohr,Brajan Gruda,0.9923,5.0,2,observed
+FSV Mainz 05,8403,8559,Nadiem Amiri,Stefan Bell,0.9998,0.0,0,never played together
+FSV Mainz 05,8403,10480,Nadiem Amiri,Anthony Caci,0.9907,17.0,1,observed
+FSV Mainz 05,8403,11278,Nadiem Amiri,Karim Onisiwo,0.9993,4.0,1,observed
+FSV Mainz 05,8403,13315,Nadiem Amiri,Philipp Mwene,0.9797,5.0,1,observed
+FSV Mainz 05,8403,15458,Nadiem Amiri,Sepp van den Berg,0.9924,10.0,1,observed
+FSV Mainz 05,8403,19405,Nadiem Amiri,Robin Zentner,0.9204,1.0,1,observed
+FSV Mainz 05,8403,23402,Nadiem Amiri,Leandro Barreiro Martins,0.9998,6.0,1,observed
+FSV Mainz 05,8403,363583,Nadiem Amiri,Brajan Gruda,0.9598,6.0,1,observed
+FSV Mainz 05,8559,10480,Stefan Bell,Anthony Caci,0.9446,1.0,1,observed
+FSV Mainz 05,8559,11278,Stefan Bell,Karim Onisiwo,0.7228,4.0,1,observed
+FSV Mainz 05,8559,13315,Stefan Bell,Philipp Mwene,0.8239,0.0,0,never played together
+FSV Mainz 05,8559,15458,Stefan Bell,Sepp van den Berg,0.9793,22.0,1,observed
+FSV Mainz 05,8559,19405,Stefan Bell,Robin Zentner,0.9988,12.0,1,observed
+FSV Mainz 05,8559,23402,Stefan Bell,Leandro Barreiro Martins,0.9937,12.0,1,observed
+FSV Mainz 05,8559,363583,Stefan Bell,Brajan Gruda,0.9937,4.0,1,observed
+FSV Mainz 05,10480,11278,Anthony Caci,Karim Onisiwo,0.9949,3.0,2,observed
+FSV Mainz 05,10480,13315,Anthony Caci,Philipp Mwene,0.999,1.0,1,observed
+FSV Mainz 05,10480,15458,Anthony Caci,Sepp van den Berg,0.9799,6.5,2,observed
+FSV Mainz 05,10480,19405,Anthony Caci,Robin Zentner,0.8411,3.0,2,observed
+FSV Mainz 05,10480,23402,Anthony Caci,Leandro Barreiro Martins,0.9956,3.0,2,observed
+FSV Mainz 05,10480,363583,Anthony Caci,Brajan Gruda,0.8141,3.5,2,observed
+FSV Mainz 05,11278,13315,Karim Onisiwo,Philipp Mwene,0.9746,4.0,1,observed
+FSV Mainz 05,11278,15458,Karim Onisiwo,Sepp van den Berg,0.7616,2.0,2,observed
+FSV Mainz 05,11278,19405,Karim Onisiwo,Robin Zentner,0.6263,1.5,2,observed
+FSV Mainz 05,11278,23402,Karim Onisiwo,Leandro Barreiro Martins,0.9233,3.0,2,observed
+FSV Mainz 05,11278,363583,Karim Onisiwo,Brajan Gruda,0.9931,6.0,2,observed
+FSV Mainz 05,13315,15458,Philipp Mwene,Sepp van den Berg,0.99,2.0,1,observed
+FSV Mainz 05,13315,19405,Philipp Mwene,Robin Zentner,0.8649,1.0,1,observed
+FSV Mainz 05,13315,23402,Philipp Mwene,Leandro Barreiro Martins,0.9627,2.0,1,observed
+FSV Mainz 05,13315,363583,Philipp Mwene,Brajan Gruda,0.6559,1.0,1,observed
+FSV Mainz 05,15458,19405,Sepp van den Berg,Robin Zentner,0.9992,5.5,2,observed
+FSV Mainz 05,15458,23402,Sepp van den Berg,Leandro Barreiro Martins,0.973,6.5,2,observed
+FSV Mainz 05,15458,363583,Sepp van den Berg,Brajan Gruda,0.8873,3.5,2,observed
+FSV Mainz 05,19405,23402,Robin Zentner,Leandro Barreiro Martins,0.949,1.0,2,observed
+FSV Mainz 05,19405,363583,Robin Zentner,Brajan Gruda,0.7901,0.5,2,observed
+FSV Mainz 05,23402,363583,Leandro Barreiro Martins,Brajan Gruda,0.9938,2.5,2,observed
+Freiburg,8361,8808,Ritsu Doan,Matthias Ginter,0.9509,2.0,2,observed
+Freiburg,8361,8931,Ritsu Doan,Philipp Lienhart,0.8162,0.0,2,observed
+Freiburg,8361,8939,Ritsu Doan,Nicolas Höfler,0.973,0.5,2,observed
+Freiburg,8361,8945,Ritsu Doan,Christian Günter,0.765,2.0,1,observed
+Freiburg,8361,11282,Ritsu Doan,Vincenzo Grifo,0.7936,1.0,2,observed
+Freiburg,8361,11459,Ritsu Doan,Lukas Kübler,0.7956,2.0,1,observed
+Freiburg,8361,12418,Ritsu Doan,Lucas Höler,0.9969,6.5,2,observed
+Freiburg,8361,12422,Ritsu Doan,Manuel Gulde,0.8157,0.0,2,observed
+Freiburg,8361,48240,Ritsu Doan,Merlin Röhl,0.9562,2.0,2,observed
+Freiburg,8361,48246,Ritsu Doan,Noah Atubolu,0.8126,0.5,2,observed
+Freiburg,8361,79429,Ritsu Doan,Kiliann Sildillia,0.9983,8.5,2,observed
+Freiburg,8808,8931,Matthias Ginter,Philipp Lienhart,0.9592,4.0,1,observed
+Freiburg,8808,8939,Matthias Ginter,Nicolas Höfler,0.9944,4.5,2,observed
+Freiburg,8808,8945,Matthias Ginter,Christian Günter,0.7579,1.0,1,observed
+Freiburg,8808,11282,Matthias Ginter,Vincenzo Grifo,0.7795,2.0,2,observed
+Freiburg,8808,11459,Matthias Ginter,Lukas Kübler,0.8727,2.0,1,observed
+Freiburg,8808,12418,Matthias Ginter,Lucas Höler,0.9973,4.0,2,observed
+Freiburg,8808,12422,Matthias Ginter,Manuel Gulde,0.8935,7.0,2,observed
+Freiburg,8808,48240,Matthias Ginter,Merlin Röhl,0.8842,1.0,2,observed
+Freiburg,8808,48246,Matthias Ginter,Noah Atubolu,0.9998,10.5,2,observed
+Freiburg,8808,79429,Matthias Ginter,Kiliann Sildillia,0.9917,14.5,2,observed
+Freiburg,8931,8939,Philipp Lienhart,Nicolas Höfler,0.9749,3.5,2,observed
+Freiburg,8931,8945,Philipp Lienhart,Christian Günter,0.9708,1.0,1,observed
+Freiburg,8931,11282,Philipp Lienhart,Vincenzo Grifo,0.9874,5.0,1,observed
+Freiburg,8931,11459,Philipp Lienhart,Lukas Kübler,0.9958,2.0,1,observed
+Freiburg,8931,12418,Philipp Lienhart,Lucas Höler,0.8901,1.5,2,observed
+Freiburg,8931,12422,Philipp Lienhart,Manuel Gulde,0.9921,9.0,1,observed
+Freiburg,8931,48240,Philipp Lienhart,Merlin Röhl,0.887,1.0,2,observed
+Freiburg,8931,48246,Philipp Lienhart,Noah Atubolu,0.9994,8.5,2,observed
+Freiburg,8931,79429,Philipp Lienhart,Kiliann Sildillia,0.8052,4.5,2,observed
+Freiburg,8939,8945,Nicolas Höfler,Christian Günter,0.9636,12.0,1,observed
+Freiburg,8939,11282,Nicolas Höfler,Vincenzo Grifo,0.9938,3.5,2,observed
+Freiburg,8939,11459,Nicolas Höfler,Lukas Kübler,0.9652,5.0,1,observed
+Freiburg,8939,12418,Nicolas Höfler,Lucas Höler,0.996,4.0,2,observed
+Freiburg,8939,12422,Nicolas Höfler,Manuel Gulde,0.9865,8.0,2,observed
+Freiburg,8939,48240,Nicolas Höfler,Merlin Röhl,0.9975,2.0,2,observed
+Freiburg,8939,48246,Nicolas Höfler,Noah Atubolu,0.9201,1.5,2,observed
+Freiburg,8939,79429,Nicolas Höfler,Kiliann Sildillia,0.9937,6.5,2,observed
+Freiburg,8945,11282,Christian Günter,Vincenzo Grifo,0.9989,11.0,1,observed
+Freiburg,8945,11459,Christian Günter,Lukas Kübler,0.9992,0.0,0,never played together
+Freiburg,8945,12418,Christian Günter,Lucas Höler,0.9059,1.0,1,observed
+Freiburg,8945,12422,Christian Günter,Manuel Gulde,0.9895,20.0,1,observed
+Freiburg,8945,48240,Christian Günter,Merlin Röhl,0.9884,8.0,1,observed
+Freiburg,8945,48246,Christian Günter,Noah Atubolu,0.9434,0.0,1,observed
+Freiburg,8945,79429,Christian Günter,Kiliann Sildillia,0.7133,1.0,1,observed
+Freiburg,11282,11459,Vincenzo Grifo,Lukas Kübler,0.9993,7.0,1,observed
+Freiburg,11282,12418,Vincenzo Grifo,Lucas Höler,0.8979,1.5,2,observed
+Freiburg,11282,12422,Vincenzo Grifo,Manuel Gulde,0.999,3.5,2,observed
+Freiburg,11282,48240,Vincenzo Grifo,Merlin Röhl,0.9984,3.0,2,observed
+Freiburg,11282,48246,Vincenzo Grifo,Noah Atubolu,0.8479,2.5,2,observed
+Freiburg,11282,79429,Vincenzo Grifo,Kiliann Sildillia,0.7785,2.5,2,observed
+Freiburg,11459,12418,Lukas Kübler,Lucas Höler,0.8348,4.0,1,observed
+Freiburg,11459,12422,Lukas Kübler,Manuel Gulde,0.9995,10.0,1,observed
+Freiburg,11459,48240,Lukas Kübler,Merlin Röhl,0.9551,2.0,1,observed
+Freiburg,11459,48246,Lukas Kübler,Noah Atubolu,0.9918,0.0,1,observed
+Freiburg,11459,79429,Lukas Kübler,Kiliann Sildillia,0.7743,0.0,1,observed
+Freiburg,12418,12422,Lucas Höler,Manuel Gulde,0.9675,1.5,2,observed
+Freiburg,12418,48240,Lucas Höler,Merlin Röhl,0.9907,3.0,2,observed
+Freiburg,12418,48246,Lucas Höler,Noah Atubolu,0.7844,3.5,2,observed
+Freiburg,12418,79429,Lucas Höler,Kiliann Sildillia,1.0,9.5,2,observed
+Freiburg,12422,48240,Manuel Gulde,Merlin Röhl,0.9911,2.5,2,observed
+Freiburg,12422,48246,Manuel Gulde,Noah Atubolu,0.9975,6.0,2,observed
+Freiburg,12422,79429,Manuel Gulde,Kiliann Sildillia,0.8453,2.5,2,observed
+Freiburg,48240,48246,Merlin Röhl,Noah Atubolu,0.6507,0.0,2,observed
+Freiburg,48240,79429,Merlin Röhl,Kiliann Sildillia,0.9679,2.0,2,observed
+Freiburg,48246,79429,Noah Atubolu,Kiliann Sildillia,0.8571,3.0,2,observed
+Hoffenheim,7829,8393,Wout Weghorst,Oliver Baumann,0.6153,2.0,2,observed
+Hoffenheim,7829,8397,Wout Weghorst,Kevin Vogt,0.7652,1.0,1,observed
+Hoffenheim,7829,9133,Wout Weghorst,Marius Bülter,0.9879,8.0,1,observed
+Hoffenheim,7829,9159,Wout Weghorst,Grischa Prömel,0.9041,3.5,2,observed
+Hoffenheim,7829,9397,Wout Weghorst,Pavel Kadeřábek,0.8073,5.0,1,observed
+Hoffenheim,7829,11396,Wout Weghorst,Florian Grillitsch,0.7582,2.0,1,observed
+Hoffenheim,7829,13292,Wout Weghorst,Kevin Akpoguma,0.903,1.0,1,observed
+Hoffenheim,7829,20770,Wout Weghorst,Ozan Muhammed Kabak,0.6607,1.5,2,observed
+Hoffenheim,7829,35242,Wout Weghorst,Maximilian Beier,0.9955,4.0,2,observed
+Hoffenheim,7829,48644,Wout Weghorst,Anton Stach,0.9713,7.0,2,observed
+Hoffenheim,7829,134272,Wout Weghorst,David Jurásek,0.9994,3.0,1,observed
+Hoffenheim,7829,426425,Wout Weghorst,Tim Drexler,0.6966,1.0,1,observed
+Hoffenheim,8393,8397,Oliver Baumann,Kevin Vogt,1.0,15.0,1,observed
+Hoffenheim,8393,9133,Oliver Baumann,Marius Bülter,0.8174,0.0,2,observed
+Hoffenheim,8393,9159,Oliver Baumann,Grischa Prömel,0.9624,3.5,2,observed
+Hoffenheim,8393,9397,Oliver Baumann,Pavel Kadeřábek,0.7176,7.0,1,observed
+Hoffenheim,8393,11396,Oliver Baumann,Florian Grillitsch,0.9935,16.0,1,observed
+Hoffenheim,8393,13292,Oliver Baumann,Kevin Akpoguma,0.9968,12.0,1,observed
+Hoffenheim,8393,20770,Oliver Baumann,Ozan Muhammed Kabak,0.9998,8.5,2,observed
+Hoffenheim,8393,35242,Oliver Baumann,Maximilian Beier,0.6561,1.0,2,observed
+Hoffenheim,8393,48644,Oliver Baumann,Anton Stach,0.9964,5.0,2,observed
+Hoffenheim,8393,134272,Oliver Baumann,David Jurásek,0.9639,7.0,1,observed
+Hoffenheim,8393,426425,Oliver Baumann,Tim Drexler,0.9996,18.0,1,observed
+Hoffenheim,8397,9133,Kevin Vogt,Marius Bülter,0.9368,4.0,1,observed
+Hoffenheim,8397,9159,Kevin Vogt,Grischa Prömel,0.9926,16.0,1,observed
+Hoffenheim,8397,9397,Kevin Vogt,Pavel Kadeřábek,0.671,0.0,0,never played together
+Hoffenheim,8397,11396,Kevin Vogt,Florian Grillitsch,0.9877,0.0,0,never played together
+Hoffenheim,8397,13292,Kevin Vogt,Kevin Akpoguma,0.9977,31.0,1,observed
+Hoffenheim,8397,20770,Kevin Vogt,Ozan Muhammed Kabak,0.9993,30.0,1,observed
+Hoffenheim,8397,35242,Kevin Vogt,Maximilian Beier,0.8107,5.0,1,observed
+Hoffenheim,8397,48644,Kevin Vogt,Anton Stach,0.9994,25.0,1,observed
+Hoffenheim,8397,134272,Kevin Vogt,David Jurásek,0.9945,0.0,0,never played together
+Hoffenheim,8397,426425,Kevin Vogt,Tim Drexler,0.9991,0.0,0,never played together
+Hoffenheim,9133,9159,Marius Bülter,Grischa Prömel,0.9968,8.0,2,observed
+Hoffenheim,9133,9397,Marius Bülter,Pavel Kadeřábek,0.5762,1.0,1,observed
+Hoffenheim,9133,11396,Marius Bülter,Florian Grillitsch,0.9539,1.0,1,observed
+Hoffenheim,9133,13292,Marius Bülter,Kevin Akpoguma,0.9767,17.0,1,observed
+Hoffenheim,9133,20770,Marius Bülter,Ozan Muhammed Kabak,0.9033,1.5,2,observed
+Hoffenheim,9133,35242,Marius Bülter,Maximilian Beier,0.9972,5.0,1,observed
+Hoffenheim,9133,48644,Marius Bülter,Anton Stach,0.9995,3.0,2,observed
+Hoffenheim,9133,134272,Marius Bülter,David Jurásek,0.9993,1.0,1,observed
+Hoffenheim,9133,426425,Marius Bülter,Tim Drexler,0.9411,0.0,1,observed
+Hoffenheim,9159,9397,Grischa Prömel,Pavel Kadeřábek,0.6129,3.0,1,observed
+Hoffenheim,9159,11396,Grischa Prömel,Florian Grillitsch,0.9639,0.0,1,observed
+Hoffenheim,9159,13292,Grischa Prömel,Kevin Akpoguma,0.9983,16.0,1,observed
+Hoffenheim,9159,20770,Grischa Prömel,Ozan Muhammed Kabak,0.9639,4.0,2,observed
+Hoffenheim,9159,35242,Grischa Prömel,Maximilian Beier,0.9768,2.5,2,observed
+Hoffenheim,9159,48644,Grischa Prömel,Anton Stach,0.9997,5.0,2,observed
+Hoffenheim,9159,134272,Grischa Prömel,David Jurásek,0.9999,2.0,1,observed
+Hoffenheim,9159,426425,Grischa Prömel,Tim Drexler,0.98,0.0,1,observed
+Hoffenheim,9397,11396,Pavel Kadeřábek,Florian Grillitsch,0.7134,1.0,1,observed
+Hoffenheim,9397,13292,Pavel Kadeřábek,Kevin Akpoguma,0.6298,0.0,0,never played together
+Hoffenheim,9397,20770,Pavel Kadeřábek,Ozan Muhammed Kabak,0.7337,7.0,1,observed
+Hoffenheim,9397,35242,Pavel Kadeřábek,Maximilian Beier,0.7296,0.0,1,observed
+Hoffenheim,9397,48644,Pavel Kadeřábek,Anton Stach,0.845,8.0,1,observed
+Hoffenheim,9397,134272,Pavel Kadeřábek,David Jurásek,0.819,0.0,1,observed
+Hoffenheim,9397,426425,Pavel Kadeřábek,Tim Drexler,0.5536,0.0,1,observed
+Hoffenheim,11396,13292,Florian Grillitsch,Kevin Akpoguma,0.9928,0.0,0,never played together
+Hoffenheim,11396,20770,Florian Grillitsch,Ozan Muhammed Kabak,0.9656,9.0,1,observed
+Hoffenheim,11396,35242,Florian Grillitsch,Maximilian Beier,0.8524,0.0,1,observed
+Hoffenheim,11396,48644,Florian Grillitsch,Anton Stach,0.9986,4.0,1,observed
+Hoffenheim,11396,134272,Florian Grillitsch,David Jurásek,0.998,4.0,1,observed
+Hoffenheim,11396,426425,Florian Grillitsch,Tim Drexler,0.9544,17.0,1,observed
+Hoffenheim,13292,20770,Kevin Akpoguma,Ozan Muhammed Kabak,0.9964,2.0,1,observed
+Hoffenheim,13292,35242,Kevin Akpoguma,Maximilian Beier,0.9634,2.0,1,observed
+Hoffenheim,13292,48644,Kevin Akpoguma,Anton Stach,0.9987,11.0,1,observed
+Hoffenheim,13292,134272,Kevin Akpoguma,David Jurásek,0.996,0.0,0,never played together
+Hoffenheim,13292,426425,Kevin Akpoguma,Tim Drexler,0.9984,0.0,0,never played together
+Hoffenheim,20770,35242,Ozan Muhammed Kabak,Maximilian Beier,0.7067,0.0,2,observed
+Hoffenheim,20770,48644,Ozan Muhammed Kabak,Anton Stach,0.9987,4.0,2,observed
+Hoffenheim,20770,134272,Ozan Muhammed Kabak,David Jurásek,0.9928,1.0,1,observed
+Hoffenheim,20770,426425,Ozan Muhammed Kabak,Tim Drexler,0.9917,1.0,1,observed
+Hoffenheim,35242,48644,Maximilian Beier,Anton Stach,0.9922,3.5,2,observed
+Hoffenheim,35242,134272,Maximilian Beier,David Jurásek,0.9995,7.0,1,observed
+Hoffenheim,35242,426425,Maximilian Beier,Tim Drexler,0.7507,3.0,1,observed
+Hoffenheim,48644,134272,Anton Stach,David Jurásek,0.9997,4.0,1,observed
+Hoffenheim,48644,426425,Anton Stach,Tim Drexler,0.9991,10.0,1,observed
+Hoffenheim,134272,426425,David Jurásek,Tim Drexler,0.9983,8.0,1,observed
+RB Leipzig,8211,8507,Benjamin Henrichs,Lukas Klostermann,0.9213,1.0,1,observed
+RB Leipzig,8211,8509,Benjamin Henrichs,Willi Orban,0.8023,9.0,1,observed
+RB Leipzig,8211,8769,Benjamin Henrichs,Xaver Schlager,0.9984,1.5,2,observed
+RB Leipzig,8211,12034,Benjamin Henrichs,David Raum,0.8035,2.0,2,observed
+RB Leipzig,8211,15155,Benjamin Henrichs,Janis Blaswich,0.9573,2.5,2,observed
+RB Leipzig,8211,16275,Benjamin Henrichs,Ikoma Loïs Openda,0.9983,2.0,2,observed
+RB Leipzig,8211,16532,Benjamin Henrichs,Daniel Olmo Carvajal,0.9945,5.0,1,observed
+RB Leipzig,8211,30360,Benjamin Henrichs,Mohamed Simakan,0.9968,33.0,1,observed
+RB Leipzig,8211,39167,Benjamin Henrichs,Xavi Simons,0.9994,17.0,1,observed
+RB Leipzig,8211,39460,Benjamin Henrichs,Nicolas Seiwald,0.9984,5.0,1,observed
+RB Leipzig,8211,40185,Benjamin Henrichs,Junior Castello Lukeba,0.8339,0.0,2,observed
+RB Leipzig,8507,8509,Lukas Klostermann,Willi Orban,0.9992,0.0,0,never played together
+RB Leipzig,8507,8769,Lukas Klostermann,Xaver Schlager,0.9918,3.0,1,observed
+RB Leipzig,8507,12034,Lukas Klostermann,David Raum,0.996,2.0,1,observed
+RB Leipzig,8507,15155,Lukas Klostermann,Janis Blaswich,0.9999,18.0,1,observed
+RB Leipzig,8507,16275,Lukas Klostermann,Ikoma Loïs Openda,0.6657,2.0,1,observed
+RB Leipzig,8507,16532,Lukas Klostermann,Daniel Olmo Carvajal,0.9516,1.0,1,observed
+RB Leipzig,8507,30360,Lukas Klostermann,Mohamed Simakan,0.9854,11.0,1,observed
+RB Leipzig,8507,39167,Lukas Klostermann,Xavi Simons,0.9641,5.0,1,observed
+RB Leipzig,8507,39460,Lukas Klostermann,Nicolas Seiwald,0.9792,8.0,1,observed
+RB Leipzig,8507,40185,Lukas Klostermann,Junior Castello Lukeba,0.9968,9.0,1,observed
+RB Leipzig,8509,8769,Willi Orban,Xaver Schlager,0.9991,24.0,1,observed
+RB Leipzig,8509,12034,Willi Orban,David Raum,0.9997,34.0,1,observed
+RB Leipzig,8509,15155,Willi Orban,Janis Blaswich,0.9998,24.0,1,observed
+RB Leipzig,8509,16275,Willi Orban,Ikoma Loïs Openda,0.8512,1.0,1,observed
+RB Leipzig,8509,16532,Willi Orban,Daniel Olmo Carvajal,0.9945,6.0,1,observed
+RB Leipzig,8509,30360,Willi Orban,Mohamed Simakan,0.9637,39.0,1,observed
+RB Leipzig,8509,39167,Willi Orban,Xavi Simons,0.9746,3.0,1,observed
+RB Leipzig,8509,39460,Willi Orban,Nicolas Seiwald,0.992,7.0,1,observed
+RB Leipzig,8509,40185,Willi Orban,Junior Castello Lukeba,0.994,3.0,1,observed
+RB Leipzig,8769,12034,Xaver Schlager,David Raum,0.9987,8.5,2,observed
+RB Leipzig,8769,15155,Xaver Schlager,Janis Blaswich,0.978,4.5,2,observed
+RB Leipzig,8769,16275,Xaver Schlager,Ikoma Loïs Openda,0.9965,2.5,2,observed
+RB Leipzig,8769,16532,Xaver Schlager,Daniel Olmo Carvajal,0.9997,6.5,2,observed
+RB Leipzig,8769,30360,Xaver Schlager,Mohamed Simakan,0.9996,5.0,2,observed
+RB Leipzig,8769,39167,Xaver Schlager,Xavi Simons,0.9994,3.0,2,observed
+RB Leipzig,8769,39460,Xaver Schlager,Nicolas Seiwald,0.9998,3.5,2,observed
+RB Leipzig,8769,40185,Xaver Schlager,Junior Castello Lukeba,0.9995,9.0,2,observed
+RB Leipzig,12034,15155,David Raum,Janis Blaswich,0.9922,8.0,2,observed
+RB Leipzig,12034,16275,David Raum,Ikoma Loïs Openda,0.9575,3.0,2,observed
+RB Leipzig,12034,16532,David Raum,Daniel Olmo Carvajal,0.9977,11.5,2,observed
+RB Leipzig,12034,30360,David Raum,Mohamed Simakan,0.9612,4.0,2,observed
+RB Leipzig,12034,39167,David Raum,Xavi Simons,0.9705,1.5,2,observed
+RB Leipzig,12034,39460,David Raum,Nicolas Seiwald,0.9876,3.5,2,observed
+RB Leipzig,12034,40185,David Raum,Junior Castello Lukeba,0.9927,20.5,2,observed
+RB Leipzig,15155,16275,Janis Blaswich,Ikoma Loïs Openda,0.5771,0.5,2,observed
+RB Leipzig,15155,16532,Janis Blaswich,Daniel Olmo Carvajal,0.8387,2.0,2,observed
+RB Leipzig,15155,30360,Janis Blaswich,Mohamed Simakan,0.9989,14.0,2,observed
+RB Leipzig,15155,39167,Janis Blaswich,Xavi Simons,0.986,0.5,2,observed
+RB Leipzig,15155,39460,Janis Blaswich,Nicolas Seiwald,0.9609,4.0,2,observed
+RB Leipzig,15155,40185,Janis Blaswich,Junior Castello Lukeba,0.9999,19.5,2,observed
+RB Leipzig,16275,16532,Ikoma Loïs Openda,Daniel Olmo Carvajal,0.9972,6.0,2,observed
+RB Leipzig,16275,30360,Ikoma Loïs Openda,Mohamed Simakan,0.9159,2.0,2,observed
+RB Leipzig,16275,39167,Ikoma Loïs Openda,Xavi Simons,0.9484,4.0,2,observed
+RB Leipzig,16275,39460,Ikoma Loïs Openda,Nicolas Seiwald,0.9495,1.5,2,observed
+RB Leipzig,16275,40185,Ikoma Loïs Openda,Junior Castello Lukeba,0.8357,1.0,2,observed
+RB Leipzig,16532,30360,Daniel Olmo Carvajal,Mohamed Simakan,0.9955,4.0,2,observed
+RB Leipzig,16532,39167,Daniel Olmo Carvajal,Xavi Simons,0.9954,5.0,2,observed
+RB Leipzig,16532,39460,Daniel Olmo Carvajal,Nicolas Seiwald,0.9984,2.5,2,observed
+RB Leipzig,16532,40185,Daniel Olmo Carvajal,Junior Castello Lukeba,0.9961,2.5,2,observed
+RB Leipzig,30360,39167,Mohamed Simakan,Xavi Simons,0.9997,9.5,2,observed
+RB Leipzig,30360,39460,Mohamed Simakan,Nicolas Seiwald,0.9997,12.0,2,observed
+RB Leipzig,30360,40185,Mohamed Simakan,Junior Castello Lukeba,0.9723,9.0,2,observed
+RB Leipzig,39167,39460,Xavi Simons,Nicolas Seiwald,0.9996,5.5,2,observed
+RB Leipzig,39167,40185,Xavi Simons,Junior Castello Lukeba,0.9971,2.0,1,observed
+RB Leipzig,39460,40185,Nicolas Seiwald,Junior Castello Lukeba,0.998,12.0,1,observed
+Union Berlin,3117,6985,Lucas Tousart,Robin Gosens,0.9767,0.0,1,observed
+Union Berlin,3117,8397,Lucas Tousart,Kevin Vogt,0.9862,3.0,1,observed
+Union Berlin,3117,8938,Lucas Tousart,Janik Haberer,0.954,0.0,0,never played together
+Union Berlin,3117,9164,Lucas Tousart,Christopher Trimmel,0.9361,4.0,1,observed
+Union Berlin,3117,11175,Lucas Tousart,Diogo Filipe Monteiro Pinto Leite,0.9872,1.0,1,observed
+Union Berlin,3117,12420,Lucas Tousart,Frederik Rønnow,0.8817,2.0,1,observed
+Union Berlin,3117,18789,Lucas Tousart,Danilho Doekhi,0.9874,1.0,1,observed
+Union Berlin,3117,20606,Lucas Tousart,Paul Jaeckel,0.9819,0.0,0,never played together
+Union Berlin,3117,23452,Lucas Tousart,Alex Král,0.9735,2.0,1,observed
+Union Berlin,3117,24243,Lucas Tousart,Brenden Aaronson,0.9402,3.0,1,observed
+Union Berlin,3117,44955,Lucas Tousart,Aïssa Bilal Laïdouni,0.9864,3.0,1,observed
+Union Berlin,6985,8397,Robin Gosens,Kevin Vogt,0.7071,1.0,1,observed
+Union Berlin,6985,8938,Robin Gosens,Janik Haberer,0.6848,0.0,1,observed
+Union Berlin,6985,9164,Robin Gosens,Christopher Trimmel,0.5045,0.5,2,observed
+Union Berlin,6985,11175,Robin Gosens,Diogo Filipe Monteiro Pinto Leite,0.9597,8.0,2,observed
+Union Berlin,6985,12420,Robin Gosens,Frederik Rønnow,0.8361,2.0,2,observed
+Union Berlin,6985,18789,Robin Gosens,Danilho Doekhi,0.6883,1.0,1,observed
+Union Berlin,6985,20606,Robin Gosens,Paul Jaeckel,0.6603,0.0,1,observed
+Union Berlin,6985,23452,Robin Gosens,Alex Král,0.9231,0.0,2,observed
+Union Berlin,6985,24243,Robin Gosens,Brenden Aaronson,0.8564,2.5,2,observed
+Union Berlin,6985,44955,Robin Gosens,Aïssa Bilal Laïdouni,0.9969,1.0,2,observed
+Union Berlin,8397,8938,Kevin Vogt,Janik Haberer,0.9261,0.0,0,never played together
+Union Berlin,8397,9164,Kevin Vogt,Christopher Trimmel,0.7757,1.0,1,observed
+Union Berlin,8397,11175,Kevin Vogt,Diogo Filipe Monteiro Pinto Leite,0.9905,16.0,1,observed
+Union Berlin,8397,12420,Kevin Vogt,Frederik Rønnow,0.9998,19.0,1,observed
+Union Berlin,8397,18789,Kevin Vogt,Danilho Doekhi,0.9838,14.0,1,observed
+Union Berlin,8397,20606,Kevin Vogt,Paul Jaeckel,0.8575,0.0,0,never played together
+Union Berlin,8397,23452,Kevin Vogt,Alex Král,0.9931,1.0,1,observed
+Union Berlin,8397,24243,Kevin Vogt,Brenden Aaronson,0.9977,3.0,1,observed
+Union Berlin,8397,44955,Kevin Vogt,Aïssa Bilal Laïdouni,0.9908,7.0,1,observed
+Union Berlin,8938,9164,Janik Haberer,Christopher Trimmel,0.9982,0.0,1,observed
+Union Berlin,8938,11175,Janik Haberer,Diogo Filipe Monteiro Pinto Leite,0.9211,4.0,1,observed
+Union Berlin,8938,12420,Janik Haberer,Frederik Rønnow,0.7645,1.0,1,observed
+Union Berlin,8938,18789,Janik Haberer,Danilho Doekhi,0.8046,0.0,0,never played together
+Union Berlin,8938,20606,Janik Haberer,Paul Jaeckel,0.9872,8.0,1,observed
+Union Berlin,8938,23452,Janik Haberer,Alex Král,0.9998,4.0,1,observed
+Union Berlin,8938,24243,Janik Haberer,Brenden Aaronson,0.9999,0.0,1,observed
+Union Berlin,8938,44955,Janik Haberer,Aïssa Bilal Laïdouni,0.8294,8.0,1,observed
+Union Berlin,9164,11175,Christopher Trimmel,Diogo Filipe Monteiro Pinto Leite,0.7673,1.0,2,observed
+Union Berlin,9164,12420,Christopher Trimmel,Frederik Rønnow,0.8921,2.5,2,observed
+Union Berlin,9164,18789,Christopher Trimmel,Danilho Doekhi,0.8167,8.0,1,observed
+Union Berlin,9164,20606,Christopher Trimmel,Paul Jaeckel,0.9673,8.0,1,observed
+Union Berlin,9164,23452,Christopher Trimmel,Alex Král,0.9985,3.0,1,observed
+Union Berlin,9164,24243,Christopher Trimmel,Brenden Aaronson,0.9973,0.5,2,observed
+Union Berlin,9164,44955,Christopher Trimmel,Aïssa Bilal Laïdouni,0.7769,2.0,1,observed
+Union Berlin,11175,12420,Diogo Filipe Monteiro Pinto Leite,Frederik Rønnow,0.9898,9.5,2,observed
+Union Berlin,11175,18789,Diogo Filipe Monteiro Pinto Leite,Danilho Doekhi,0.9777,5.0,1,observed
+Union Berlin,11175,20606,Diogo Filipe Monteiro Pinto Leite,Paul Jaeckel,0.9327,0.0,1,observed
+Union Berlin,11175,23452,Diogo Filipe Monteiro Pinto Leite,Alex Král,0.9754,3.5,2,observed
+Union Berlin,11175,24243,Diogo Filipe Monteiro Pinto Leite,Brenden Aaronson,0.9681,2.0,2,observed
+Union Berlin,11175,44955,Diogo Filipe Monteiro Pinto Leite,Aïssa Bilal Laïdouni,0.9991,9.5,2,observed
+Union Berlin,12420,18789,Frederik Rønnow,Danilho Doekhi,0.9996,8.0,1,observed
+Union Berlin,12420,20606,Frederik Rønnow,Paul Jaeckel,0.9867,9.0,1,observed
+Union Berlin,12420,23452,Frederik Rønnow,Alex Král,0.8164,1.0,2,observed
+Union Berlin,12420,24243,Frederik Rønnow,Brenden Aaronson,0.7447,0.5,2,observed
+Union Berlin,12420,44955,Frederik Rønnow,Aïssa Bilal Laïdouni,0.923,2.0,2,observed
+Union Berlin,18789,20606,Danilho Doekhi,Paul Jaeckel,0.8177,0.0,0,never played together
+Union Berlin,18789,23452,Danilho Doekhi,Alex Král,0.983,0.0,1,observed
+Union Berlin,18789,24243,Danilho Doekhi,Brenden Aaronson,0.9812,1.0,1,observed
+Union Berlin,18789,44955,Danilho Doekhi,Aïssa Bilal Laïdouni,0.9888,1.0,1,observed
+Union Berlin,20606,23452,Paul Jaeckel,Alex Král,0.9982,7.0,1,observed
+Union Berlin,20606,24243,Paul Jaeckel,Brenden Aaronson,0.9985,0.0,1,observed
+Union Berlin,20606,44955,Paul Jaeckel,Aïssa Bilal Laïdouni,0.9505,5.0,1,observed
+Union Berlin,23452,24243,Alex Král,Brenden Aaronson,0.9995,2.0,2,observed
+Union Berlin,23452,44955,Alex Král,Aïssa Bilal Laïdouni,0.9499,3.0,2,observed
+Union Berlin,24243,44955,Brenden Aaronson,Aïssa Bilal Laïdouni,0.9097,5.0,2,observed
+VfB Stuttgart,8226,8538,Dan-Axel Zagadou,Waldemar Anton,0.9988,40.0,1,observed
+VfB Stuttgart,8226,9102,Dan-Axel Zagadou,Serhou Guirassy,0.8877,6.0,1,observed
+VfB Stuttgart,8226,12407,Dan-Axel Zagadou,Maximilian Mittelstädt,0.9885,27.0,1,observed
+VfB Stuttgart,8226,20662,Dan-Axel Zagadou,Alexander Nübel,0.9997,18.0,1,observed
+VfB Stuttgart,8226,20947,Dan-Axel Zagadou,Atakan Karazor,0.9998,13.0,1,observed
+VfB Stuttgart,8226,23614,Dan-Axel Zagadou,Chris Führich,0.9625,3.0,1,observed
+VfB Stuttgart,8226,28805,Dan-Axel Zagadou,Jamie Leweling,0.9939,1.0,1,observed
+VfB Stuttgart,8226,29227,Dan-Axel Zagadou,Leonidas Stergiou,0.9591,1.0,1,observed
+VfB Stuttgart,8226,39360,Dan-Axel Zagadou,Angelo Stiller,0.9999,18.0,1,observed
+VfB Stuttgart,8226,45115,Dan-Axel Zagadou,Enzo Millot,0.9998,4.0,1,observed
+VfB Stuttgart,8226,95272,Dan-Axel Zagadou,Hiroki Ito,0.9967,0.0,0,never played together
+VfB Stuttgart,8226,131243,Dan-Axel Zagadou,Deniz Undav,0.9702,2.0,1,observed
+VfB Stuttgart,8538,9102,Waldemar Anton,Serhou Guirassy,0.8386,4.5,2,observed
+VfB Stuttgart,8538,12407,Waldemar Anton,Maximilian Mittelstädt,0.9734,4.5,2,observed
+VfB Stuttgart,8538,20662,Waldemar Anton,Alexander Nübel,0.9998,17.5,2,observed
+VfB Stuttgart,8538,20947,Waldemar Anton,Atakan Karazor,0.9997,14.5,2,observed
+VfB Stuttgart,8538,23614,Waldemar Anton,Chris Führich,0.9013,0.5,2,observed
+VfB Stuttgart,8538,28805,Waldemar Anton,Jamie Leweling,0.998,4.0,2,observed
+VfB Stuttgart,8538,29227,Waldemar Anton,Leonidas Stergiou,0.9991,5.5,2,observed
+VfB Stuttgart,8538,39360,Waldemar Anton,Angelo Stiller,0.9993,25.0,1,observed
+VfB Stuttgart,8538,45115,Waldemar Anton,Enzo Millot,0.9993,15.0,2,observed
+VfB Stuttgart,8538,95272,Waldemar Anton,Hiroki Ito,0.9986,16.0,1,observed
+VfB Stuttgart,8538,131243,Waldemar Anton,Deniz Undav,0.9547,2.5,2,observed
+VfB Stuttgart,9102,12407,Serhou Guirassy,Maximilian Mittelstädt,0.9729,9.5,2,observed
+VfB Stuttgart,9102,20662,Serhou Guirassy,Alexander Nübel,0.7362,3.5,2,observed
+VfB Stuttgart,9102,20947,Serhou Guirassy,Atakan Karazor,0.9989,9.0,2,observed
+VfB Stuttgart,9102,23614,Serhou Guirassy,Chris Führich,1.0,5.5,2,observed
+VfB Stuttgart,9102,28805,Serhou Guirassy,Jamie Leweling,0.7486,4.0,2,observed
+VfB Stuttgart,9102,29227,Serhou Guirassy,Leonidas Stergiou,0.6084,4.0,2,observed
+VfB Stuttgart,9102,39360,Serhou Guirassy,Angelo Stiller,0.9997,12.0,1,observed
+VfB Stuttgart,9102,45115,Serhou Guirassy,Enzo Millot,0.999,4.0,2,observed
+VfB Stuttgart,9102,95272,Serhou Guirassy,Hiroki Ito,0.8296,8.0,1,observed
+VfB Stuttgart,9102,131243,Serhou Guirassy,Deniz Undav,0.9995,9.0,2,observed
+VfB Stuttgart,12407,20662,Maximilian Mittelstädt,Alexander Nübel,0.9769,4.5,2,observed
+VfB Stuttgart,12407,20947,Maximilian Mittelstädt,Atakan Karazor,0.978,8.0,2,observed
+VfB Stuttgart,12407,23614,Maximilian Mittelstädt,Chris Führich,0.9984,15.0,2,observed
+VfB Stuttgart,12407,28805,Maximilian Mittelstädt,Jamie Leweling,0.7372,0.0,1,observed
+VfB Stuttgart,12407,29227,Maximilian Mittelstädt,Leonidas Stergiou,0.6778,0.0,1,observed
+VfB Stuttgart,12407,39360,Maximilian Mittelstädt,Angelo Stiller,0.9998,14.0,1,observed
+VfB Stuttgart,12407,45115,Maximilian Mittelstädt,Enzo Millot,0.9963,9.5,2,observed
+VfB Stuttgart,12407,95272,Maximilian Mittelstädt,Hiroki Ito,0.9854,15.0,1,observed
+VfB Stuttgart,12407,131243,Maximilian Mittelstädt,Deniz Undav,0.8947,3.5,2,observed
+VfB Stuttgart,20662,20947,Alexander Nübel,Atakan Karazor,0.9644,4.0,2,observed
+VfB Stuttgart,20662,23614,Alexander Nübel,Chris Führich,0.67,2.5,2,observed
+VfB Stuttgart,20662,28805,Alexander Nübel,Jamie Leweling,0.991,0.5,2,observed
+VfB Stuttgart,20662,29227,Alexander Nübel,Leonidas Stergiou,0.9998,1.5,2,observed
+VfB Stuttgart,20662,39360,Alexander Nübel,Angelo Stiller,0.9769,7.0,1,observed
+VfB Stuttgart,20662,45115,Alexander Nübel,Enzo Millot,0.9815,7.0,2,observed
+VfB Stuttgart,20662,95272,Alexander Nübel,Hiroki Ito,0.9997,31.0,1,observed
+VfB Stuttgart,20662,131243,Alexander Nübel,Deniz Undav,0.7254,1.0,2,observed
+VfB Stuttgart,20947,23614,Atakan Karazor,Chris Führich,0.9981,7.0,2,observed
+VfB Stuttgart,20947,28805,Atakan Karazor,Jamie Leweling,0.9996,6.0,2,observed
+VfB Stuttgart,20947,29227,Atakan Karazor,Leonidas Stergiou,0.9995,6.5,2,observed
+VfB Stuttgart,20947,39360,Atakan Karazor,Angelo Stiller,0.9999,14.0,1,observed
+VfB Stuttgart,20947,45115,Atakan Karazor,Enzo Millot,0.9999,14.5,2,observed
+VfB Stuttgart,20947,95272,Atakan Karazor,Hiroki Ito,0.9993,17.0,1,observed
+VfB Stuttgart,20947,131243,Atakan Karazor,Deniz Undav,0.9998,7.0,2,observed
+VfB Stuttgart,23614,28805,Chris Führich,Jamie Leweling,0.8695,2.0,1,observed
+VfB Stuttgart,23614,29227,Chris Führich,Leonidas Stergiou,0.821,1.0,1,observed
+VfB Stuttgart,23614,39360,Chris Führich,Angelo Stiller,0.9997,11.0,1,observed
+VfB Stuttgart,23614,45115,Chris Führich,Enzo Millot,0.9989,4.5,2,observed
+VfB Stuttgart,23614,95272,Chris Führich,Hiroki Ito,0.8806,4.0,1,observed
+VfB Stuttgart,23614,131243,Chris Führich,Deniz Undav,1.0,4.5,2,observed
+VfB Stuttgart,28805,29227,Jamie Leweling,Leonidas Stergiou,0.9972,6.0,2,observed
+VfB Stuttgart,28805,39360,Jamie Leweling,Angelo Stiller,0.9975,2.0,1,observed
+VfB Stuttgart,28805,45115,Jamie Leweling,Enzo Millot,0.9984,5.0,1,observed
+VfB Stuttgart,28805,95272,Jamie Leweling,Hiroki Ito,0.9953,2.0,1,observed
+VfB Stuttgart,28805,131243,Jamie Leweling,Deniz Undav,0.9595,7.0,1,observed
+VfB Stuttgart,29227,39360,Leonidas Stergiou,Angelo Stiller,0.9971,1.0,1,observed
+VfB Stuttgart,29227,45115,Leonidas Stergiou,Enzo Millot,0.9971,11.0,1,observed
+VfB Stuttgart,29227,95272,Leonidas Stergiou,Hiroki Ito,0.9894,0.0,1,observed
+VfB Stuttgart,29227,131243,Leonidas Stergiou,Deniz Undav,0.852,3.0,1,observed
+VfB Stuttgart,39360,45115,Angelo Stiller,Enzo Millot,1.0,8.0,1,observed
+VfB Stuttgart,39360,95272,Angelo Stiller,Hiroki Ito,0.9994,0.0,0,never played together
+VfB Stuttgart,39360,131243,Angelo Stiller,Deniz Undav,0.9996,10.0,1,observed
+VfB Stuttgart,45115,95272,Enzo Millot,Hiroki Ito,0.999,17.0,1,observed
+VfB Stuttgart,45115,131243,Enzo Millot,Deniz Undav,0.9996,5.0,2,observed
+VfB Stuttgart,95272,131243,Hiroki Ito,Deniz Undav,0.8902,2.0,1,observed
+Werder Bremen,6321,8576,Milos Veljkovic,Mitchell Weiser,0.836,9.0,2,observed
+Werder Bremen,6321,8784,Milos Veljkovic,Romano Schmid,0.9958,4.5,2,observed
+Werder Bremen,6321,8826,Milos Veljkovic,Leonardo Bittencourt,0.9962,11.0,2,observed
+Werder Bremen,6321,12299,Milos Veljkovic,Marvin Ducksch,0.807,0.5,2,observed
+Werder Bremen,6321,15854,Milos Veljkovic,Marco Friedl,0.9987,20.0,1,observed
+Werder Bremen,6321,21865,Milos Veljkovic,Senne Lynen,0.9968,13.5,2,observed
+Werder Bremen,6321,23198,Milos Veljkovic,Michael Zetterer,0.9997,19.0,2,observed
+Werder Bremen,6321,24532,Milos Veljkovic,Jens Stage,0.9491,5.0,1,observed
+Werder Bremen,6321,28573,Milos Veljkovic,Felix Agu,0.8864,11.5,2,observed
+Werder Bremen,6321,31100,Milos Veljkovic,Christian Groß,0.9877,22.0,1,observed
+Werder Bremen,6321,34870,Milos Veljkovic,Nick Woltemade,0.9785,1.5,2,observed
+Werder Bremen,6321,51769,Milos Veljkovic,Julián Malatini,0.9987,8.0,1,observed
+Werder Bremen,8576,8784,Mitchell Weiser,Romano Schmid,0.9987,7.0,2,observed
+Werder Bremen,8576,8826,Mitchell Weiser,Leonardo Bittencourt,0.9999,23.0,2,observed
+Werder Bremen,8576,12299,Mitchell Weiser,Marvin Ducksch,0.7669,2.5,2,observed
+Werder Bremen,8576,15854,Mitchell Weiser,Marco Friedl,0.9993,3.0,1,observed
+Werder Bremen,8576,21865,Mitchell Weiser,Senne Lynen,0.991,3.0,2,observed
+Werder Bremen,8576,23198,Mitchell Weiser,Michael Zetterer,0.8674,3.0,2,observed
+Werder Bremen,8576,24532,Mitchell Weiser,Jens Stage,0.9851,4.0,1,observed
+Werder Bremen,8576,28573,Mitchell Weiser,Felix Agu,0.4923,1.0,2,observed
+Werder Bremen,8576,31100,Mitchell Weiser,Christian Groß,0.7428,5.0,1,observed
+Werder Bremen,8576,34870,Mitchell Weiser,Nick Woltemade,1.0,4.5,2,observed
+Werder Bremen,8576,51769,Mitchell Weiser,Julián Malatini,0.9992,11.0,1,observed
+Werder Bremen,8784,8826,Romano Schmid,Leonardo Bittencourt,0.9999,10.0,2,observed
+Werder Bremen,8784,12299,Romano Schmid,Marvin Ducksch,0.9936,7.5,2,observed
+Werder Bremen,8784,15854,Romano Schmid,Marco Friedl,0.9577,7.0,1,observed
+Werder Bremen,8784,21865,Romano Schmid,Senne Lynen,0.9994,16.0,1,observed
+Werder Bremen,8784,23198,Romano Schmid,Michael Zetterer,0.7678,6.5,2,observed
+Werder Bremen,8784,24532,Romano Schmid,Jens Stage,0.9985,5.0,1,observed
+Werder Bremen,8784,28573,Romano Schmid,Felix Agu,0.9991,7.5,2,observed
+Werder Bremen,8784,31100,Romano Schmid,Christian Groß,0.9962,6.0,1,observed
+Werder Bremen,8784,34870,Romano Schmid,Nick Woltemade,0.998,1.5,2,observed
+Werder Bremen,8784,51769,Romano Schmid,Julián Malatini,0.9722,8.0,1,observed
+Werder Bremen,8826,12299,Leonardo Bittencourt,Marvin Ducksch,0.9919,4.0,2,observed
+Werder Bremen,8826,15854,Leonardo Bittencourt,Marco Friedl,0.9982,3.0,1,observed
+Werder Bremen,8826,21865,Leonardo Bittencourt,Senne Lynen,0.9998,16.0,1,observed
+Werder Bremen,8826,23198,Leonardo Bittencourt,Michael Zetterer,0.7937,2.5,2,observed
+Werder Bremen,8826,24532,Leonardo Bittencourt,Jens Stage,0.9997,7.0,1,observed
+Werder Bremen,8826,28573,Leonardo Bittencourt,Felix Agu,0.9728,3.0,2,observed
+Werder Bremen,8826,31100,Leonardo Bittencourt,Christian Groß,0.9935,15.0,1,observed
+Werder Bremen,8826,34870,Leonardo Bittencourt,Nick Woltemade,0.9999,5.0,1,observed
+Werder Bremen,8826,51769,Leonardo Bittencourt,Julián Malatini,0.9952,15.0,1,observed
+Werder Bremen,12299,15854,Marvin Ducksch,Marco Friedl,0.9163,3.0,1,observed
+Werder Bremen,12299,21865,Marvin Ducksch,Senne Lynen,0.9765,1.0,2,observed
+Werder Bremen,12299,23198,Marvin Ducksch,Michael Zetterer,0.6478,1.0,2,observed
+Werder Bremen,12299,24532,Marvin Ducksch,Jens Stage,0.9376,4.0,1,observed
+Werder Bremen,12299,28573,Marvin Ducksch,Felix Agu,0.8866,2.5,2,observed
+Werder Bremen,12299,31100,Marvin Ducksch,Christian Groß,0.8444,4.0,1,observed
+Werder Bremen,12299,34870,Marvin Ducksch,Nick Woltemade,0.9617,5.0,2,observed
+Werder Bremen,12299,51769,Marvin Ducksch,Julián Malatini,0.9286,0.0,1,observed
+Werder Bremen,15854,21865,Marco Friedl,Senne Lynen,0.9972,0.0,1,observed
+Werder Bremen,15854,23198,Marco Friedl,Michael Zetterer,0.9981,7.0,1,observed
+Werder Bremen,15854,24532,Marco Friedl,Jens Stage,0.9962,5.0,1,observed
+Werder Bremen,15854,28573,Marco Friedl,Felix Agu,0.7457,1.0,1,observed
+Werder Bremen,15854,31100,Marco Friedl,Christian Groß,0.9964,0.0,0,never played together
+Werder Bremen,15854,34870,Marco Friedl,Nick Woltemade,0.9939,0.0,1,observed
+Werder Bremen,15854,51769,Marco Friedl,Julián Malatini,0.9952,0.0,0,never played together
+Werder Bremen,21865,23198,Senne Lynen,Michael Zetterer,0.9463,4.5,2,observed
+Werder Bremen,21865,24532,Senne Lynen,Jens Stage,0.9969,0.0,1,observed
+Werder Bremen,21865,28573,Senne Lynen,Felix Agu,0.9853,4.5,2,observed
+Werder Bremen,21865,31100,Senne Lynen,Christian Groß,0.9977,17.0,1,observed
+Werder Bremen,21865,34870,Senne Lynen,Nick Woltemade,0.9972,1.0,2,observed
+Werder Bremen,21865,51769,Senne Lynen,Julián Malatini,0.9891,15.0,1,observed
+Werder Bremen,23198,24532,Michael Zetterer,Jens Stage,0.8424,1.0,1,observed
+Werder Bremen,23198,28573,Michael Zetterer,Felix Agu,0.7629,0.5,2,observed
+Werder Bremen,23198,31100,Michael Zetterer,Christian Groß,0.9988,21.0,1,observed
+Werder Bremen,23198,34870,Michael Zetterer,Nick Woltemade,0.5838,1.0,2,observed
+Werder Bremen,23198,51769,Michael Zetterer,Julián Malatini,0.9921,12.0,1,observed
+Werder Bremen,24532,28573,Jens Stage,Felix Agu,0.8303,1.0,1,observed
+Werder Bremen,24532,31100,Jens Stage,Christian Groß,0.9371,0.0,0,never played together
+Werder Bremen,24532,34870,Jens Stage,Nick Woltemade,0.9989,1.0,1,observed
+Werder Bremen,24532,51769,Jens Stage,Julián Malatini,0.9879,0.0,0,never played together
+Werder Bremen,28573,31100,Felix Agu,Christian Groß,0.9565,0.0,1,observed
+Werder Bremen,28573,34870,Felix Agu,Nick Woltemade,0.7753,1.0,2,observed
+Werder Bremen,28573,51769,Felix Agu,Julián Malatini,0.8978,0.0,1,observed
+Werder Bremen,31100,34870,Christian Groß,Nick Woltemade,0.9627,3.0,1,observed
+Werder Bremen,31100,51769,Christian Groß,Julián Malatini,0.9961,22.0,1,observed
+Werder Bremen,34870,51769,Nick Woltemade,Julián Malatini,0.9873,1.0,1,observed
+Wolfsburg,8231,8235,Yannick Gerhardt,Maximilian Arnold,0.9992,7.0,2,observed
+Wolfsburg,8231,8240,Yannick Gerhardt,Koen Casteels,0.8068,4.0,1,observed
+Wolfsburg,8231,12630,Yannick Gerhardt,Ridle Bote Baku,0.9279,9.0,2,observed
+Wolfsburg,8231,13309,Yannick Gerhardt,Pavao Pervan,0.8491,2.0,1,observed
+Wolfsburg,8231,16554,Yannick Gerhardt,Joakim Mæhle,0.8746,1.0,1,observed
+Wolfsburg,8231,20814,Yannick Gerhardt,Sebastiaan Bornauw,0.9578,3.0,2,observed
+Wolfsburg,8231,21261,Yannick Gerhardt,Jonas Older Wind,0.9716,1.0,2,observed
+Wolfsburg,8231,22314,Yannick Gerhardt,Maxence Lacroix,0.9127,4.5,2,observed
+Wolfsburg,8231,38009,Yannick Gerhardt,Kevin Paredes,0.9308,3.0,1,observed
+Wolfsburg,8231,41783,Yannick Gerhardt,Tiago Barreiros de Melo Tomás,0.9791,1.5,2,observed
+Wolfsburg,8231,48500,Yannick Gerhardt,Moritz Jenz,0.9093,6.0,2,observed
+Wolfsburg,8235,8240,Maximilian Arnold,Koen Casteels,0.9703,9.0,1,observed
+Wolfsburg,8235,12630,Maximilian Arnold,Ridle Bote Baku,0.9983,11.0,2,observed
+Wolfsburg,8235,13309,Maximilian Arnold,Pavao Pervan,0.9815,10.0,1,observed
+Wolfsburg,8235,16554,Maximilian Arnold,Joakim Mæhle,0.9993,7.0,1,observed
+Wolfsburg,8235,20814,Maximilian Arnold,Sebastiaan Bornauw,0.9988,4.5,2,observed
+Wolfsburg,8235,21261,Maximilian Arnold,Jonas Older Wind,0.95,1.5,2,observed
+Wolfsburg,8235,22314,Maximilian Arnold,Maxence Lacroix,0.9996,9.5,2,observed
+Wolfsburg,8235,38009,Maximilian Arnold,Kevin Paredes,0.9833,3.5,2,observed
+Wolfsburg,8235,41783,Maximilian Arnold,Tiago Barreiros de Melo Tomás,0.9938,3.0,2,observed
+Wolfsburg,8235,48500,Maximilian Arnold,Moritz Jenz,0.9999,8.5,2,observed
+Wolfsburg,8240,12630,Koen Casteels,Ridle Bote Baku,0.9786,4.0,1,observed
+Wolfsburg,8240,13309,Koen Casteels,Pavao Pervan,1.0,0.0,0,never played together
+Wolfsburg,8240,16554,Koen Casteels,Joakim Mæhle,0.9272,0.0,0,never played together
+Wolfsburg,8240,20814,Koen Casteels,Sebastiaan Bornauw,0.9953,0.0,1,observed
+Wolfsburg,8240,21261,Koen Casteels,Jonas Older Wind,0.6709,1.0,1,observed
+Wolfsburg,8240,22314,Koen Casteels,Maxence Lacroix,0.9958,8.0,1,observed
+Wolfsburg,8240,38009,Koen Casteels,Kevin Paredes,0.8712,4.0,1,observed
+Wolfsburg,8240,41783,Koen Casteels,Tiago Barreiros de Melo Tomás,0.6632,0.0,1,observed
+Wolfsburg,8240,48500,Koen Casteels,Moritz Jenz,0.9997,2.0,1,observed
+Wolfsburg,12630,13309,Ridle Bote Baku,Pavao Pervan,0.9822,3.0,1,observed
+Wolfsburg,12630,16554,Ridle Bote Baku,Joakim Mæhle,0.7879,1.0,1,observed
+Wolfsburg,12630,20814,Ridle Bote Baku,Sebastiaan Bornauw,0.9273,10.5,2,observed
+Wolfsburg,12630,21261,Ridle Bote Baku,Jonas Older Wind,0.8478,4.5,2,observed
+Wolfsburg,12630,22314,Ridle Bote Baku,Maxence Lacroix,0.9158,3.5,2,observed
+Wolfsburg,12630,38009,Ridle Bote Baku,Kevin Paredes,0.9254,2.5,2,observed
+Wolfsburg,12630,41783,Ridle Bote Baku,Tiago Barreiros de Melo Tomás,0.7297,1.5,2,observed
+Wolfsburg,12630,48500,Ridle Bote Baku,Moritz Jenz,0.9161,4.5,2,observed
+Wolfsburg,13309,16554,Pavao Pervan,Joakim Mæhle,0.9311,2.0,1,observed
+Wolfsburg,13309,20814,Pavao Pervan,Sebastiaan Bornauw,0.998,7.0,1,observed
+Wolfsburg,13309,21261,Pavao Pervan,Jonas Older Wind,0.6862,0.0,1,observed
+Wolfsburg,13309,22314,Pavao Pervan,Maxence Lacroix,0.997,15.0,1,observed
+Wolfsburg,13309,38009,Pavao Pervan,Kevin Paredes,0.8647,1.0,1,observed
+Wolfsburg,13309,41783,Pavao Pervan,Tiago Barreiros de Melo Tomás,0.6872,0.0,1,observed
+Wolfsburg,13309,48500,Pavao Pervan,Moritz Jenz,0.9999,13.0,1,observed
+Wolfsburg,16554,20814,Joakim Mæhle,Sebastiaan Bornauw,0.6577,0.0,1,observed
+Wolfsburg,16554,21261,Joakim Mæhle,Jonas Older Wind,0.8038,2.0,1,observed
+Wolfsburg,16554,22314,Joakim Mæhle,Maxence Lacroix,0.9954,19.0,1,observed
+Wolfsburg,16554,38009,Joakim Mæhle,Kevin Paredes,0.9998,0.0,1,observed
+Wolfsburg,16554,41783,Joakim Mæhle,Tiago Barreiros de Melo Tomás,0.8507,4.0,1,observed
+Wolfsburg,16554,48500,Joakim Mæhle,Moritz Jenz,0.9144,2.0,1,observed
+Wolfsburg,20814,21261,Sebastiaan Bornauw,Jonas Older Wind,0.8965,1.0,1,observed
+Wolfsburg,20814,22314,Sebastiaan Bornauw,Maxence Lacroix,0.8239,4.0,2,observed
+Wolfsburg,20814,38009,Sebastiaan Bornauw,Kevin Paredes,0.8186,0.0,1,observed
+Wolfsburg,20814,41783,Sebastiaan Bornauw,Tiago Barreiros de Melo Tomás,0.7358,1.0,2,observed
+Wolfsburg,20814,48500,Sebastiaan Bornauw,Moritz Jenz,0.8876,7.0,2,observed
+Wolfsburg,21261,22314,Jonas Older Wind,Maxence Lacroix,0.7896,1.0,2,observed
+Wolfsburg,21261,38009,Jonas Older Wind,Kevin Paredes,0.9574,1.0,2,observed
+Wolfsburg,21261,41783,Jonas Older Wind,Tiago Barreiros de Melo Tomás,0.9898,2.0,2,observed
+Wolfsburg,21261,48500,Jonas Older Wind,Moritz Jenz,0.7259,2.0,2,observed
+Wolfsburg,22314,38009,Maxence Lacroix,Kevin Paredes,1.0,0.5,2,observed
+Wolfsburg,22314,41783,Maxence Lacroix,Tiago Barreiros de Melo Tomás,0.8086,1.0,2,observed
+Wolfsburg,22314,48500,Maxence Lacroix,Moritz Jenz,0.9818,16.0,2,observed
+Wolfsburg,38009,41783,Kevin Paredes,Tiago Barreiros de Melo Tomás,0.9536,8.0,1,observed
+Wolfsburg,38009,48500,Kevin Paredes,Moritz Jenz,0.9555,3.0,2,observed
+Wolfsburg,41783,48500,Tiago Barreiros de Melo Tomás,Moritz Jenz,0.659,0.0,2,observed

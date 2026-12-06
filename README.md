@@ -145,6 +145,35 @@ These observations describe measurable network patterns rather than claiming com
 
 ---
 
+## 🧬 Deep Learning & GNN Extension (new)
+
+An integrated Streamlit dashboard — **SquadSync — Football Deep Learning Intelligence** — on top of four
+modules. Full definitions, leakage controls and results: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
+
+| Module | Method (honest label) | Headline result on held-out data |
+|---|---|---|
+| 1a. Passing-link GCN *(baseline)* | 2-layer GCN, pure PyTorch, **within-match link completion** on 68 team-match graphs (other pairs of the same match are visible — not a pre-match forecast) | Strong-link AUC 0.862 ± 0.002 (ensemble 0.873); on par with a logistic-regression + topology baseline (0.866); message passing adds +0.007 over the same network without it |
+| 1b. Role-aware compatibility *(research extension)* | Event-derived role profiles, directed multi-relational interaction graphs, **R-GCN**, explainable experimental score | **Within-team** evaluation: defensive co-involvement — explainable score 0.720, R-GCN 0.733, both beat the individual-volume baseline (0.636; CI excludes 0). Attacking — **no method beats individual volume** (R-GCN 0.630 vs 0.633); the pooled R-GCN 0.713 is inflated by team identity. Message passing adds nothing over a plain MLP |
+| 2. Team chemistry | Graph theory (weighted centrality, efficiency, removal simulation) | Structural analysis — no predictive claim |
+| 3. Neural xG | MLP (64-32, BCEWithLogitsLoss) on pre-shot + freeze-frame features, 46k shots | Unseen Leverkusen season AUC 0.771 — tied with logistic regression (0.767); StatsBomb reference 0.787 |
+| 4. Formation intelligence | **Transparent rule-based ranking** (Hungarian role assignment, opponent rules, Monte-Carlo weight sensitivity) — not a trained network | Leverkusen squad → 3-4-3 family (their actual 3-4-2-1) — a **sanity check only**: role fit is built from minutes played in that formation, so this agreement is expected by construction |
+
+Results reproduce within ±0.007 AUC across machines (not bit-for-bit). The audit corrections of
+2026-12-06 are summarised in [`docs/CHANGES.md`](docs/CHANGES.md).
+
+Key principles:
+
+- **Similarity ≠ compatibility.** The existing cosine-similarity model answers "who plays like X";
+  compatibility asks "whose role complements X".
+- **Observed vs hypothetical.** Pair metrics measured over ≥ 90 shared minutes are shown separately
+  from profile-only estimates for players who never played together.
+- **No invented data.** Off-ball runs are not in event data; "runner" and "pressing" signals are
+  labelled event-derived proxies. No live scores, fixtures or synthetic training data.
+- **Leakage controls everywhere.** Chronological / match-grouped splits, held-out edges removed from
+  message passing, training-only feature statistics; guarded by tests.
+
+---
+
 ## 🧠 Planned AI / ML Components
 
 The project roadmap includes:
@@ -177,6 +206,9 @@ Advanced research modules may include graph neural networks, near-real-time anal
 - mplsoccer
 - NetworkX
 - Scikit-learn
+- PyTorch (CPU) — GCN, R-GCN, neural xG
+- Streamlit + Plotly — dashboard
+- SciPy — Hungarian assignment, statistics
 
 ### Planned
 
@@ -192,29 +224,35 @@ Advanced research modules may include graph neural networks, near-real-time anal
 
 ```text
 SquadSync/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── notebooks/
-│
-├── src/
-│   ├── data/
-│   │   └── load_data.py
-│   │
-│   ├── analytics/
-│   │   ├── match_analysis.py
-│   │   ├── player_analysis.py
-│   │   ├── shot_map.py
-│   │   └── passing_network.py
-│   │
-│   ├── features/
-│   └── models/
-│
 ├── app/
-│
-├── .gitignore
+│   ├── streamlit_app.py          # dashboard entry point
+│   ├── data_access.py, ui.py
+│   └── views/                    # overview, compatibility, chemistry, xg, formation
+├── artifacts/                    # trained models, metrics.json, predictions (reproducible)
+│   ├── gnn/t3, gnn/t1            # passing-link GCN (thresholds 3 and 1)
+│   ├── compatibility/            # R-GCN + explainable score outputs
+│   └── xg/                       # neural xG model + preprocessing config
+├── data/
+│   ├── raw/statsbomb/            # cached StatsBomb JSON (git-ignored)
+│   └── processed/                # existing CSVs + new event / interaction tables
+├── docs/                         # METHODOLOGY.md, DATA.md (data card), CHANGES.md
+├── reports/figures/              # static training / evaluation figures
+├── src/
+│   ├── config.py                 # paths, seeds, competitions
+│   ├── data/                     # load_data.py, build_player_dataset.py (existing)
+│   │                             # statsbomb_open.py, event_tables.py, build_event_tables.py, validation.py,
+│   │                             # football_data_uk.py (new)
+│   ├── analytics/                # existing modules + team_chemistry.py (new)
+│   ├── features/                 # build_player_features.py (existing), shot_features.py, interaction_features.py (new)
+│   ├── models/
+│   │   ├── player_similarity.py  # existing
+│   │   ├── gnn/                  # GCN link prediction: graph_data, gcn, baselines, train_compatibility, inference
+│   │   ├── compatibility/        # role-aware: data, score, rgcn, train_role_compat, bootstrap, stratified_eval
+│   │   ├── xg/                   # xg_model, train_xg
+│   │   └── formation/            # engine (rule-based)
+│   └── viz/pitch.py              # Plotly pitch helpers
+├── tests/test_core.py
+├── run_pipeline.py
 ├── requirements.txt
 └── README.md
 ```
@@ -242,10 +280,16 @@ Activate it on Windows:
 .\venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+Install dependencies (Python 3.11; on Windows the PyPI PyTorch wheel is CPU-only):
 
 ```bash
 pip install -r requirements.txt
+```
+
+On Linux, install the CPU PyTorch build first to avoid the large CUDA download:
+
+```bash
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
 ```
 
 ---
@@ -278,6 +322,42 @@ python src/analytics/passing_network.py
 
 ---
 
+### Deep-learning extension — reproduce everything
+
+The delivered package includes the processed tables (`data/processed/`, git-ignored by the project's `.gitignore`, ~28 MB) and the trained artifacts (`artifacts/`, ~3 MB), so the dashboard runs immediately:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Retrain every model from the processed data (≈ 7–10 minutes on a 4-core CPU; headline metrics reproduce within ±0.007 AUC across machines, not bit-for-bit):
+
+```bash
+python run_pipeline.py --skip-data
+```
+
+Rebuild the data from StatsBomb Open Data too (downloads ~1,900 matches once, streamed, ~3 minutes on a fast connection; use `--xg-pool compact` for ~300 matches):
+
+```bash
+python run_pipeline.py
+```
+
+Individual steps:
+
+```bash
+python -m src.data.build_event_tables --xg-pool full
+python -m src.features.interaction_features
+python -m src.models.gnn.train_compatibility
+python -m src.models.gnn.inference
+python -m src.models.compatibility.train_role_compat
+python -m src.models.compatibility.bootstrap
+python -m src.models.compatibility.stratified_eval
+python -m src.models.xg.train_xg
+python -m pytest -q tests
+```
+
+---
+
 ## 🗺️ Development Roadmap
 
 ```text
@@ -288,18 +368,20 @@ Shot Analysis                  ✅
 Passing Networks               ✅
 Basic Tactical Summary         ✅
 
-Multi-Match Player Dataset     🔄 Next
-Feature Engineering            ⏳
-Player Similarity              ⏳
+Multi-Match Player Dataset     ✅
+Feature Engineering            ✅
+Player Similarity              ✅
+GNN Passing-Link Model         ✅  (baseline)
+Role-Aware Compatibility       ✅  (experimental extension)
+Team Chemistry Analysis        ✅
+Neural xG                      ✅
+Formation Intelligence         ✅  (rule-based)
+Evaluation                     ✅  (held-out, CIs, baselines)
+Web Interface (Streamlit)      ✅  (prototype)
 Player Role Classification     ⏳
 Team Style Clustering          ⏳
-Tactical Pattern Detection     ⏳
-Prediction                     ⏳
-Decision Support               ⏳
 Backend API                    ⏳
-Web Interface                  ⏳
-Football AI Assistant          ⏳
-Evaluation                     ⏳
+Football AI Assistant          ⏳  (will retrieve and explain these outputs)
 ```
 
 ---
@@ -329,9 +411,18 @@ University of Petroleum & Energy Studies (UPES), Dehradun
 
 ## 📌 Data
 
-The current prototype uses **StatsBomb Open Data** for event-level football analytics.
+The prototype uses **StatsBomb Open Data** for event-level football analytics (non-commercial licence, attribution: "Data provided by StatsBomb").
 
-Raw and generated datasets are excluded from this repository and can be regenerated through the project's data pipeline.
+- Team intelligence (default): 1. Bundesliga 2023/24 — all 34 Bayer Leverkusen matches (both teams).
+- Full-league event data (new, historical): Premier League 2015/16 — all 380 matches, 20 teams.
+  Select it with `$env:SQUADSYNC_DATASET = "epl_2015_16"`; models are not yet retrained on it.
+- Current-season results (new): football-data.co.uk, Premier League 2015/16 → 2026/27
+  (`python -m src.data.football_data_uk`; kept local, not redistributed).
+- Neural xG training pool: 1,865 matches from open men's competitions (see `src/config.py`).
+- `data_manifest.json` in `data/processed/` records exactly what was built and when.
+- Sources, terms, coverage, validation and limitations: [`docs/DATA.md`](docs/DATA.md).
+
+Raw JSON is cached under `data/raw/` (git-ignored) and every table can be regenerated with `python run_pipeline.py`.
 
 ---
 

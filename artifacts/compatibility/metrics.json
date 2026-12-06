@@ -1,0 +1,873 @@
+{
+  "question": "Using only earlier matches, predict which teammate pairs will be jointly involved in chance creation (pair xG-chain per 90 shared min) and in open-play regains (per 90).",
+  "data": "StatsBomb Open Data, 1. Bundesliga 2023/24 (34 Bayer Leverkusen matches, both teams)",
+  "thresholds_training_median": {
+    "attack": 0.4015686511993408,
+    "defence": 0.9941126704216003
+  },
+  "split": {
+    "train": {
+      "graphs": 26,
+      "pairs": 1524,
+      "matches": [
+        3895060,
+        3895067,
+        3895074,
+        3895086,
+        3895095,
+        3895107,
+        3895113,
+        3895121,
+        3895134,
+        3895139,
+        3895153,
+        3895158,
+        3895167,
+        3895180,
+        3895182,
+        3895194,
+        3895202,
+        3895210,
+        3895220,
+        3895232,
+        3895244
+      ]
+    },
+    "val": {
+      "graphs": 12,
+      "pairs": 787,
+      "matches": [
+        3895250,
+        3895258,
+        3895266,
+        3895275,
+        3895286,
+        3895292
+      ]
+    },
+    "test": {
+      "graphs": 12,
+      "pairs": 759,
+      "matches": [
+        3895302,
+        3895309,
+        3895320,
+        3895333,
+        3895340,
+        3895348
+      ]
+    }
+  },
+  "node_features": [
+    "passes_p90",
+    "progressive_passes_p90",
+    "through_balls_p90",
+    "key_passes_p90",
+    "xa_p90",
+    "carries_p90",
+    "progressive_carries_p90",
+    "successful_dribbles_p90",
+    "shots_p90",
+    "np_xg_p90",
+    "box_receptions_p90",
+    "final_third_receptions_p90",
+    "progressive_receptions_p90",
+    "through_ball_receptions_p90",
+    "pressures_p90",
+    "tackles_p90",
+    "interceptions_p90",
+    "blocks_p90",
+    "recoveries_p90",
+    "regain_involvements_p90",
+    "xg_chain_p90",
+    "pass_completion",
+    "def_actions_p90",
+    "avg_x",
+    "avg_y",
+    "creation",
+    "progression",
+    "threat",
+    "runner_proxy",
+    "retention",
+    "defending",
+    "profile_missing",
+    "pos_x",
+    "pos_y",
+    "grp_GK",
+    "grp_DEF",
+    "grp_MID",
+    "grp_ATT",
+    "minutes_share",
+    "started",
+    "log_hist_minutes"
+  ],
+  "edge_features": [
+    "passes_sum",
+    "progressive_passes_sum",
+    "chance_creating_sum",
+    "final_third_receptions_sum",
+    "box_receptions_sum",
+    "passes_asym",
+    "progressive_passes_asym",
+    "chance_creating_asym",
+    "final_third_receptions_asym",
+    "box_receptions_asym",
+    "xg_chain_together",
+    "regains_together"
+  ],
+  "pair_features": [
+    "shared_share",
+    "had_history",
+    "log_matches_together"
+  ],
+  "relations": [
+    "passes_out",
+    "passes_in",
+    "progressive_passes_out",
+    "progressive_passes_in",
+    "chance_creating_out",
+    "chance_creating_in",
+    "final_third_receptions_out",
+    "final_third_receptions_in",
+    "box_receptions_out",
+    "box_receptions_in",
+    "xg_chain_together",
+    "regains_together"
+  ],
+  "seed_metrics": {
+    "rgcn": [
+      {
+        "seed": 42,
+        "best_epoch": 28,
+        "val_mean_auc": 0.8046094805995339,
+        "test_auc_attack": 0.7083248509524502,
+        "test_auc_defence": 0.6944648933953745
+      },
+      {
+        "seed": 43,
+        "best_epoch": 30,
+        "val_mean_auc": 0.8147274034807064,
+        "test_auc_attack": 0.7222844263486986,
+        "test_auc_defence": 0.680950065976804
+      },
+      {
+        "seed": 44,
+        "best_epoch": 20,
+        "val_mean_auc": 0.80362847173269,
+        "test_auc_attack": 0.6994256216373419,
+        "test_auc_defence": 0.6768525592055004
+      },
+      {
+        "seed": 45,
+        "best_epoch": 16,
+        "val_mean_auc": 0.8003425017188901,
+        "test_auc_attack": 0.7210411516649702,
+        "test_auc_defence": 0.6769220084728106
+      },
+      {
+        "seed": 46,
+        "best_epoch": 62,
+        "val_mean_auc": 0.798839251562111,
+        "test_auc_attack": 0.7085284280936455,
+        "test_auc_defence": 0.6930203486353219
+      }
+    ],
+    "mlp_no_message_passing": [
+      {
+        "seed": 42,
+        "best_epoch": 16,
+        "val_mean_auc": 0.8030427409655504,
+        "test_auc_attack": 0.677948233241239,
+        "test_auc_defence": 0.6945760122230711
+      },
+      {
+        "seed": 43,
+        "best_epoch": 13,
+        "val_mean_auc": 0.8089579358827517,
+        "test_auc_attack": 0.7031336338519704,
+        "test_auc_defence": 0.6848531147996388
+      },
+      {
+        "seed": 44,
+        "best_epoch": 9,
+        "val_mean_auc": 0.8108061042877013,
+        "test_auc_attack": 0.6827904609568125,
+        "test_auc_defence": 0.6725744843391902
+      },
+      {
+        "seed": 45,
+        "best_epoch": 9,
+        "val_mean_auc": 0.8120240625579632,
+        "test_auc_attack": 0.6894794241675148,
+        "test_auc_defence": 0.693089797902632
+      },
+      {
+        "seed": 46,
+        "best_epoch": 15,
+        "val_mean_auc": 0.8131575243961042,
+        "test_auc_attack": 0.7132688672386215,
+        "test_auc_defence": 0.696958122091812
+      }
+    ]
+  },
+  "results": {
+    "attack": {
+      "pass_frequency": {
+        "all": {
+          "spearman": 0.3391569622396985,
+          "roc_auc": 0.6616766031699869,
+          "average_precision": 0.5404868551151829,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.29967011343108246,
+          "roc_auc": 0.6621646666357781,
+          "average_precision": 0.5752693160348716,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.20158307593971828,
+          "roc_auc": 0.5970243748021525,
+          "average_precision": 0.4280908770172543,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "cosine_similarity": {
+        "all": {
+          "spearman": 0.2959674240396551,
+          "roc_auc": 0.6276792205903737,
+          "average_precision": 0.5079378171327638,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.3231574984819809,
+          "roc_auc": 0.6417782514015661,
+          "average_precision": 0.5696203154969592,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.18226005289150637,
+          "roc_auc": 0.5371953149730927,
+          "average_precision": 0.3503710173300816,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "individual_volume_attack": {
+        "all": {
+          "spearman": 0.36508065339777074,
+          "roc_auc": 0.6483423004216955,
+          "average_precision": 0.5432044721108327,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.4186163660727389,
+          "roc_auc": 0.6917597182968075,
+          "average_precision": 0.6027572940138052,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.18297076524883668,
+          "roc_auc": 0.5374327318771762,
+          "average_precision": 0.36339644354995226,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "pair_history_attack": {
+        "all": {
+          "spearman": 0.4312232419127033,
+          "roc_auc": 0.6806056419950559,
+          "average_precision": 0.5978954060364704,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.4273656276985452,
+          "roc_auc": 0.7113932261502107,
+          "average_precision": 0.6384395225902557,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.2672775201781397,
+          "roc_auc": 0.5863208293763849,
+          "average_precision": 0.4372916219186133,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "explainable_balanced": {
+        "all": {
+          "spearman": 0.27970662358075427,
+          "roc_auc": 0.6424385633270322,
+          "average_precision": 0.5423885421992767,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.40705162250134874,
+          "roc_auc": 0.6976323958671176,
+          "average_precision": 0.6247710282904438,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.034591672951416304,
+          "roc_auc": 0.5306267806267806,
+          "average_precision": 0.3787482824709889,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "explainable_chance_creation": {
+        "all": {
+          "spearman": 0.3465926079472672,
+          "roc_auc": 0.6661334884397266,
+          "average_precision": 0.5557953221487427,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.40140075213001164,
+          "roc_auc": 0.6912848074873743,
+          "average_precision": 0.6149471805707223,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.09310964756832608,
+          "roc_auc": 0.5724121557454891,
+          "average_precision": 0.41439408679966094,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "comp_role_complementarity": {
+        "all": {
+          "spearman": 0.17081590686192258,
+          "roc_auc": 0.5761814744801512,
+          "average_precision": 0.49182650054129956,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.06953232663601458,
+          "roc_auc": 0.5325719316128434,
+          "average_precision": 0.5339501632654923,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.09662846437383056,
+          "roc_auc": 0.5796929408040519,
+          "average_precision": 0.4278889478041076,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "comp_observed_interaction": {
+        "all": {
+          "spearman": 0.28027117415181485,
+          "roc_auc": 0.6404230181161099,
+          "average_precision": 0.5755560519712654,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "observed": {
+          "spearman": 0.28027117415181485,
+          "roc_auc": 0.6404230181161099,
+          "average_precision": 0.5755560519712654,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        }
+      },
+      "comp_attacking_contribution": {
+        "all": {
+          "spearman": 0.3674726267744523,
+          "roc_auc": 0.6631598080558383,
+          "average_precision": 0.5312475595430892,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.360414651960915,
+          "roc_auc": 0.6542765139229949,
+          "average_precision": 0.5636638758560236,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.1317560207990619,
+          "roc_auc": 0.5961142766698322,
+          "average_precision": 0.45488221317031297,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "comp_defensive_complementarity": {
+        "all": {
+          "spearman": 0.02523993938339975,
+          "roc_auc": 0.5185037080122147,
+          "average_precision": 0.4100623187201758,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.20446896298442793,
+          "roc_auc": 0.5982138720289117,
+          "average_precision": 0.5244640789515664,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": -0.16738085618749016,
+          "roc_auc": 0.42521367521367526,
+          "average_precision": 0.31172520241670454,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "comp_tactical_context": {
+        "all": {
+          "spearman": 0.06175611711949325,
+          "roc_auc": 0.5444307110658718,
+          "average_precision": 0.3971351777807941,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.4251141210277333,
+          "roc_auc": 0.7162349997683362,
+          "average_precision": 0.640814351084527,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": -0.03379740009784593,
+          "roc_auc": 0.4789490345045901,
+          "average_precision": 0.31010207457484545,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "logreg_tabular_attack": {
+        "all": {
+          "spearman": 0.4343438948845107,
+          "roc_auc": 0.6944743347389849,
+          "average_precision": 0.5768132877707217,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.39534298928296563,
+          "roc_auc": 0.69292962053468,
+          "average_precision": 0.6207364946818257,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.28859460286108923,
+          "roc_auc": 0.6408277936055714,
+          "average_precision": 0.4630099941536457,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "mlp_no_message_passing_attack": {
+        "all": {
+          "spearman": 0.4445272250736742,
+          "roc_auc": 0.6982259706267268,
+          "average_precision": 0.5753798405639112,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.43673788147696685,
+          "roc_auc": 0.7125283788166612,
+          "average_precision": 0.6165387377901794,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.2927801191184454,
+          "roc_auc": 0.6435580880025324,
+          "average_precision": 0.46376755064713976,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      },
+      "rgcn_attack": {
+        "all": {
+          "spearman": 0.45564913920260397,
+          "roc_auc": 0.7128689835684164,
+          "average_precision": 0.5957570443055996,
+          "n_pairs": 759,
+          "positive_rate": 0.3939393939393939
+        },
+        "observed": {
+          "spearman": 0.41701386394008694,
+          "roc_auc": 0.712134550340546,
+          "average_precision": 0.6357540142563354,
+          "n_pairs": 417,
+          "positive_rate": 0.4580335731414868
+        },
+        "hypothetical": {
+          "spearman": 0.32950904679700455,
+          "roc_auc": 0.6862931307375751,
+          "average_precision": 0.5492409270333499,
+          "n_pairs": 342,
+          "positive_rate": 0.3157894736842105
+        }
+      }
+    },
+    "defence": {
+      "pass_frequency": {
+        "all": {
+          "spearman": 0.18247956242918467,
+          "roc_auc": 0.5892735606639351,
+          "average_precision": 0.5908376828102344,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.24868271920391324,
+          "roc_auc": 0.6349896480331263,
+          "average_precision": 0.6030367260176221,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.17446421457227743,
+          "roc_auc": 0.5727630453378957,
+          "average_precision": 0.5825636186682727,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "cosine_similarity": {
+        "all": {
+          "spearman": 0.22966402724344406,
+          "roc_auc": 0.6131189665949023,
+          "average_precision": 0.5860157758535283,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.29232731209575047,
+          "roc_auc": 0.6603404646882908,
+          "average_precision": 0.6170940300632908,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.021681867066423114,
+          "roc_auc": 0.5023438836612489,
+          "average_precision": 0.5210409356725145,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "individual_volume_defence": {
+        "all": {
+          "spearman": 0.18778156025410442,
+          "roc_auc": 0.5895478852698105,
+          "average_precision": 0.6461776693561527,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.489245614708397,
+          "roc_auc": 0.7678974005060961,
+          "average_precision": 0.7569715344275829,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.021858175646759122,
+          "roc_auc": 0.5023781009409752,
+          "average_precision": 0.5210568086883877,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "pair_history_defence": {
+        "all": {
+          "spearman": 0.2577341254610211,
+          "roc_auc": 0.6345128133898187,
+          "average_precision": 0.6275362033835583,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.4248685114681845,
+          "roc_auc": 0.7296986427421209,
+          "average_precision": 0.6994103349190319,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.1773466874987595,
+          "roc_auc": 0.5755004277159964,
+          "average_precision": 0.5726155787840427,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "explainable_balanced": {
+        "all": {
+          "spearman": 0.3352639343308786,
+          "roc_auc": 0.6906139315230224,
+          "average_precision": 0.6638206015662282,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.44391637783882093,
+          "roc_auc": 0.7566827697262479,
+          "average_precision": 0.7143649003438631,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.1286401081139029,
+          "roc_auc": 0.5697005988023953,
+          "average_precision": 0.5682751325089216,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "explainable_defensive_solidity": {
+        "all": {
+          "spearman": 0.3097340267446623,
+          "roc_auc": 0.6713903743315508,
+          "average_precision": 0.6244654041242311,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.45772506925257916,
+          "roc_auc": 0.7548654244306419,
+          "average_precision": 0.7277255089529626,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.12468502185021195,
+          "roc_auc": 0.5595038494439692,
+          "average_precision": 0.5442132186495517,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "comp_role_complementarity": {
+        "all": {
+          "spearman": 0.060163615437933166,
+          "roc_auc": 0.5441523716924787,
+          "average_precision": 0.5393107008210158,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": -0.008289250309022007,
+          "roc_auc": 0.5260179434092478,
+          "average_precision": 0.5310408326584022,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.19071485802520471,
+          "roc_auc": 0.6104191616766467,
+          "average_precision": 0.6323493131398364,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "comp_observed_interaction": {
+        "all": {
+          "spearman": 0.34272293407198795,
+          "roc_auc": 0.6851966873706004,
+          "average_precision": 0.6485556288543941,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "observed": {
+          "spearman": 0.34272293407198795,
+          "roc_auc": 0.6851966873706004,
+          "average_precision": 0.6485556288543941,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        }
+      },
+      "comp_attacking_contribution": {
+        "all": {
+          "spearman": 0.21689470605327235,
+          "roc_auc": 0.6215987221334814,
+          "average_precision": 0.6317348602544857,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.3758217664659745,
+          "roc_auc": 0.7259834368530019,
+          "average_precision": 0.6868572730824826,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.23564773893763005,
+          "roc_auc": 0.6371086398631308,
+          "average_precision": 0.6283927550398917,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "comp_defensive_complementarity": {
+        "all": {
+          "spearman": 0.265937798096965,
+          "roc_auc": 0.6451350788249184,
+          "average_precision": 0.6067848229085373,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.3997810187018472,
+          "roc_auc": 0.7144582470669427,
+          "average_precision": 0.6808682498706067,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.0879453874455562,
+          "roc_auc": 0.551360136869119,
+          "average_precision": 0.5421833533065353,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "comp_tactical_context": {
+        "all": {
+          "spearman": 0.25764719137482406,
+          "roc_auc": 0.6439718035974721,
+          "average_precision": 0.5749981989968146,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.40266267295808955,
+          "roc_auc": 0.7257188865884519,
+          "average_precision": 0.6527722493758228,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.15316938322073884,
+          "roc_auc": 0.5694268605645851,
+          "average_precision": 0.5414161813715823,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "logreg_tabular_defence": {
+        "all": {
+          "spearman": 0.3474632457759399,
+          "roc_auc": 0.7125842072366136,
+          "average_precision": 0.6618217963838127,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.3978916028789432,
+          "roc_auc": 0.7461237635150678,
+          "average_precision": 0.7008457462737463,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.33271663607267327,
+          "roc_auc": 0.6946107784431138,
+          "average_precision": 0.6577214102553668,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "mlp_no_message_passing_defence": {
+        "all": {
+          "spearman": 0.32638587645713685,
+          "roc_auc": 0.6885061462601569,
+          "average_precision": 0.6323854630406703,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.46878731919427125,
+          "roc_auc": 0.7576489533011272,
+          "average_precision": 0.6972137249775412,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.2726317869862339,
+          "roc_auc": 0.6524208725406331,
+          "average_precision": 0.6274230614248263,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      },
+      "rgcn_defence": {
+        "all": {
+          "spearman": 0.3179866351999259,
+          "roc_auc": 0.6878533231474407,
+          "average_precision": 0.6240173270921132,
+          "n_pairs": 759,
+          "positive_rate": 0.5072463768115942
+        },
+        "observed": {
+          "spearman": 0.4473807519251354,
+          "roc_auc": 0.7487002530480791,
+          "average_precision": 0.6931233610664636,
+          "n_pairs": 417,
+          "positive_rate": 0.5035971223021583
+        },
+        "hypothetical": {
+          "spearman": 0.2228101384542285,
+          "roc_auc": 0.6462617621899058,
+          "average_precision": 0.5961452357900022,
+          "n_pairs": 342,
+          "positive_rate": 0.5116959064327485
+        }
+      }
+    }
+  },
+  "objective_weights": {
+    "balanced": {
+      "role_complementarity": 0.25,
+      "observed_interaction": 0.25,
+      "attacking_contribution": 0.2,
+      "defensive_complementarity": 0.15,
+      "tactical_context": 0.15
+    },
+    "chance_creation": {
+      "role_complementarity": 0.35,
+      "observed_interaction": 0.25,
+      "attacking_contribution": 0.25,
+      "defensive_complementarity": 0.05,
+      "tactical_context": 0.1
+    },
+    "defensive_solidity": {
+      "role_complementarity": 0.1,
+      "observed_interaction": 0.2,
+      "attacking_contribution": 0.05,
+      "defensive_complementarity": 0.45,
+      "tactical_context": 0.2
+    }
+  },
+  "runtime_seconds": 49.8
+}

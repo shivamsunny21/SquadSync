@@ -1,0 +1,119 @@
+# Change log — Deep Learning & GNN extension
+
+## Existing files modified (3)
+| File | Why |
+|---|---|
+| `README.md` | Added the extension overview, results summary, run commands, updated structure and roadmap. All original sections kept. |
+| `requirements.txt` | Re-encoded from UTF-16 (PowerShell `pip freeze >`) to UTF-8 so git can diff it. **All original pins unchanged**; added `torch==2.14.1`, `streamlit==1.67.0`, `plotly==7.2.0`, `pytest==9.2.0`. |
+| `.gitignore` | Added `.pytest_cache/` and `.streamlit/secrets.toml`. |
+
+No existing Python module or CSV was modified. The new code reuses, unchanged:
+`passing_network.get_pass_connections / get_player_positions / calculate_network_metrics / short_name`,
+`match_analysis.get_team_summary`, `build_player_features.aggregate_players / add_per90_features`,
+`player_similarity.FEATURES / prepare_features / build_similarity_matrix / find_similar_players`,
+and `data/processed/player_multi_match.csv`, `player_features.csv`.
+
+## New files
+```
+.streamlit/config.toml                      dark theme
+app/streamlit_app.py, data_access.py, ui.py
+app/views/{overview,compatibility,chemistry,xg,formation}.py
+src/config.py
+src/__init__.py, src/*/__init__.py          package markers (scripts still run as before)
+src/data/statsbomb_open.py, event_tables.py, build_event_tables.py, validation.py
+src/features/shot_features.py, interaction_features.py
+src/analytics/team_chemistry.py
+src/models/gnn/{graph_data,gcn,baselines,train_compatibility,inference}.py
+src/models/compatibility/{data,score,rgcn,train_role_compat,bootstrap}.py
+src/models/xg/{xg_model,train_xg}.py
+src/models/formation/engine.py
+src/viz/pitch.py
+tests/test_core.py
+run_pipeline.py
+docs/METHODOLOGY.md, docs/CHANGES.md
+artifacts/                                  trained models, metrics, predictions (~3 MB)
+reports/figures/                            static figures (tracked since 2026-12-06 via a .gitignore exception)
+data/processed/ (new tables)                matches, passes, shots, shot_freeze_frames, appearances,
+                                            formations, team_match_stats, team_match_summary,
+                                            xg_pool_matches, xg_pool_shots, player_match_roles,
+                                            pair_match_directed, pair_match_joint, data_manifest.json
+```
+
+## Suggested commit (from the project root, Windows PowerShell)
+```powershell
+git checkout -b feature/deep-learning-extension
+git add .
+git commit -m "Add GNN compatibility, role-aware R-GCN, team chemistry, neural xG, formation engine and Streamlit dashboard"
+```
+`data/processed/` stays out of git (existing `.gitignore` rule); regenerate it with `python run_pipeline.py`.
+
+---
+
+# Phase 0 — consolidation and audit corrections (2026-12-06)
+
+The extension (previously only a zip / folder copy) was moved into the original repository on the
+branch `feature/deep-learning-extension`. `main` is untouched. An independent audit then corrected
+claims that the code and artifacts did not support. **No model was retrained and no shipped metric
+was changed**; one evaluation script and one baseline were added.
+
+## Environment
+* The project `venv` previously lacked `torch`, `streamlit`, `plotly` and `pytest`, so the
+  extension only ran with the system Python. They are now installed into `venv` from the pinned
+  `requirements.txt`.
+
+## Code
+| File | Change | Why |
+|---|---|---|
+| `src/models/compatibility/stratified_eval.py` *(new)* | Within-team (per target graph) AUCs with graph-bootstrap CIs, team-indicator AUC, Leverkusen-only / opponent-only AUCs, differences vs pass frequency and vs individual volume → `artifacts/compatibility/stratified_metrics.json` | Pooled AUCs mix Leverkusen and opponent pairs (attack positive rate 49 % vs 29 %); "is a Leverkusen pair" alone scores attack AUC 0.605 |
+| `src/models/compatibility/bootstrap.py` | Added `individual_volume_attack/defence` to the methods | This baseline was computed in `metrics.json` but never reported. Existing entries of `bootstrap_ci.json` were verified to be identical after the re-run |
+| `run_pipeline.py` | New step 6b runs `stratified_eval` | Keep every reported number reproducible by the pipeline |
+| `tests/test_core.py` | New test for the stratified evaluation | Guards the confound check and the volume baseline |
+| `.gitignore` | `!reports/figures/*.png` | Evaluation figures are report deliverables; the original `*.png` rule hid them from git |
+
+## Documentation corrections (`docs/METHODOLOGY.md`, `README.md`)
+1. **Reproducibility:** "bit-for-bit identical" was false across machines. Re-run on another machine:
+   all headline metrics within ±0.007 AUC, conclusions unchanged.
+2. **GCN (Module 1a)** renamed to *within-match link completion*: the other pairs' passes from the
+   same match are model inputs, so it is not a pre-match forecast. Message passing adds +0.007 AUC.
+3. **Compatibility (Module 1b):** new §3.5. Within teams, no method beats individual volume on the
+   attacking target; on the defensive target the explainable score, logistic regression, MLP and
+   R-GCN all do. Message passing adds nothing over a plain MLP. "Hypothetical" pairs are mostly
+   opponent teammates with thin history, so recruitment-style compatibility is not validated.
+4. **Formation (Module 4):** matching Leverkusen's real 3-4-2-1 is a sanity check, not validation
+   (role fit comes from minutes in that formation); opponent percentiles are measured only against
+   Leverkusen.
+5. **xG (Module 3):** reproducibility wording corrected; annotator-judged inputs noted. No
+   methodological problem found.
+
+---
+
+# Phase 1a — better and more current data (2026-12-06)
+
+Goal: replace the single-team Leverkusen sample with a full league for the event models, and add
+current-season Premier League data. Full data card: [`docs/DATA.md`](DATA.md).
+**No model was retrained**; the default dataset and every shipped artifact are unchanged.
+
+## New data
+| Layer | What | Status |
+|---|---|---|
+| Event data | StatsBomb Open Data **Premier League 2015/16 — all 380 matches, 20 teams** (368,619 passes, 9,908 shots) | implemented and tested (tables built and validated; models not yet retrained on it) |
+| Current results | football-data.co.uk **Premier League 2015/16 → 2026/27**, 4,310 matches, latest 2026-12-03 | implemented and tested (not yet used by a model) |
+
+Validation: all 380 StatsBomb matches join to football-data.co.uk with 0 date and 0 score
+mismatches; known final tables (2015/16, 2023/24, 2024/25) are reproduced.
+
+## Code
+| File | Change | Why |
+|---|---|---|
+| `src/config.py` | `SQUADSYNC_DATASET` switch (`leverkusen_2023_24` default, `epl_2015_16`, `arsenal_2003_04`); per-dataset folders; xG pool always excludes the primary competition | Several datasets side by side without overwriting; prevents xG train/test leakage when the primary competition is in the pool |
+| `src/data/event_tables.py` | `extract_player_match_stats` | Builds `player_multi_match.csv` from raw JSON for any competition (original script is statsbombpy-based and Leverkusen-only) |
+| `src/data/build_event_tables.py` | Writes `player_multi_match.csv` / `player_features.csv` for non-default datasets; manifest records the dataset | Existing similarity / feature code then works unchanged on the new data |
+| `src/data/football_data_uk.py` *(new)* | Downloader + tidy tables + validation for football-data.co.uk | Current-season results, form and odds |
+| `tests/test_core.py` | 5 new tests (dataset isolation, extractor, loader, completeness) | 22 tests pass |
+| `docs/DATA.md` *(new)* | Data card | Sources, terms, coverage, commands, limitations |
+
+## Not done yet (next steps)
+* Retrain GCN / R-GCN / compatibility / formation on `epl_2015_16` (the xG pool must be rebuilt
+  for that dataset first, because it excludes PL 2015/16).
+* Dashboard text is still written for Leverkusen.
+* Use the football-data tables for form features and a match-outcome baseline.

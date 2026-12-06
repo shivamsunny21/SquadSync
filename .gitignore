@@ -24,3 +24,10 @@ data/processed/
 
 # Generated images
 *.png
+# Test cache / Streamlit secrets
+.pytest_cache/
+.streamlit/secrets.toml
+
+# Evaluation figures are report deliverables: keep them under version control
+!reports/figures/*.png
+!reports/figures/**/*.png
