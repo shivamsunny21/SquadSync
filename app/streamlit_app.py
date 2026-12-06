@@ -1,9 +1,16 @@
 """
-SquadSync — Football Deep Learning Intelligence (Streamlit dashboard)
+SquadSync — Football Tactical Intelligence (Streamlit dashboard)
 
     streamlit run app/streamlit_app.py
+
+Multipage app (st.navigation). The sidebar's dataset switch sets
+SQUADSYNC_DATASET and reloads the project modules so that every path in
+src.config points at the chosen dataset; all caches are keyed by path or
+dataset name. Designed for one local user: two browser sessions on different
+datasets would keep reloading each other's modules.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -14,48 +21,92 @@ for p in (str(ROOT), str(ROOT / "app")):
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="SquadSync — Football Deep Learning Intelligence", page_icon="⚽",
+st.set_page_config(page_title="SquadSync · Football Tactical Intelligence", page_icon=":material/sports_soccer:",
                    layout="wide", initial_sidebar_state="expanded")
+
+PROJECT_MODULES = ("src", "data_access", "views")
+
+
+def _purge_project_modules():
+    for name in list(sys.modules):
+        if name.split(".")[0] in PROJECT_MODULES:
+            del sys.modules[name]
+
+
+def _resolve_dataset():
+    """Dataset for this run: the sidebar choice, else the launch environment, else the Premier League."""
+    from src.config import DATASETS, DEFAULT_DATASET, dataset_dirs
+
+    def ready(d):
+        proc, art, _ = dataset_dirs(d)
+        return (proc / "passes.csv").exists() and (art / "compatibility" / "season_compatibility.csv").exists()
+
+    available = [d for d in DATASETS if ready(d)] or [DEFAULT_DATASET]
+    if "dataset" not in st.session_state or st.session_state["dataset"] not in available:
+        launch = os.environ.setdefault("SQUADSYNC_DASHBOARD_LAUNCH", os.environ.get("SQUADSYNC_DATASET", ""))
+        st.session_state["dataset"] = (launch if launch in available
+                                       else "epl_2015_16" if "epl_2015_16" in available else available[0])
+    return st.session_state["dataset"], available
+
+
+wanted, AVAILABLE = _resolve_dataset()
+if os.environ.get("SQUADSYNC_DATASET") != wanted or getattr(sys.modules.get("src.config"), "DATASET", None) != wanted:
+    os.environ["SQUADSYNC_DATASET"] = wanted
+    _purge_project_modules()
 
 import data_access as da  # noqa: E402
 import ui  # noqa: E402
-from views import chemistry, compatibility, formation, overview, xg  # noqa: E402
+from views import (chemistry, compatibility, current_season, formation, overview, player_profile,  # noqa: E402
+                   replication, team_style, xg)
 
 ui.inject_css()
 
 with st.sidebar:
-    st.markdown("## ⚽ SquadSync")
-    st.caption("Football Tactical Intelligence & Decision Support")
-    mode = st.segmented_control("View mode", ["Fan", "Coach / Analyst"], default="Coach / Analyst",
-                                help="Fan mode adds plain-language explanations; Coach mode shows full technical detail.")
-    ctx = {"coach": mode != "Fan"}
+    st.markdown('<p class="ss-brand">SquadSync</p><p class="ss-brand-sub">Football tactical intelligence · '
+                'UPES major project</p>', unsafe_allow_html=True)
+    st.selectbox("Event dataset", AVAILABLE, key="dataset", format_func=lambda d: da.SHORT_LABEL.get(d, d),
+                 help="StatsBomb open event data used by the squad, player and model pages. The League page always "
+                      "uses football-data.co.uk Premier League results.")
+    mode = st.segmented_control("View mode", ["Fan", "Analyst"], default="Analyst", key="mode",
+                                help="Fan mode adds plain-language explanations.")
+    ctx = {"coach": mode != "Fan", "dataset": da.DATASET}
+
+missing = da.missing_artifacts()
+
+
+def page(fn, title, icon, url, default=False):
+    return st.Page(lambda: fn(ctx), title=title, icon=icon, url_path=url, default=default)
+
+
+pages = {
+    "Overview": [page(overview.render, "Home", ":material/home:", "home", default=True)],
+    "Squad": [
+        page(player_profile.render, "Player profile", ":material/person:", "player"),
+        page(compatibility.render, "Player compatibility", ":material/handshake:", "compatibility"),
+        page(chemistry.render, "Team chemistry", ":material/hub:", "chemistry"),
+        page(formation.render, "Formation engine", ":material/grid_view:", "formation"),
+    ],
+    "Teams & shots": [
+        page(team_style.render, "Team style comparison", ":material/compare_arrows:", "team-style"),
+        page(xg.render, "Expected goals (xG)", ":material/sports_soccer:", "xg"),
+    ],
+    "League": [page(current_season.render, "Premier League 2026/27", ":material/leaderboard:", "league")],
+    "Research": [page(replication.render, "Replication study", ":material/science:", "replication")],
+}
+nav = st.navigation(pages, position="sidebar")
+
+with st.sidebar:
     st.divider()
-    st.markdown("**Data**")
-    st.caption("StatsBomb Open Data · 1. Bundesliga 2023/24 — all 34 Bayer Leverkusen matches (both teams' events). "
-               "xG model additionally trained on 1,865 matches of open men's competitions.")
-    st.caption("No live scores, fixtures or synthetic data are shown. Every number is computed from these files.")
-    missing = da.missing_artifacts()
     if missing:
         st.error("Missing artifacts:\n\n" + "\n".join(f"- **{k}**: `{v}`" for k, v in missing.items()))
     else:
-        st.success("All models and tables loaded", icon="✅")
-    st.divider()
-    st.caption("Data provided by StatsBomb (open data licence: non-commercial, attribution required).")
+        st.caption(f":material/check_circle: All models loaded · {da.PRIMARY_LABEL}")
+    st.caption("Event data: StatsBomb Open Data (non-commercial licence, attribution required). League results: "
+               "football-data.co.uk (local use only). No live scores, invented fixtures or synthetic data are shown.")
 
-if missing:
-    st.title("SquadSync — Football Deep Learning Intelligence")
-    st.warning("Some artifacts are missing. Run the commands listed in the sidebar (see README → Reproduce).")
+if missing and nav.url_path not in ("league", "replication"):
+    ui.header("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
+                           "(README → Reproduce), or switch dataset.")
     st.stop()
 
-tabs = st.tabs(["🏟️ Overview", "🧬 Player Compatibility GNN", "🕸️ Team Chemistry",
-                "🎯 Neural xG Prediction", "📐 Formation Intelligence"])
-with tabs[0]:
-    overview.render(ctx)
-with tabs[1]:
-    compatibility.render(ctx)
-with tabs[2]:
-    chemistry.render(ctx)
-with tabs[3]:
-    xg.render(ctx)
-with tabs[4]:
-    formation.render(ctx)
+nav.run()

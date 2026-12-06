@@ -65,15 +65,23 @@ def build_graph(passes):
 # Metrics
 # ---------------------------------------------------------------------------
 
-def weighted_global_efficiency(G):
-    """Mean of 1 / shortest weighted distance (distance = 1 / passes) over ordered pairs."""
-    n = G.number_of_nodes()
+def weighted_global_efficiency(G, among=None):
+    """
+    Mean of 1 / shortest weighted distance (distance = 1 / passes) over ordered
+    pairs (Latora & Marchiori). Unreachable pairs contribute 0.
+
+    among: optional set of players; only ordered pairs of these players are
+    averaged (paths may still run through anyone in G). Used by the removal
+    analysis so that "before" and "after" are averaged over the SAME pairs.
+    """
+    nodes = set(G) if among is None else set(among) & set(G)
+    n = len(nodes)
     if n < 2:
         return 0.0
     total = 0.0
-    for src, dists in nx.all_pairs_dijkstra_path_length(G, weight="distance"):
-        for dst, d in dists.items():
-            if dst != src and d > 0:
+    for src in nodes:
+        for dst, d in nx.single_source_dijkstra_path_length(G, src, weight="distance").items():
+            if dst != src and dst in nodes and d > 0:
                 total += 1.0 / d
     return total / (n * (n - 1))
 
@@ -85,7 +93,12 @@ def team_metrics(G):
         return {}
     strength = {v: G.in_degree(v, weight="weight") + G.out_degree(v, weight="weight") for v in G}
     max_s = max(strength.values()) if strength else 0
-    centralization = (sum(max_s - s for s in strength.values()) / ((n - 1) * max_s)) if n > 1 and max_s else 0.0
+    # Freeman-type centralisation of node strength. Every pass adds to two
+    # strengths, so the most centralised network (a star: every pass to or from
+    # one hub) has sum(max_s - s) = (n - 2) * max_s. Normalising by that makes a
+    # star exactly 100 % (the previous (n - 1) normaliser capped it at
+    # (n - 2) / (n - 1), i.e. 90 % for 11 players).
+    centralization = (sum(max_s - s for s in strength.values()) / ((n - 2) * max_s)) if n > 2 and max_s else 0.0
     sccs = list(nx.strongly_connected_components(G))
     undirected = G.to_undirected()
     return {
@@ -184,6 +197,11 @@ def simulate_removal(G, player):
     after = team_metrics(H)
     deltas = {k: after[k] - before[k] for k in before if k in after}
     pct = {k: (100 * deltas[k] / before[k]) if before[k] else 0.0 for k in deltas}
+    # Same-pairs comparison: efficiency among the REMAINING players, with and
+    # without the removed player available as a passing link.
+    others = set(H)
+    eff_before = weighted_global_efficiency(G, among=others)
+    eff_after = weighted_global_efficiency(H)
 
     b_before = nx.betweenness_centrality(G, weight="distance", normalized=True)
     b_after = nx.betweenness_centrality(H, weight="distance", normalized=True)
@@ -198,6 +216,9 @@ def simulate_removal(G, player):
         "after": after,
         "delta": deltas,
         "delta_pct": pct,
+        "remaining_efficiency_before": eff_before,
+        "remaining_efficiency_after": eff_after,
+        "remaining_efficiency_drop_pct": 100 * (eff_before - eff_after) / eff_before if eff_before else 0.0,
         "new_hub_by_betweenness": max(b_after, key=b_after.get) if b_after else None,
         "betweenness_gainers": shift[:3],
         "isolated_players": isolated,
@@ -206,14 +227,21 @@ def simulate_removal(G, player):
 
 
 def removal_ranking(G):
-    """Structural importance of every player: drop in weighted efficiency when removed."""
-    base = weighted_global_efficiency(G)
+    """
+    Structural importance of every player: how much the OTHER players' passing
+    efficiency drops when this player is removed, averaged over the same
+    ordered pairs before and after. Never negative (removing a node can only
+    lengthen paths). The earlier version compared the whole-team average before
+    with the smaller team after, so removing a weakly connected player could
+    look like an improvement simply because a poorly linked pair left the mean.
+    """
     rows = []
     for v in G:
         H = G.copy()
         H.remove_node(v)
-        eff = weighted_global_efficiency(H)
-        rows.append({"player": v, "efficiency_drop_pct": 100 * (base - eff) / base if base else 0.0})
+        before = weighted_global_efficiency(G, among=set(H))
+        after = weighted_global_efficiency(H)
+        rows.append({"player": v, "efficiency_drop_pct": 100 * (before - after) / before if before else 0.0})
     return pd.DataFrame(rows).sort_values("efficiency_drop_pct", ascending=False).reset_index(drop=True)
 
 

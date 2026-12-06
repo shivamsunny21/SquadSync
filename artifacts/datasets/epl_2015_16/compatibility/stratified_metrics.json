@@ -1,0 +1,358 @@
+{
+  "primary_team": "Arsenal",
+  "n_graphs": 134,
+  "targets": {
+    "attack": {
+      "positive_rate": {
+        "primary_team": 0.780952380952381,
+        "opponents": 0.4788151481064867
+      },
+      "observed_history_share": {
+        "primary_team": 0.930952380952381,
+        "opponents": 0.920259967504062
+      },
+      "team_indicator_auc": 0.5286395009990601,
+      "n_graphs_with_both_classes": 128,
+      "methods": {
+        "pass_frequency": {
+          "pooled_auc": 0.6119421067471797,
+          "within_graph_auc": 0.635540127201356,
+          "within_graph_auc_ci95": [
+            0.612677481412976,
+            0.6594273792715437
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.0,
+            0.0
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.09897966403031304,
+            -0.04613099453077891
+          ],
+          "primary_team_only_auc": 0.6979884676564158,
+          "opponents_only_auc": 0.6034799411840926
+        },
+        "cosine_similarity": {
+          "pooled_auc": 0.5293759475670805,
+          "within_graph_auc": 0.5487789164385164,
+          "within_graph_auc_ci95": [
+            0.5277341060101659,
+            0.5687165691739968
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            -0.10936039065644404,
+            -0.06519983752778274
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.19158975333152858,
+            -0.12535845512315866
+          ],
+          "primary_team_only_auc": 0.6435246553552493,
+          "opponents_only_auc": 0.5224735168795269
+        },
+        "pair_history_attack": {
+          "pooled_auc": 0.6713912961651409,
+          "within_graph_auc": 0.6862847527335507,
+          "within_graph_auc_ci95": [
+            0.6608757115612119,
+            0.7115489999191972
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.0265329654153073,
+            0.07415143683441107
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.033386564547945356,
+            -0.009369699854310602
+          ],
+          "primary_team_only_auc": 0.7352697507953341,
+          "opponents_only_auc": 0.6595294477026052
+        },
+        "explainable_chance_creation": {
+          "pooled_auc": 0.6734443652246929,
+          "within_graph_auc": 0.7197704217219681,
+          "within_graph_auc_ci95": [
+            0.6945894694958138,
+            0.7428942669552171
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.059432659798709694,
+            0.10927726117230518
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.0018636821534401742,
+            0.025300159549452587
+          ],
+          "primary_team_only_auc": 0.6669207317073169,
+          "opponents_only_auc": 0.6739626622899018
+        },
+        "explainable_balanced": {
+          "pooled_auc": 0.6679728617126653,
+          "within_graph_auc": 0.7195059134795334,
+          "within_graph_auc_ci95": [
+            0.695200322539189,
+            0.7414970855745293
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.06197962923885963,
+            0.10696403393233252
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.0026602106061106496,
+            0.025717432381125796
+          ],
+          "primary_team_only_auc": 0.680739660657476,
+          "opponents_only_auc": 0.6692195812652931
+        },
+        "logreg_tabular_attack": {
+          "pooled_auc": 0.7029350334977692,
+          "within_graph_auc": 0.7314429082283286,
+          "within_graph_auc_ci95": [
+            0.7063824018807454,
+            0.7538008112722201
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.07518303634042021,
+            0.11643695711811963
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.00488065672176094,
+            0.04226895228996379
+          ],
+          "primary_team_only_auc": 0.7190813891834571,
+          "opponents_only_auc": 0.69534931178002
+        },
+        "mlp_no_message_passing_attack": {
+          "pooled_auc": 0.7074234423342705,
+          "within_graph_auc": 0.7342554696586165,
+          "within_graph_auc_ci95": [
+            0.7071754918110655,
+            0.7592898964936385
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.07601184847300324,
+            0.12118827653025722
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.011718001621003473,
+            0.04150071390238275
+          ],
+          "primary_team_only_auc": 0.7572905620360552,
+          "opponents_only_auc": 0.6992522818080698
+        },
+        "rgcn_attack": {
+          "pooled_auc": 0.702398184597717,
+          "within_graph_auc": 0.7331314324231399,
+          "within_graph_auc_ci95": [
+            0.7057479205371284,
+            0.7575744234472315
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.07495052349280876,
+            0.11946350752256595
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.00900961089334395,
+            0.04131898456939477
+          ],
+          "primary_team_only_auc": 0.7817802226935314,
+          "opponents_only_auc": 0.6909489479677026
+        },
+        "individual_volume_attack": {
+          "pooled_auc": 0.6896097171681863,
+          "within_graph_auc": 0.7077652128313426,
+          "within_graph_auc_ci95": [
+            0.6798823451149394,
+            0.7337558940317235
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.04613099453077887,
+            0.098979664030313
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.0,
+            0.0
+          ],
+          "primary_team_only_auc": 0.7535790031813361,
+          "opponents_only_auc": 0.6750713133486946
+        }
+      }
+    },
+    "defence": {
+      "positive_rate": {
+        "primary_team": 0.4119047619047619,
+        "opponents": 0.5389326334208224
+      },
+      "observed_history_share": {
+        "primary_team": 0.930952380952381,
+        "opponents": 0.920259967504062
+      },
+      "team_indicator_auc": 0.4879094780705332,
+      "n_graphs_with_both_classes": 134,
+      "methods": {
+        "pass_frequency": {
+          "pooled_auc": 0.6403664881130418,
+          "within_graph_auc": 0.6699881906153808,
+          "within_graph_auc_ci95": [
+            0.654322601813123,
+            0.6857412198127633
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.0,
+            0.0
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.09047316720150395,
+            -0.05641656449923037
+          ],
+          "primary_team_only_auc": 0.6517282534927804,
+          "opponents_only_auc": 0.6435061037401975
+        },
+        "cosine_similarity": {
+          "pooled_auc": 0.5565536317988597,
+          "within_graph_auc": 0.5624716587537221,
+          "within_graph_auc_ci95": [
+            0.5488091130840973,
+            0.5770486899111577
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            -0.12452897887924917,
+            -0.08924274290655775
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.20574196073025194,
+            -0.1566313731614497
+          ],
+          "primary_team_only_auc": 0.6373358919753809,
+          "opponents_only_auc": 0.5541122293073073
+        },
+        "pair_history_defence": {
+          "pooled_auc": 0.6945004123954283,
+          "within_graph_auc": 0.7226542074511205,
+          "within_graph_auc_ci95": [
+            0.7034612099462897,
+            0.7415074278532706
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.03762655544091615,
+            0.06694556109374822
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.03188033722910088,
+            -0.012764283075774985
+          ],
+          "primary_team_only_auc": 0.7264632234209356,
+          "opponents_only_auc": 0.6925703251556173
+        },
+        "explainable_defensive_solidity": {
+          "pooled_auc": 0.694448098222621,
+          "within_graph_auc": 0.7214958249693725,
+          "within_graph_auc_ci95": [
+            0.7004801456589941,
+            0.7416026518462941
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.03597632443734497,
+            0.06741523614627704
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.03852192721690845,
+            -0.008027339171369876
+          ],
+          "primary_team_only_auc": 0.732980739978002,
+          "opponents_only_auc": 0.6919419527341729
+        },
+        "explainable_balanced": {
+          "pooled_auc": 0.65334909839483,
+          "within_graph_auc": 0.683048035790824,
+          "within_graph_auc_ci95": [
+            0.6615293961844092,
+            0.7035602632772995
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            -0.005387854589819688,
+            0.030756943837589427
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            -0.0830413918858012,
+            -0.040965322395433434
+          ],
+          "primary_team_only_auc": 0.6917694413891554,
+          "opponents_only_auc": 0.6525852381170314
+        },
+        "logreg_tabular_defence": {
+          "pooled_auc": 0.7488145330868026,
+          "within_graph_auc": 0.7715150875987847,
+          "within_graph_auc_ci95": [
+            0.7513360462296468,
+            0.7910390830248355
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.08548609441968313,
+            0.11663302181357582
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.013513141714377255,
+            0.041544679451315916
+          ],
+          "primary_team_only_auc": 0.7637780534038519,
+          "opponents_only_auc": 0.7480164038803623
+        },
+        "mlp_no_message_passing_defence": {
+          "pooled_auc": 0.7535441931551423,
+          "within_graph_auc": 0.7761748311321829,
+          "within_graph_auc_ci95": [
+            0.7557350292046369,
+            0.7954323636821999
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.09012142601817255,
+            0.12088926773768938
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.019147064017056736,
+            0.04531732858113675
+          ],
+          "primary_team_only_auc": 0.7610165921696193,
+          "opponents_only_auc": 0.7540999328093199
+        },
+        "rgcn_defence": {
+          "pooled_auc": 0.7487797513844704,
+          "within_graph_auc": 0.7738966786301889,
+          "within_graph_auc_ci95": [
+            0.7537622342333594,
+            0.7928849372782508
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.08786034342492613,
+            0.11888653393057395
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.016525165069855678,
+            0.04287972628485201
+          ],
+          "primary_team_only_auc": 0.759916688118696,
+          "opponents_only_auc": 0.7497646314495635
+        },
+        "individual_volume_defence": {
+          "pooled_auc": 0.7105639790720649,
+          "within_graph_auc": 0.7444099548441533,
+          "within_graph_auc_ci95": [
+            0.7233503397108801,
+            0.7656607598553263
+          ],
+          "within_graph_diff_vs_pass_frequency_ci95": [
+            0.05641656449923035,
+            0.09047316720150392
+          ],
+          "within_graph_diff_vs_individual_volume_ci95": [
+            0.0,
+            0.0
+          ],
+          "primary_team_only_auc": 0.7192202382345371,
+          "opponents_only_auc": 0.7113539173524459
+        }
+      }
+    }
+  }
+}

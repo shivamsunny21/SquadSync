@@ -1,6 +1,6 @@
 # SquadSync — data card
 
-Last checked: **2026-12-06**. This file says what data SquadSync uses, where it comes from, what each
+Last checked: **2026-12-06** (updated for Phase 1b the same day). This file says what data SquadSync uses, where it comes from, what each
 source is allowed to be used for, how to rebuild it, and what it can **not** measure.
 
 ## 1. Sources in use
@@ -8,9 +8,9 @@ source is allowed to be used for, how to rebuild it, and what it can **not** mea
 | Layer | Source | Coverage | Granularity | Used by | Terms |
 |---|---|---|---|---|---|
 | **A. Event data — default** | [StatsBomb Open Data](https://github.com/statsbomb/open-data) | 1. Bundesliga 2023/24, all 34 Bayer Leverkusen matches (both teams) | every event (passes, shots, carries, pressures…), lineups, 360-style shot freeze-frames | all current models and the dashboard | non-commercial; attribute "Data provided by StatsBomb" |
-| **B. Event data — full league** *(new)* | StatsBomb Open Data | **Premier League 2015/16, all 380 matches, 20 teams** (includes Arsenal) | same as A | dataset switch `epl_2015_16` (tables built; models **not yet retrained** on it) | same as A |
+| **B. Event data — full league** *(new)* | StatsBomb Open Data | **Premier League 2015/16, all 380 matches, 20 teams** (includes Arsenal) | same as A | dataset switch `epl_2015_16`: every model retrained on it (2026-12-06, `docs/METHODOLOGY.md` §8); **default dataset of the dashboard** | same as A |
 | C. xG training pool | StatsBomb Open Data | 11 men's competitions (see `src/config.py`); the selected primary competition is always excluded (for `epl_2015_16`: 10 competitions, 1,485 matches, 36,442 shots). Note: StatsBomb's 1. Bundesliga 2015/16 release is Leverkusen's 34 matches only | shots + freeze-frames | neural xG | same as A |
-| **D. Match results — current** *(new)* | [football-data.co.uk](https://www.football-data.co.uk/englandm.php) | **Premier League 2015/16 → 2026/27**: 4,310 matches, latest **2026-12-03** (130 matches of 2026/27) | one row per match: score, half-time score, referee, shots, shots on target, fouls, corners, cards, betting odds; per-team xG from 2026/27 only | not yet used by a model (planned: form features, outcome model) | "free" but "All Rights Reserved", no redistribution licence → **keep local, do not commit or republish**; attribute football-data.co.uk |
+| **D. Match results — current** *(new)* | [football-data.co.uk](https://www.football-data.co.uk/englandm.php) | **Premier League 2015/16 → 2026/27**: 4,310 matches, latest **2026-12-03** (130 matches of 2026/27) | one row per match: score, half-time score, referee, shots, shots on target, fouls, corners, cards, betting odds; per-team xG from 2026/27 only | Dixon-Coles match model, current table, season simulation (`docs/METHODOLOGY.md` §10); dashboard page "Premier League 2026/27" | "free" but "All Rights Reserved", no redistribution licence → **keep local, do not commit or republish**; attribute football-data.co.uk |
 
 ### Which season is used for what, and why
 * **Deep models (GCN, R-GCN, compatibility, xG, formation)** need *event* data: who passed to whom,
@@ -46,6 +46,10 @@ variable `SQUADSYNC_DATASET` selects which dataset they point to:
 | `arsenal_2003_04` | `data/processed/datasets/arsenal_2003_04/` | `artifacts/datasets/arsenal_2003_04/` … |
 
 Datasets never overwrite each other, and the default reproduces the original pipeline unchanged.
+
+The **dashboard** is the one exception to that default: if `SQUADSYNC_DATASET` is not set when it is
+launched, it opens on `epl_2015_16` (the full league), and the sidebar selector switches between the
+two datasets that have artifacts. Command-line scripts keep the Leverkusen default.
 
 ## 3. Build and update commands (Windows PowerShell, from the project root)
 
@@ -89,6 +93,12 @@ Longer history, or force a re-download of every season:
 
 ```powershell
 python -m src.data.football_data_uk --first-season 2005 --refresh
+```
+
+Refit the match model, the current table and the season simulation after each update (about 30 s; dataset-independent):
+
+```powershell
+python -m src.models.match_outcome.dixon_coles
 ```
 
 ## 4. Tables
@@ -138,6 +148,11 @@ features, StatsBomb xG and outcome.
 
 Team names are mapped to StatsBomb spelling (e.g. "Man United" → "Manchester United"), so 2015/16
 joins directly to layer B.
+
+**Derived files stay local too.** Everything built from layer D — `artifacts/match_outcome/`
+(ratings, predictions, table, simulation) — is listed in `.gitignore`, for the same reason as the raw
+files: no redistribution licence. A fresh clone therefore shows the "Premier League 2026/27" page only
+after the two commands above have been run.
 
 ## 5. Validation performed (2026-12-06)
 * **Cross-source check:** all 380 StatsBomb 2015/16 matches join to football-data.co.uk on

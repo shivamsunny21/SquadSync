@@ -150,16 +150,31 @@ These observations describe measurable network patterns rather than claiming com
 An integrated Streamlit dashboard — **SquadSync — Football Deep Learning Intelligence** — on top of four
 modules. Full definitions, leakage controls and results: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
 
+The table below is the original study on **Bayer Leverkusen 2023/24**; the Premier League replication
+follows in the Phase 1b table.
+
 | Module | Method (honest label) | Headline result on held-out data |
 |---|---|---|
 | 1a. Passing-link GCN *(baseline)* | 2-layer GCN, pure PyTorch, **within-match link completion** on 68 team-match graphs (other pairs of the same match are visible — not a pre-match forecast) | Strong-link AUC 0.862 ± 0.002 (ensemble 0.873); on par with a logistic-regression + topology baseline (0.866); message passing adds +0.007 over the same network without it |
 | 1b. Role-aware compatibility *(research extension)* | Event-derived role profiles, directed multi-relational interaction graphs, **R-GCN**, explainable experimental score | **Within-team** evaluation: defensive co-involvement — explainable score 0.720, R-GCN 0.733, both beat the individual-volume baseline (0.636; CI excludes 0). Attacking — **no method beats individual volume** (R-GCN 0.630 vs 0.633); the pooled R-GCN 0.713 is inflated by team identity. Message passing adds nothing over a plain MLP |
 | 2. Team chemistry | Graph theory (weighted centrality, efficiency, removal simulation) | Structural analysis — no predictive claim |
-| 3. Neural xG | MLP (64-32, BCEWithLogitsLoss) on pre-shot + freeze-frame features, 46k shots | Unseen Leverkusen season AUC 0.771 — tied with logistic regression (0.767); StatsBomb reference 0.787 |
+| 3. Expected goals | MLP (64-32, BCEWithLogitsLoss) and gradient boosting on pre-shot + freeze-frame features, 46k shots | Unseen Leverkusen season AUC: gradient boosting 0.786, MLP 0.775, logistic regression 0.767 — paired test: neither model reliably beats the logistic regression; StatsBomb reference 0.787 |
 | 4. Formation intelligence | **Transparent rule-based ranking** (Hungarian role assignment, opponent rules, Monte-Carlo weight sensitivity) — not a trained network | Leverkusen squad → 3-4-3 family (their actual 3-4-2-1) — a **sanity check only**: role fit is built from minutes played in that formation, so this agreement is expected by construction |
 
 Results reproduce within ±0.007 AUC across machines (not bit-for-bit). The audit corrections of
 2026-12-06 are summarised in [`docs/CHANGES.md`](docs/CHANGES.md).
+
+### Phase 1b (2026-12-06): full Premier League, new methods, new dashboard
+
+| Addition | Status | Headline (held-out data) |
+|---|---|---|
+| **Replication on Premier League 2015/16** (all 380 matches, StatsBomb Open Data; same code, unchanged) | implemented and tested | Learned pair models now beat individual volume **on attack and defence** within teams (R-GCN 0.733 vs 0.708 attack, 0.774 vs 0.744 defence); message passing still adds nothing over the same MLP; the explainable score's defensive advantage does **not** replicate. GCN link completion 0.877 = MLP 0.877. xG on 9,817 unseen shots: GBM 0.795, MLP 0.790, logistic regression 0.790 (tied) |
+| **Pair synergy** (credibility-shrunk observed ÷ expected joint involvement) | implemented and tested — negative result | Past synergy barely predicts future synergy (Spearman 0.06 PL, 0.02 Leverkusen): shown as a descriptive summary only |
+| **Dixon-Coles match model** on football-data.co.uk results 2015/16–2026/27 (local only) | implemented and tested | 1,270 test matches: RPS 0.2007 vs base rate 0.2316 (reliably better) and bookmaker market 0.1967 (reliably worse — the market sees team news) |
+| **Chemistry formula fixes** (centralisation normaliser, same-pairs removal efficiency) | implemented and tested | A perfect star now scores 100 %; removing a player can no longer "improve" the team |
+| **Dashboard** — 9 pages, dataset switch (Premier League default), validated palette, CI verdicts | implemented and tested | Overview · Player profile · Player compatibility (+ pair synergy) · Team chemistry · Formation engine · Team style comparison · Expected goals · Premier League 2026/27 · Replication study |
+
+Details: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) §8–§11, data terms: [`docs/DATA.md`](docs/DATA.md).
 
 Key principles:
 
@@ -324,7 +339,7 @@ python src/analytics/passing_network.py
 
 ### Deep-learning extension — reproduce everything
 
-The delivered package includes the processed tables (`data/processed/`, git-ignored by the project's `.gitignore`, ~28 MB) and the trained artifacts (`artifacts/`, ~3 MB), so the dashboard runs immediately:
+The trained artifacts for both datasets are committed (`artifacts/`, about 26 MB). The dashboard also reads the processed tables (`data/processed/`, about 146 MB with both datasets), which are git-ignored: on a fresh clone, build them first with the data commands below (and in [`docs/DATA.md`](docs/DATA.md) §3). With tables and artifacts in place:
 
 ```bash
 streamlit run app/streamlit_app.py
@@ -352,8 +367,39 @@ python -m src.models.gnn.inference
 python -m src.models.compatibility.train_role_compat
 python -m src.models.compatibility.bootstrap
 python -m src.models.compatibility.stratified_eval
+python -m src.models.compatibility.synergy
 python -m src.models.xg.train_xg
 python -m pytest -q tests
+```
+
+Premier League 2015/16 (Windows PowerShell; build its tables first as in [`docs/DATA.md`](docs/DATA.md) §3, then retrain on it):
+
+```powershell
+$env:SQUADSYNC_DATASET = "epl_2015_16"
+```
+
+```powershell
+python run_pipeline.py --skip-data
+```
+
+```powershell
+Remove-Item Env:SQUADSYNC_DATASET
+```
+
+Current-season results and the match model (football-data.co.uk, kept local — not committed):
+
+```powershell
+python -m src.data.football_data_uk
+```
+
+```powershell
+python -m src.models.match_outcome.dixon_coles
+```
+
+Dashboard (opens on the Premier League dataset; switch datasets in the sidebar):
+
+```powershell
+streamlit run app/streamlit_app.py
 ```
 
 ---
@@ -377,8 +423,11 @@ Team Chemistry Analysis        ✅
 Neural xG                      ✅
 Formation Intelligence         ✅  (rule-based)
 Evaluation                     ✅  (held-out, CIs, baselines)
-Web Interface (Streamlit)      ✅  (prototype)
+Web Interface (Streamlit)      ✅  (9 pages, two datasets)
+Full-League Replication        ✅  (Premier League 2015/16)
+Match Outcome Model            ✅  (Dixon-Coles, results data)
 Player Role Classification     ⏳
+Team Style Comparison          ✅  (descriptive)
 Team Style Clustering          ⏳
 Backend API                    ⏳
 Football AI Assistant          ⏳  (will retrieve and explain these outputs)

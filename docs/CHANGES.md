@@ -117,3 +117,48 @@ mismatches; known final tables (2015/16, 2023/24, 2024/25) are reproduced.
   for that dataset first, because it excludes PL 2015/16).
 * Dashboard text is still written for Leverkusen.
 * Use the football-data tables for form features and a match-outcome baseline.
+
+---
+
+# Phase 1b — models on the full league, new methods, professional dashboard (2026-12-06)
+
+Everything in "Not done yet" of Phase 1a is now done. Methods and results:
+[`docs/METHODOLOGY.md`](METHODOLOGY.md) §4, §5 and §8–§11.
+
+## Status of each piece
+| Piece | Status |
+|---|---|
+| Every model retrained on Premier League 2015/16 (GCN, R-GCN / compatibility, within-team evaluation, xG, synergy) | implemented and tested |
+| Replication comparison Leverkusen ↔ Premier League | implemented and tested (two earlier conclusions revised, METHODOLOGY §8.4) |
+| Chemistry: centralisation normaliser and same-pairs removal efficiency | implemented and tested (unit tests) |
+| Gradient-boosting xG + paired bootstrap comparison | implemented and tested |
+| Pair synergy | implemented and tested — **negative result**: not a stable trait, descriptive only |
+| Dixon-Coles match model, 2026/27 table and season simulation | implemented and tested; reliably worse than the betting market (expected) |
+| Dashboard redesign (9 pages, dataset switch, validated palette) | implemented and tested (headless run of every page and widget on both datasets; browser check) |
+
+## Code
+| File | Change | Why |
+|---|---|---|
+| `src/analytics/team_chemistry.py` | Strength centralisation normalised by (n − 2)·max; removal efficiency averaged over the same pairs before/after | A perfect star scored 90 %, not 100 %; removing a weak player could look like an improvement |
+| `src/models/xg/train_xg.py`, `xg_model.py` | HistGradientBoosting (+ isotonic) baseline; `paired_diff_ci`; GBM columns in the shot predictions; optional GBM in the predictor | A strong tabular baseline and a proper paired test, instead of comparing overlapping CIs |
+| `src/models/compatibility/synergy.py` *(new)* | Credibility-shrunk pair synergy, rolling evaluation, persistence test | Tests whether pairs combine beyond individual volume |
+| `src/models/match_outcome/dixon_coles.py` *(new)* | Dixon-Coles with time decay, ridge, promoted-side offsets, weekly rolling refit, market and base-rate baselines, season Monte Carlo | Current-season output from the only current data the project may use |
+| `src/config.py` | `dataset_dirs(name)` | The dashboard can read either dataset's artifacts in one process |
+| `src/viz/pitch.py` | Validated palette (fixed categorical order, sequential, diverging, reserved status colours), `style_figure` | One consistent, colour-blind-checked visual system |
+| `app/` | Rewritten: navigation with sections, dataset selector (Premier League default), new pages Player profile, Team style comparison, Premier League 2026/27, Replication study; pair-synergy tab; CI verdicts on every model table | Requested: a Premier-League-ready, professional dashboard |
+| `.streamlit/config.toml` | New dark theme | Matches the palette |
+| `tests/test_core.py` | +3 tests (Dixon-Coles probabilities and gradient, scoring rules and round-robin, synergy shrinkage) | 28 tests pass |
+| `.gitignore` | `artifacts/match_outcome/` | Derived from football-data.co.uk ("All Rights Reserved"): local only |
+
+## Artifacts
+* New: `artifacts/datasets/epl_2015_16/{compatibility,gnn}/`, `…/xg/xg_gbm.joblib`,
+  `artifacts/compatibility/synergy_*`, `season_synergy.csv`, `artifacts/xg/xg_gbm.joblib`.
+* Regenerated: both datasets' `xg/` folders (needed for the GBM). The Leverkusen MLP moved from
+  external AUC 0.771 to 0.775 (test 0.802 → 0.799). Checked: the same change appears without the GBM
+  code, so it is the environment effect already documented, not the GBM (METHODOLOGY §5).
+* Local only (git-ignored): `artifacts/match_outcome/`.
+
+## Not done yet
+* Arsenal-specific current-season player analysis: no free, licensed current event data exists
+  (see DATA.md §7; Impect needs the team's decision, FPL terms not checked).
+* The formation engine has no outcome labels and stays an explainable discussion aid.

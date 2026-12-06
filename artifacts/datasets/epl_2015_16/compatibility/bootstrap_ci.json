@@ -1,0 +1,222 @@
+{
+  "attack": {
+    "pass_frequency": {
+      "auc": 0.6119421067471797,
+      "auc_ci95": [
+        0.5898626861592133,
+        0.6315922457331745
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.0,
+        0.0
+      ],
+      "p_better_than_pass_frequency": 0.0
+    },
+    "cosine_similarity": {
+      "auc": 0.5293759475670805,
+      "auc_ci95": [
+        0.5133149383466813,
+        0.5455699061796059
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        -0.10386453073382206,
+        -0.060534754927820775
+      ],
+      "p_better_than_pass_frequency": 0.0
+    },
+    "pair_history_attack": {
+      "auc": 0.6713912961651409,
+      "auc_ci95": [
+        0.6406825915099714,
+        0.6997762812110911
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.039369924577457985,
+        0.0806880678022486
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "explainable_chance_creation": {
+      "auc": 0.6734443652246929,
+      "auc_ci95": [
+        0.6529867005103428,
+        0.6936381824311606
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.042695985851847106,
+        0.08211911855043703
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "explainable_balanced": {
+      "auc": 0.6679728617126653,
+      "auc_ci95": [
+        0.6464288086525959,
+        0.6887824963670013
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.03644423357832883,
+        0.07709741273108446
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "logreg_tabular_attack": {
+      "auc": 0.7029350334977692,
+      "auc_ci95": [
+        0.6760838034084489,
+        0.7279432047112142
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.07497627818800408,
+        0.1075973481973717
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "mlp_no_message_passing_attack": {
+      "auc": 0.7074234423342705,
+      "auc_ci95": [
+        0.680875997917784,
+        0.7331278819685718
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.07884374670091213,
+        0.11185756331232585
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "rgcn_attack": {
+      "auc": 0.702398184597717,
+      "auc_ci95": [
+        0.6680804270984991,
+        0.7345081779763998
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.06670921786240137,
+        0.1145454163320335
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "individual_volume_attack": {
+      "auc": 0.6896097171681863,
+      "auc_ci95": [
+        0.6551592363940235,
+        0.723040111409196
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.05136365857758032,
+        0.10440398067602831
+      ],
+      "p_better_than_pass_frequency": 1.0
+    }
+  },
+  "defence": {
+    "pass_frequency": {
+      "auc": 0.6403664881130418,
+      "auc_ci95": [
+        0.6238679070485249,
+        0.6568101151244754
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.0,
+        0.0
+      ],
+      "p_better_than_pass_frequency": 0.0
+    },
+    "cosine_similarity": {
+      "auc": 0.5565536317988597,
+      "auc_ci95": [
+        0.5442232918933766,
+        0.5694489388138922
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        -0.10214472279992161,
+        -0.06624844016682431
+      ],
+      "p_better_than_pass_frequency": 0.0
+    },
+    "pair_history_defence": {
+      "auc": 0.6945004123954283,
+      "auc_ci95": [
+        0.6762481299842947,
+        0.7133929381251625
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.037281948487877074,
+        0.07027002340362459
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "explainable_defensive_solidity": {
+      "auc": 0.694448098222621,
+      "auc_ci95": [
+        0.6761635940115651,
+        0.7136874354492734
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.03689714007195972,
+        0.07232233400492812
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "explainable_balanced": {
+      "auc": 0.65334909839483,
+      "auc_ci95": [
+        0.6346121009185368,
+        0.6720870975772424
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        -0.005904257294500145,
+        0.031041317009846442
+      ],
+      "p_better_than_pass_frequency": 0.9265
+    },
+    "logreg_tabular_defence": {
+      "auc": 0.7488145330868026,
+      "auc_ci95": [
+        0.7307447473737615,
+        0.7666856261132313
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.09075905959648099,
+        0.12584235268967772
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "mlp_no_message_passing_defence": {
+      "auc": 0.7535441931551423,
+      "auc_ci95": [
+        0.7361554561721496,
+        0.771715584635123
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.09600211487606201,
+        0.1299128634893589
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "rgcn_defence": {
+      "auc": 0.7487797513844704,
+      "auc_ci95": [
+        0.7304725982647107,
+        0.7666006850612902
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.09136238505419844,
+        0.12451469349030755
+      ],
+      "p_better_than_pass_frequency": 1.0
+    },
+    "individual_volume_defence": {
+      "auc": 0.7105639790720649,
+      "auc_ci95": [
+        0.6885273393402831,
+        0.7338185092155153
+      ],
+      "diff_vs_pass_frequency_ci95": [
+        0.05170533978992648,
+        0.08783107016014709
+      ],
+      "p_better_than_pass_frequency": 1.0
+    }
+  }
+}

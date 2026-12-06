@@ -12,6 +12,8 @@ empirical penalty conversion rate of the training set.
 
 import json
 
+import joblib
+
 import numpy as np
 import pandas as pd
 import torch
@@ -115,6 +117,8 @@ class XGPredictor:
         self.model = XGMLP(**ckpt["config"])
         self.model.load_state_dict(ckpt["state_dict"])
         self.model.eval()
+        gbm_path = artifact_dir / "xg_gbm.joblib"
+        self.gbm = joblib.load(gbm_path) if gbm_path.exists() else None
 
     def predict(self, shots: pd.DataFrame) -> np.ndarray:
         out = np.full(len(shots), np.nan)
@@ -123,5 +127,17 @@ class XGPredictor:
             x = torch.as_tensor(self.pre.transform(shots[~is_pen]))
             with torch.no_grad():
                 out[~is_pen] = torch.sigmoid(self.model(x)).numpy()
+        out[is_pen] = self.penalty_rate
+        return out
+
+    def predict_gbm(self, shots: pd.DataFrame, calibrated=False):
+        """Gradient-boosting baseline (xg_gbm.joblib, same preprocessing); None if it was not trained."""
+        if self.gbm is None:
+            return None
+        out = np.full(len(shots), np.nan)
+        is_pen = (shots["shot_type"] == "Penalty").to_numpy()
+        if (~is_pen).any():
+            p = self.gbm["gradient_boosting"].predict_proba(self.pre.transform(shots[~is_pen]))[:, 1]
+            out[~is_pen] = self.gbm["isotonic"].predict(p) if calibrated else p
         out[is_pen] = self.penalty_rate
         return out

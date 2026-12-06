@@ -13,6 +13,7 @@ Steps
   5. Role-aware compatibility (R-GCN + score)       src.models.compatibility.train_role_compat
   6. Bootstrap confidence intervals                 src.models.compatibility.bootstrap
   6b. Within-team compatibility evaluation          src.models.compatibility.stratified_eval
+  6c. Pair synergy (credibility-shrunk)             src.models.compatibility.synergy
   7. Neural xG                                      src.models.xg.train_xg
   8. Tests                                          pytest
 """
@@ -54,6 +55,7 @@ def main():
     step("5. Role-aware compatibility", ["-m", "src.models.compatibility.train_role_compat", *seeds])
     step("6. Bootstrap confidence intervals", ["-m", "src.models.compatibility.bootstrap"])
     step("6b. Within-team (stratified) compatibility evaluation", ["-m", "src.models.compatibility.stratified_eval"])
+    step("6c. Pair synergy", ["-m", "src.models.compatibility.synergy"])
     step("7. Neural xG", ["-m", "src.models.xg.train_xg", *seeds])
     step("8. Tests", ["-m", "pytest", "-q", "tests"])
     print("\nAll done. Launch the dashboard with:  streamlit run app/streamlit_app.py")

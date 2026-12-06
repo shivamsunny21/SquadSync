@@ -17,6 +17,13 @@ compatibility AUCs are inflated by team identity and must be read with the withi
 the individual-volume baseline (§3.5); the formation engine's agreement with Leverkusen's real
 formation is a sanity check, not validation (§6).
 
+**Phase 1b (2026-12-06).** New sections: replication of every module on the full Premier League
+2015/16 (§8), pair synergy (§9), gradient-boosting xG (§5), two corrected chemistry formulas (§4), a
+Dixon-Coles match model on results data (§10) and the redesigned dashboard (§11). The replication
+**changes two earlier conclusions** (see §8.4): on 380 matches the learned compatibility models do
+beat individual volume on attack, and the explainable score's defensive advantage does **not**
+replicate.
+
 ---
 
 ## 1. Data sources
@@ -228,6 +235,19 @@ strength centralisation; strong / weak links by quantile and **underused links**
 prediction. GNN outputs appear in a separate, labelled section (replacement candidates by role
 similarity + compatibility with the remaining players; GCN expectations for observed links).
 
+**Formula corrections (2026-12-06, Phase 1b; covered by `tests/test_core.py`).**
+1. **Strength centralisation.** Every pass adds to two players' strength, so the most centralised
+   possible network (a star: every pass to or from one hub) has Σ(max_s − s) = (n − 2)·max_s. The old
+   normaliser (n − 1)·max_s capped a perfect star at (n − 2)/(n − 1) — 90 % for 11 players. The
+   normaliser is now (n − 2)·max_s, so a star scores exactly 100 %.
+2. **Keystone ranking / removal efficiency.** The old ranking compared the whole team's efficiency
+   *before* with the smaller team's efficiency *after* removal. Removing a weakly connected player
+   could then look like an *improvement*, only because a poorly linked pair left the average. Both
+   sides are now averaged over the **same ordered pairs of remaining players**
+   (`weighted_global_efficiency(G, among=remaining)` vs `weighted_global_efficiency(H)`), so the
+   drop is never negative and measures how much the other players relied on the removed one. The
+   dashboard labels it "Team-mates' passing efficiency".
+
 ---
 
 ## 5. Module 3 — Neural xG (`src/models/xg/`)
@@ -245,25 +265,46 @@ and assigned the training conversion rate (0.742).
 **Splits.** GroupShuffleSplit by match: 32,193 train (1,305 matches) / 6,804 val / 6,830 test.
 External test: 908 non-penalty shots from the Leverkusen 2023/24 matches (unseen season).
 
-| Model | Test AUC | Test log loss | Test Brier | Ext AUC [95 % CI by match] | Ext log loss | Ext ECE |
-|---|---|---|---|---|---|---|
-| LogReg · distance + angle | 0.737 | 0.292 | 0.083 | 0.727 [0.668, 0.786] | 0.319 | 0.013 |
-| LogReg · all features | 0.799 | 0.267 | 0.076 | 0.767 [0.706, 0.822] | **0.297** | 0.025 |
-| **Neural MLP** | **0.802** | **0.266** | 0.076 | **0.771 [0.712, 0.826]** | 0.298 | 0.022 |
-| StatsBomb xG (reference) | 0.806 | 0.263 | 0.075 | 0.787 [0.727, 0.841] | 0.289 | 0.014 |
+**Gradient boosting (added 2026-12-06).** `HistGradientBoostingClassifier` on the same inputs
+(learning rate 0.05, 31 leaves, ≥ 40 shots per leaf, L2 1.0); the number of trees is chosen on
+validation log loss (107 trees for this pool), then an isotonic calibration is fitted on the
+validation shots. It is a strong tabular baseline, not a neural network.
 
-MLP across 5 seeds: test AUC 0.802 ± 0.001, external 0.768 ± 0.002. Top permutation importances:
+**Paired comparison (added 2026-12-06).** Overlapping marginal CIs do not test a difference. Each
+model is therefore also compared with the full-feature logistic regression on the *same* bootstrap
+resamples of matches (1,000×); the interval is for (model AUC − logistic regression AUC).
+
+| Model | Test AUC | Test log loss | Ext AUC [95 % CI by match] | Ext log loss | Ext ECE | Δ ext AUC vs LogReg-all (paired 95 % CI) |
+|---|---|---|---|---|---|---|
+| LogReg · distance + angle | 0.737 | 0.292 | 0.727 [0.668, 0.786] | 0.319 | 0.013 | −0.081 … −0.002 |
+| LogReg · all features | 0.799 | 0.267 | 0.767 [0.706, 0.822] | 0.297 | 0.025 | — |
+| Gradient boosting | **0.807** | **0.263** | **0.786 [0.730, 0.838]** | **0.289** | 0.018 | −0.002 … +0.038 |
+| Gradient boosting · isotonic | 0.806 | 0.265 | 0.785 [0.731, 0.836] | 0.291 | 0.017 | −0.001 … +0.038 |
+| Neural MLP | 0.799 | 0.266 | 0.775 [0.717, 0.829] | 0.296 | 0.021 | −0.009 … +0.024 |
+| StatsBomb xG (reference) | 0.806 | 0.263 | 0.787 [0.727, 0.841] | 0.289 | 0.014 | −0.006 … +0.042 |
+
+MLP across 5 seeds: test AUC 0.801 ± 0.002, external 0.769 ± 0.003. Top permutation importances:
 goal angle, body part, nearest defender, defenders in the shooting cone, log distance.
-Training is single-threaded, which makes repeated runs on the *same* machine consistent; across
-machines the results differ slightly (re-run 2026-12-06: test AUC 0.799, external AUC 0.775).
+
+**Why the MLP numbers changed (2026-12-06).** The artifacts were regenerated to add the gradient
+boosting. The deployed MLP (seed with the lowest validation log loss, seed 45 both times) moved from
+test 0.802 / external 0.771 (artifacts of 2026-11-26) to 0.799 / 0.775. This was investigated: a
+re-run of the MLP alone with the gradient-boosting code removed gives the same per-seed results on
+this machine (seed 42 external AUC 0.7704 in both), so adding the GBM did not cause the change. It is
+the cross-machine / environment effect already reported at the top of this document (the earlier
+re-run had also given test 0.799, external 0.775). Seed 43 reproduces to within 10⁻⁶ and seed 44
+to within 10⁻⁴ (same stopping epoch); seeds 42, 45 and 46 stopped at different epochs. No
+conclusion changes.
 Note also that `one_on_one` and `open_goal` are StatsBomb annotator judgements made at the moment
 of the shot — legitimate pre-shot inputs, but subjective labels rather than measurements.
 
-**Interpretation:** the MLP and the full-feature logistic regression are statistically
-indistinguishable (overlapping CIs; the MLP has marginally higher AUC, the logistic regression
-marginally lower external log loss). Both clearly beat distance + angle, and both stay a little
-below StatsBomb's commercial model, which uses richer inputs. Freeze-frame features carry real
-signal: defender position and cone occupancy rank among the top features.
+**Interpretation:** on the paired test, neither the MLP nor the gradient boosting is reliably
+better than the full-feature logistic regression (both intervals contain 0), while distance + angle
+is reliably worse. Gradient boosting has the best point estimates of our models and essentially
+matches StatsBomb's commercial model on this season, but 908 shots cannot separate them. The neural
+network brings no measurable gain over a linear model with the same features. Freeze-frame features
+carry real signal: defender position and cone occupancy rank among the top features. The Premier
+League replication (§8.3) gives the same picture with ten times more shots.
 
 ---
 
@@ -309,3 +350,200 @@ context + 15 % observed usage.
   not players who have never played together; hypothetical (recruitment-style) compatibility is
   **not validated**.
 * Metrics reproduce within ±0.007 AUC across machines, not bit-for-bit.
+* (Phase 1b) The Premier League replication is one season from 2015/16 — eight years older than the
+  Leverkusen season and played under different tactical norms. Agreement between the two datasets
+  makes a finding more credible; disagreement cannot say whether league, era or the single-team
+  sample is responsible.
+* (Phase 1b) Pair synergy is descriptive: it does not persist from one period to the next (§9).
+* (Phase 1b) The Dixon-Coles model uses scores only: no team news, injuries, transfers or xG. It is
+  reliably worse than the betting market (§10) and is not a betting tool. Results data come from
+  football-data.co.uk ("All Rights Reserved") and stay local; derived files are git-ignored.
+
+---
+
+## 8. Replication on the full Premier League 2015/16 (added 2026-12-06)
+
+**Why.** Every module was first built on 34 matches of one dominant team, where opponents appear in
+only two matches. StatsBomb Open Data also contains **every** match of the 2015/16 Premier League
+(380 matches, both teams, freeze frames). The same code was re-run on it **unchanged** — same
+features, same split rule (22 : 6 : 6 of the season by date), same label rule (above the training
+median), same evaluation and bootstrap — selected with `SQUADSYNC_DATASET=epl_2015_16`
+(`src/config.py: dataset_dirs`). Outputs: `artifacts/datasets/epl_2015_16/`. The dashboard's
+*Replication study* page reads both sets of artifacts side by side.
+
+| | Leverkusen 2023/24 | Premier League 2015/16 |
+|---|---|---|
+| Compatibility test graphs / pairs | 12 / 759 | 134 / 8,421 |
+| GCN test graphs / pairs | 12 / 1,127 | 134 / 10,452 |
+| xG unseen-season shots (non-penalty) | 908 | 9,817 |
+| xG training pool | all other open competitions | the same pool **minus** Premier League 2015/16 |
+
+### 8.1 GCN passing-link completion (§2)
+≥ 3-pass target, test AUC: GCN 0.877, same network without message passing 0.877, logistic
+regression on pair + topology features 0.866, 5-seed GCN ensemble 0.882, historical pair rate 0.699.
+≥ 1-pass target: GCN 0.843 vs no message passing 0.844. **Replicates:** message passing adds nothing
+measurable over the same network without it.
+
+### 8.2 Compatibility, within-team (§3.5)
+The team-identity shortcut disappears in a full league: a "which team is this pair from" flag
+scores attack AUC 0.529 (Leverkusen: 0.605), defence 0.488.
+
+| Method | Attack within-team AUC [95 % CI] | Δ vs volume | Defence within-team AUC [95 % CI] | Δ vs volume |
+|---|---|---|---|---|
+| Pass frequency | 0.636 [0.613, 0.659] | −0.099 … −0.046 | 0.670 [0.654, 0.686] | −0.090 … −0.056 |
+| Cosine similarity | 0.549 [0.528, 0.569] | −0.192 … −0.125 | 0.562 [0.549, 0.577] | −0.206 … −0.157 |
+| Pair history | 0.686 [0.661, 0.712] | −0.033 … −0.009 | 0.723 [0.703, 0.742] | −0.032 … −0.013 |
+| Explainable (objective-matched) | 0.720 [0.695, 0.743] | −0.002 … +0.025 | 0.721 [0.700, 0.742] | −0.039 … −0.008 |
+| Explainable (balanced) | 0.720 [0.695, 0.741] | −0.003 … +0.026 | 0.683 [0.662, 0.704] | −0.083 … −0.041 |
+| Logistic regression | 0.731 [0.706, 0.754] | **+0.005 … +0.042** | 0.772 [0.751, 0.791] | **+0.014 … +0.042** |
+| MLP, no message passing | **0.734 [0.707, 0.759]** | **+0.012 … +0.042** | **0.776 [0.756, 0.795]** | **+0.019 … +0.045** |
+| R-GCN | 0.733 [0.706, 0.758] | **+0.009 … +0.041** | 0.774 [0.754, 0.793] | **+0.017 … +0.043** |
+| Individual volume | 0.708 [0.680, 0.734] | — | 0.744 [0.723, 0.766] | — |
+
+### 8.3 Expected goals (§5)
+Evaluated on all 9,817 non-penalty Premier League 2015/16 shots; that competition is removed from
+the training pool (GBM: 81 trees).
+
+| Model | Test AUC | Ext AUC [95 % CI by match] | Ext log loss | Ext ECE | Δ ext AUC vs LogReg-all (paired) |
+|---|---|---|---|---|---|
+| LogReg · distance + angle | 0.755 | 0.735 [0.719, 0.751] | 0.279 | 0.008 | −0.067 … −0.043 |
+| LogReg · all features | 0.815 | 0.790 [0.774, 0.805] | 0.256 | 0.006 | — |
+| Gradient boosting | 0.809 | 0.795 [0.780, 0.809] | 0.255 | 0.009 | −0.002 … +0.012 |
+| Gradient boosting · isotonic | 0.807 | 0.792 [0.777, 0.807] | 0.261 | 0.012 | −0.005 … +0.010 |
+| Neural MLP | 0.813 | 0.790 [0.775, 0.805] | 0.258 | 0.012 | −0.004 … +0.006 |
+| StatsBomb xG (reference) | 0.814 | 0.795 [0.780, 0.811] | 0.253 | 0.003 | −0.002 … +0.014 |
+
+MLP across 5 seeds: test 0.812 ± 0.001, external 0.790 ± 0.001. Note the gradient boosting is
+slightly *below* the logistic regression on the held-out pool matches (0.809 vs 0.815) but slightly
+above it on the unseen season; neither difference is reliable.
+
+### 8.4 What replicates and what does not
+
+| Claim | Leverkusen | Premier League | Replicates? |
+|---|---|---|---|
+| Message passing adds no measurable gain over the same network (GCN and R-GCN) | yes | yes | ✓ |
+| xG: neural MLP vs logistic regression (paired) | tied | tied | ✓ |
+| xG: gradient boosting vs logistic regression (paired) | tied | tied | ✓ |
+| R-GCN beats individual volume within team · defence | better | better | ✓ |
+| R-GCN beats individual volume within team · attack | tied | **better** | ✗ |
+| Explainable defensive score vs individual volume (within team) | tied (balanced preset: better) | **worse** | ✗ |
+| Pooled attack AUC inflated by team identity (> 0.55) | 0.605 | 0.529 | ✗ |
+| Pair synergy is not a stable trait (§9) | ρ 0.02 | ρ 0.06 | ✓ |
+
+**Revised conclusions.**
+* With ten times more test graphs, the **learned pair models (logistic regression, MLP, R-GCN) beat
+  individual volume on both attack and defence**. The Leverkusen "attack: nothing beats volume"
+  result was a small-sample outcome. The gains are modest (+0.01 … +0.04 AUC).
+* The R-GCN is **not** better than the identical network without message passing on either
+  dataset. The useful signal is in the pair features, not in graph propagation.
+* The **explainable score does not keep its defensive advantage**: on the Premier League it is
+  reliably *worse* than individual volume on defence and only tied on attack. It stays useful as a
+  transparent explanation of *why* a pair might fit, not as the best predictor.
+* The team-identity shortcut was a feature of the single-team release, not of the method.
+
+---
+
+## 9. Pair synergy (added 2026-12-06; `src/models/compatibility/synergy.py`)
+
+**Question.** Two busy players are involved in many of the same chances simply because each is
+involved in many chances. Does a pair combine **more than their individual involvement predicts**?
+
+**Definition** (per pair, from matches before the target match only):
+* r_u, r_v — each player's own rate per 90 (xG-chain for attack, regain involvements for defence),
+  from the same event-derived profiles used everywhere else.
+* Expected joint rate under independence: E = c_team · r_u · r_v, where c_team is fitted on the
+  team's own earlier pairs so that Σ observed = Σ expected.
+* Observed joint rate J per 90 shared minutes; m = shared minutes.
+* Credibility (empirical-Bayes style) shrinkage: R = (J·m + E·k)/(m + k), prior strength
+  k = 270 minutes (three matches; k = 90 and 810 reported as sensitivity checks).
+* Synergy S = R / E (1 = exactly as expected). The "volume × synergy" predictor is E·S = R.
+
+**Tests.** (1) Rolling forecast within each team, as in §3.5. (2) **Persistence:** Spearman
+correlation between a pair's synergy in earlier matches and in the target match, for pairs with
+≥ 270 shared minutes of history (95 % CI by bootstrap).
+
+| Method (within-team AUC; Δ vs individual volume) | Leverkusen attack | Leverkusen defence | Premier League attack | Premier League defence |
+|---|---|---|---|---|
+| Individual volume (baseline) | 0.633 | 0.636 | 0.708 | 0.744 |
+| Pair history | 0.630 (−0.070 … +0.054) | 0.664 (−0.014 … +0.074) | 0.686 (−0.033 … −0.009) | 0.723 (−0.030 … −0.012) |
+| Volume × synergy (k = 270) | 0.661 (−0.022 … +0.082) | 0.671 (+0.001 … +0.077) | 0.702 (−0.014 … +0.002) | 0.738 (−0.012 … +0.000) |
+| Synergy lift alone | 0.429 (−0.326 … −0.086) | 0.525 (−0.299 … +0.105) | 0.462 (−0.285 … −0.206) | 0.492 (−0.280 … −0.225) |
+| Volume × synergy (k = 90) | 0.664 (−0.020 … +0.084) | 0.671 (−0.001 … +0.078) | 0.697 (−0.020 … −0.002) | 0.734 (−0.018 … −0.003) |
+| Volume × synergy (k = 810) | 0.659 (−0.022 … +0.079) | 0.673 (+0.005 … +0.078) | 0.706 (−0.007 … +0.003) | 0.743 (−0.006 … +0.003) |
+
+Persistence (Spearman, past vs future synergy): Leverkusen attack 0.023 [−0.130, 0.177], defence
+−0.058 [−0.127, 0.032] (330 pairs); Premier League attack 0.064 [0.035, 0.095], defence −0.015
+[−0.038, 0.011] (≈ 6,900 pairs).
+
+**Conclusion — a negative result, reported as such.** Synergy alone ranks pairs *worse than chance*
+on later matches, and adding it to volume does not help on the Premier League (the one "better" on
+Leverkusen defence has a lower bound of +0.001 and does not replicate). Past synergy barely predicts
+future synergy (ρ ≤ 0.06). Pair synergy is therefore shown in the dashboard as a **descriptive
+season summary** with this warning, never as a stable partnership trait.
+
+---
+
+## 10. Match model: Dixon-Coles (added 2026-12-06; `src/models/match_outcome/dixon_coles.py`)
+
+**Data.** Results and average pre-match odds for every Premier League match from 2015/16 to
+2026-12-03 (4,310 matches; football-data.co.uk, local use only, see `docs/DATA.md`). This is the
+only current-season data in the project; it contains scores, not events.
+
+**Model.** Home goals ~ Poisson(λ), away goals ~ Poisson(μ) with
+log λ = base + home + att_home − def_away and log μ = base + att_away − def_home, plus the
+Dixon-Coles τ correction for the four low scores (0-0, 1-0, 0-1, 1-1) with parameter
+ρ ∈ [−0.2, 0.2]. A shared pair of "promoted side" offsets (attack, defence) is added for every team
+in its first season back in the league, so a newly promoted team starts as a typical promoted side
+rather than at league average. Estimation maximises a time-weighted log-likelihood (weight
+exp(−ξ·days), ξ = ln 2 / half-life) with a ridge penalty λ_r·Σ(att² + def²). L-BFGS-B with an
+analytic gradient (checked against finite differences in `tests/test_core.py`); every fit
+converged.
+
+**Protocol (no look-ahead).** Before every calendar week the model is refitted on the previous
+three years of matches only, then predicts that week. Half-life ∈ {120, 240, 365, 730} days and
+ridge ∈ {1, 3, 10, 30} were chosen on the 2020/21–2022/23 seasons (RPS) → **half-life 240 days,
+ridge 3** (validation RPS 0.2077). Test seasons: 2023/24, 2024/25, 2025/26 and the 2026/27 season so
+far — 1,270 matches never used for any choice.
+
+**Scores.** Ranked probability score (RPS, the standard for ordered H/D/A outcomes), log loss,
+Brier, accuracy. Differences are paired, with 95 % CIs from a bootstrap over matches.
+
+| Model (test, 1,270 matches) | RPS | Log loss | Brier | Accuracy | Δ RPS vs Dixon-Coles (95 % CI) |
+|---|---|---|---|---|---|
+| Dixon-Coles | 0.2007 | 0.984 | 0.586 | 51.7 % | — |
+| Independent Poisson (ρ = 0 ablation) | 0.2008 | 0.985 | 0.587 | 51.7 % | −0.0001 … +0.0002 (tied) |
+| Base rate (H/D/A frequencies) | 0.2316 | 1.074 | 0.650 | 43.1 % | +0.0243 … +0.0378 (worse) |
+| Bookmaker market (average odds, overround removed) | **0.1967** | **0.971** | **0.578** | **53.6 %** | −0.0072 … −0.0009 (better) |
+
+Per test season, Dixon-Coles RPS: 0.1913 (2023/24), 0.1977 (2024/25), 0.2101 (2025/26),
+0.2097 (2026/27, 130 matches). Mean fitted ρ = −0.025; mean home advantage = 0.175 on the log
+scale (home expected goals × 1.19).
+
+**Interpretation.** The model is clearly better than base rates and clearly worse than the market,
+as expected: bookmakers see team news, injuries and transfers; this model sees only scores. The
+τ correction does not change H/D/A probabilities measurably here (ρ ≈ 0). The model's value is as
+a transparent, reproducible baseline for "current strength", not as a predictor that beats the
+market.
+
+**Season projection (2026/27).** Ratings frozen at the last data date; the 250 remaining fixtures of
+the double round-robin (dates unknown) are simulated 20,000 times; ties after points, goal
+difference and goals scored are broken at random (head-to-head not modelled). Outputs: expected
+points with 10th–90th percentiles, expected position, P(title), P(top 4), P(relegation). These are
+model outputs conditional on the stated assumptions, not forecasts with team news.
+
+---
+
+## 11. Dashboard (redesigned 2026-12-06; `app/`)
+
+`streamlit run app/streamlit_app.py`. A sidebar selector switches the event dataset
+(Premier League 2015/16 by default, or Leverkusen 2023/24); the event-data pages read that
+dataset's artifacts, the Premier League 2026/27 page uses results data only, and the Replication page
+reads both datasets. Pages: Overview · Player profile · Player compatibility (incl. pair synergy) · Team
+chemistry · Formation engine · Team style comparison · Expected goals · Premier League 2026/27 ·
+Replication study. Design rules: one validated colour palette (fixed categorical order, sequential
+blue, red–grey–blue diverging, status colours reserved), every model result shown with its 95 % CI
+and a verdict computed from the paired interval ("reliably better / not distinguishable / reliably
+worse"), every proxy and limitation labelled on the page where it is used. Pages that need a
+missing artifact say which script builds it instead of failing. Verified with headless
+`streamlit.testing` runs of every page on both datasets (all widgets exercised, no exceptions) and
+a visual check in a browser.

@@ -31,3 +31,6 @@ data/processed/
 # Evaluation figures are report deliverables: keep them under version control
 !reports/figures/*.png
 !reports/figures/**/*.png
+
+# Derived from football-data.co.uk results (All Rights Reserved): local only
+artifacts/match_outcome/

@@ -1,0 +1,216 @@
+{
+  "prior_minutes": 270.0,
+  "n_pairs": 8421,
+  "targets": {
+    "attack": {
+      "n_graphs": 128,
+      "threshold": 0.15126502513885498,
+      "team_scale_median": 1.1389560365450677,
+      "methods": {
+        "individual_volume_attack": {
+          "within_graph_auc": 0.7077652128313426,
+          "within_graph_auc_ci95": [
+            0.6798823451149394,
+            0.7337558940317235
+          ],
+          "diff_vs_individual_volume_ci95": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.009369699854310593,
+            0.03338656454794535
+          ]
+        },
+        "pair_history_attack": {
+          "within_graph_auc": 0.6862847527335507,
+          "within_graph_auc_ci95": [
+            0.6608757115612119,
+            0.7115489999191972
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.033386564547945356,
+            -0.009369699854310602
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "synergy_volume_attack": {
+          "within_graph_auc": 0.7021942363981207,
+          "within_graph_auc_ci95": [
+            0.6759122905192612,
+            0.7278664921160637
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.013862501242113589,
+            0.001662746101763048
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.009023644457120294,
+            0.02292824515236706
+          ]
+        },
+        "synergy_lift_attack": {
+          "within_graph_auc": 0.4622214019380873,
+          "within_graph_auc_ci95": [
+            0.43726272947769723,
+            0.48631576227524764
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.2848552912769424,
+            -0.20589144177544347
+          ],
+          "diff_vs_pair_history_ci95": [
+            -0.2574365478667043,
+            -0.19150502240114467
+          ]
+        },
+        "synergy_volume_attack_k90": {
+          "within_graph_auc": 0.6974749893491397,
+          "within_graph_auc_ci95": [
+            0.6717203162188238,
+            0.7230040552735291
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.01985452716094161,
+            -0.0016139345021879234
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.0064545756017065446,
+            0.016060965320748473
+          ]
+        },
+        "synergy_volume_attack_k810": {
+          "within_graph_auc": 0.7059405549344304,
+          "within_graph_auc_ci95": [
+            0.6786048044125188,
+            0.7315665529165009
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.006967886491414399,
+            0.0028605475732891177
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.01071138612529537,
+            0.02844927382007385
+          ]
+        }
+      },
+      "persistence": {
+        "n_pairs": 6926,
+        "spearman": 0.06395662346627876,
+        "spearman_ci95": [
+          0.03518439938680619,
+          0.09501019430805684
+        ]
+      }
+    },
+    "defence": {
+      "n_graphs": 134,
+      "threshold": 0.9267172813415527,
+      "team_scale_median": 0.04190178119408231,
+      "methods": {
+        "individual_volume_defence": {
+          "within_graph_auc": 0.7444099548441533,
+          "within_graph_auc_ci95": [
+            0.7232665991290921,
+            0.7650027278179031
+          ],
+          "diff_vs_individual_volume_ci95": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.012175857397578546,
+            0.030446409601691905
+          ]
+        },
+        "pair_history_defence": {
+          "within_graph_auc": 0.7226542074511205,
+          "within_graph_auc_ci95": [
+            0.703323406853683,
+            0.7422341489548799
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.030446409601691916,
+            -0.012175857397578546
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "synergy_volume_defence": {
+          "within_graph_auc": 0.7384750428210454,
+          "within_graph_auc_ci95": [
+            0.7173704656777518,
+            0.7589895345196569
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.012466186168823737,
+            0.0004664540328986985
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.010348300854712398,
+            0.021457041249338123
+          ]
+        },
+        "synergy_lift_defence": {
+          "within_graph_auc": 0.49164461653304214,
+          "within_graph_auc_ci95": [
+            0.4754865698231961,
+            0.5091996528480631
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.2799905696973489,
+            -0.2250089218073355
+          ],
+          "diff_vs_pair_history_ci95": [
+            -0.2539816705422515,
+            -0.20896585799513015
+          ]
+        },
+        "synergy_volume_defence_k90": {
+          "within_graph_auc": 0.7338759394333169,
+          "within_graph_auc_ci95": [
+            0.712832947344681,
+            0.7539821741070404
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.018093314433764288,
+            -0.0030393999415259873
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.006816555910801297,
+            0.01578997731958794
+          ]
+        },
+        "synergy_volume_defence_k810": {
+          "within_graph_auc": 0.7426561541471117,
+          "within_graph_auc_ci95": [
+            0.7214653391221203,
+            0.7626400046082005
+          ],
+          "diff_vs_individual_volume_ci95": [
+            -0.006306608078425147,
+            0.002802494683606911
+          ],
+          "diff_vs_pair_history_ci95": [
+            0.013231990817810721,
+            0.026378750364255927
+          ]
+        }
+      },
+      "persistence": {
+        "n_pairs": 6920,
+        "spearman": -0.015195866707384235,
+        "spearman_ci95": [
+          -0.03823033428091605,
+          0.011482852255425023
+        ]
+      }
+    }
+  }
+}

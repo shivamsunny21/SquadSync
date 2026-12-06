@@ -60,14 +60,17 @@ if DATASET not in DATASETS:
     raise ValueError(f"Unknown SQUADSYNC_DATASET '{DATASET}'. Choose one of: {', '.join(DATASETS)}")
 _DS = DATASETS[DATASET]
 
-if DATASET == DEFAULT_DATASET:
-    PROCESSED_DIR = DATA_DIR / "processed"
-    ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
-    FIGURES_DIR = REPORTS_DIR / "figures"
-else:
-    PROCESSED_DIR = DATA_DIR / "processed" / "datasets" / DATASET
-    ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "datasets" / DATASET
-    FIGURES_DIR = REPORTS_DIR / "figures" / "datasets" / DATASET
+
+
+def dataset_dirs(name):
+    """(processed, artifacts, figures) folders of any dataset, independent of the active one."""
+    if name == DEFAULT_DATASET:
+        return DATA_DIR / "processed", PROJECT_ROOT / "artifacts", REPORTS_DIR / "figures"
+    return (DATA_DIR / "processed" / "datasets" / name, PROJECT_ROOT / "artifacts" / "datasets" / name,
+            REPORTS_DIR / "figures" / "datasets" / name)
+
+
+PROCESSED_DIR, ARTIFACTS_DIR, FIGURES_DIR = dataset_dirs(DATASET)
 
 GNN_DIR = ARTIFACTS_DIR / "gnn"
 XG_DIR = ARTIFACTS_DIR / "xg"

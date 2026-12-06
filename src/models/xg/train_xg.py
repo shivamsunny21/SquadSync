@@ -14,6 +14,10 @@ Data
 Models compared on identical shots
   * Logistic regression - distance + angle (classical baseline)
   * Logistic regression - all features
+  * Gradient boosting (sklearn HistGradientBoosting, number of trees chosen
+    on validation log loss) and the same model with isotonic calibration
+    fitted on the validation shots (added 2026-12-06: the standard strong
+    tabular baseline in the xG literature)
   * MLP (PyTorch, BCEWithLogitsLoss), 5 seeds
   * StatsBomb xG - external reference only (a commercial model, NOT an input)
 
@@ -30,6 +34,8 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.calibration import calibration_curve
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit
@@ -41,6 +47,27 @@ EXTERNAL_NAME = PRIMARY_LABEL.split(" (")[0]   # e.g. 'Premier League 2015/16 - 
 from src.data.validation import SCHEMAS, load_table, validate_frame
 from src.models.gnn.gcn import set_seed
 from src.models.xg.xg_model import BASELINE_FEATURES, XGMLP, XGPreprocessor, add_engineered
+
+
+def paired_diff_ci(y, preds, groups, reference, n_boot=1000, seed=SEED):
+    """95 % CI of (model - reference) for AUC and log loss, resampling whole matches (paired)."""
+    rng = np.random.default_rng(seed)
+    uniq = np.unique(groups)
+    idx_by = {g: np.where(groups == g)[0] for g in uniq}
+    out = {k: {"roc_auc": [], "log_loss": []} for k in preds if k != reference}
+    for _ in range(n_boot):
+        sample = np.concatenate([idx_by[g] for g in rng.choice(uniq, len(uniq), replace=True)])
+        ys = y[sample]
+        if ys.min() == ys.max():
+            continue
+        ref = np.clip(preds[reference][sample], 1e-6, 1 - 1e-6)
+        ref_auc, ref_ll = roc_auc_score(ys, ref), log_loss(ys, ref)
+        for k in out:
+            pp = np.clip(preds[k][sample], 1e-6, 1 - 1e-6)
+            out[k]["roc_auc"].append(roc_auc_score(ys, pp) - ref_auc)
+            out[k]["log_loss"].append(log_loss(ys, pp) - ref_ll)
+    return {k: {m: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] for m, v in d.items()}
+            for k, d in out.items()}
 
 
 def ece(y, p, bins=10):
@@ -181,6 +208,18 @@ def _run(n_seeds=5):
     lr_base = LogisticRegression(max_iter=2000).fit(X["train"][:, base_idx], Y["train"])
     lr_full = LogisticRegression(max_iter=4000, C=1.0).fit(X["train"], Y["train"])
 
+    # ---- gradient boosting: trees chosen on validation, then isotonic calibration on validation ----
+    gbm_params = dict(learning_rate=0.05, max_leaf_nodes=31, min_samples_leaf=40, l2_regularization=1.0,
+                      early_stopping=False, random_state=SEED)
+    probe_gbm = HistGradientBoostingClassifier(max_iter=600, **gbm_params).fit(X["train"], Y["train"])
+    val_curve = [log_loss(Y["val"], np.clip(pp[:, 1], 1e-6, 1 - 1e-6))
+                 for pp in probe_gbm.staged_predict_proba(X["val"])]
+    gbm_iters = int(np.argmin(val_curve)) + 1
+    gbm = HistGradientBoostingClassifier(max_iter=gbm_iters, **gbm_params).fit(X["train"], Y["train"])
+    iso = IsotonicRegression(out_of_bounds="clip", y_min=1e-4, y_max=1 - 1e-4).fit(
+        gbm.predict_proba(X["val"])[:, 1], Y["val"])
+    print(f"  Gradient boosting: {gbm_iters} trees (validation log loss {min(val_curve):.4f})")
+
     # ---- MLP over seeds ----
     seed_rows, hists, models = [], [], []
     for i in range(n_seeds):
@@ -202,6 +241,8 @@ def _run(n_seeds=5):
         return {
             "logreg_distance_angle": lr_base.predict_proba(X[split][:, base_idx])[:, 1],
             "logreg_all_features": lr_full.predict_proba(X[split])[:, 1],
+            "gradient_boosting": gbm.predict_proba(X[split])[:, 1],
+            "gradient_boosting_isotonic": iso.predict(gbm.predict_proba(X[split])[:, 1]),
             "mlp": predict(deployed, X[split]),
             "statsbomb_xg_reference": {"test": test, "ext": ext, "val": val}[split]["statsbomb_xg"].to_numpy(),
         }
@@ -216,6 +257,8 @@ def _run(n_seeds=5):
     }
     ext_preds = all_preds("ext")
     results["ext_bootstrap_ci95"] = bootstrap_ci(Y["ext"], ext_preds, ext["match_id"].to_numpy())
+    results["ext_paired_diff_vs_logreg_ci95"] = paired_diff_ci(Y["ext"], ext_preds, ext["match_id"].to_numpy(),
+                                                               reference="logreg_all_features")
 
     # ---- calibration curves & importance ----
     calib = {}
@@ -230,6 +273,7 @@ def _run(n_seeds=5):
     torch.save({"state_dict": deployed.state_dict(), "config": deployed.config}, XG_DIR / "xg_mlp.pt")
     joblib.dump({"logreg_distance_angle": lr_base, "logreg_all_features": lr_full,
                  "baseline_feature_idx": base_idx}, XG_DIR / "xg_logreg.joblib")
+    joblib.dump({"gradient_boosting": gbm, "isotonic": iso, "n_trees": gbm_iters}, XG_DIR / "xg_gbm.joblib")
     cfg = pre.to_dict()
     cfg["penalty_conversion_rate"] = penalty_rate
     with open(XG_DIR / "preprocessing.json", "w", encoding="utf-8") as f:
@@ -245,7 +289,9 @@ def _run(n_seeds=5):
     prim.loc[~is_pen, "xg_mlp"] = predict(deployed, xp)
     prim.loc[~is_pen, "xg_logreg"] = lr_full.predict_proba(xp)[:, 1]
     prim.loc[~is_pen, "xg_logreg_distance_angle"] = lr_base.predict_proba(xp[:, base_idx])[:, 1]
-    prim.loc[is_pen, ["xg_mlp", "xg_logreg", "xg_logreg_distance_angle"]] = penalty_rate
+    prim.loc[~is_pen, "xg_gbm"] = gbm.predict_proba(xp)[:, 1]
+    prim.loc[~is_pen, "xg_gbm_isotonic"] = iso.predict(gbm.predict_proba(xp)[:, 1])
+    prim.loc[is_pen, ["xg_mlp", "xg_logreg", "xg_logreg_distance_angle", "xg_gbm", "xg_gbm_isotonic"]] = penalty_rate
     prim.to_csv(XG_DIR / "primary_shot_predictions.csv", index=False)
 
     report = {
@@ -256,6 +302,8 @@ def _run(n_seeds=5):
                  "penalty_conversion_rate": penalty_rate},
         "features": pre.feature_names,
         "deployed_seed_selected_by": "lowest validation log loss",
+        "gradient_boosting": {"trees": gbm_iters, **{k: v for k, v in gbm_params.items() if k != "random_state"},
+                              "calibration": "isotonic regression fitted on validation shots"},
         "results": results,
         "calibration": calib,
         "runtime_seconds": round(time.time() - t0, 1),

@@ -9,7 +9,7 @@ import streamlit as st
 import data_access as da
 import ui
 from src.models.compatibility.score import OBJECTIVE_WEIGHTS
-from src.viz.pitch import ACCENT, BLUE, GOLD, MUTED, RED, pitch_figure, style_figure
+from src.viz.pitch import AQUA, BLUE, GRID, INK2, MUTED, ORANGE, SEQ, YELLOW, pitch_figure, rgba, style_figure
 
 AXES = ["creation", "progression", "threat", "runner_proxy", "retention", "defending"]
 AXIS_LABEL = {"creation": "Creation", "progression": "Progression", "threat": "Threat",
@@ -31,12 +31,15 @@ def partner_view(comp, player):
 
 
 def render(ctx):
-    st.subheader("Player Compatibility")
+    ui.header("Player compatibility", "Similarity (same job) kept apart from compatibility (different jobs that fit), "
+              "observed partnerships kept apart from estimates for pairs who rarely played together.",
+              eyebrow=da.SHORT_LABEL.get(da.DATASET, da.DATASET))
     ui.plain(ctx, "Similar players do similar jobs. Compatible players do DIFFERENT jobs that fit together — "
                   "e.g. a creator who plays through balls and a forward who keeps arriving in the box. This tab keeps "
                   "those two ideas apart, and shows what was actually observed separately from estimates for "
                   "pairs who have never played together.")
-    sub = st.tabs(["Role-aware compatibility", "Similarity ≠ compatibility", "Passing-link GCN (baseline)", "Evaluation"])
+    sub = st.tabs(["Role-aware compatibility", "Similarity ≠ compatibility", "Pair synergy", "Passing-link GCN (baseline)",
+                   "Evaluation"])
     comp = da.compat("season_compatibility.csv")
     profiles = da.compat("season_role_profiles.csv")
     with sub[0]:
@@ -44,8 +47,10 @@ def render(ctx):
     with sub[1]:
         similarity_tab(ctx, comp, profiles)
     with sub[2]:
-        gcn_baseline(ctx, profiles)
+        synergy_tab(ctx)
     with sub[3]:
+        gcn_baseline(ctx, profiles)
+    with sub[4]:
         evaluation(ctx)
 
 
@@ -121,13 +126,12 @@ def role_aware(ctx, comp, profiles):
             val = getattr(r, f"score_{objective}")
             mat[i, j] = mat[j, i] = val
             hover[i][j] = hover[j][i] = f"{r.player_u} ↔ {r.player_v}<br>score {val:.2f}<br>{r.status}"
-    fig = go.Figure(go.Heatmap(z=mat, x=short, y=short, colorscale="Viridis", zmin=0.3, zmax=0.8,
-                               text=hover, hoverinfo="text", colorbar=dict(title="score")))
+    fig = go.Figure(go.Heatmap(z=mat, x=short, y=short, colorscale=SEQ, zmin=0.3, zmax=0.8, xgap=2, ygap=2,
+                               text=hover, hoverinfo="text", colorbar=dict(title="score", tickfont=dict(color=INK2))))
     fig.update_yaxes(autorange="reversed")
     st.plotly_chart(style_figure(fig, 520))
     ui.limitation("The compatibility score is an EXPLAINABLE EXPERIMENTAL index, not a validated ground truth. "
-                  "Its weights are fixed a priori; on held-out matches it beats pass frequency for defensive "
-                  "co-involvement but not reliably for attacking co-involvement (see Evaluation).")
+                  "Its weights are fixed a priori. " + _score_vs_volume_sentence())
 
 
 def pair_inspector(ctx, player, partner, row, tprof, objective):
@@ -135,20 +139,22 @@ def pair_inspector(ctx, player, partner, row, tprof, objective):
     st.markdown(f"**{player} × {partner}**")
     ui.tags("obs" if row["status"] == "observed" else "hyp")
     fig = go.Figure()
-    for name, color in [(player, ACCENT), (partner, GOLD)]:
+    for name, color in [(player, BLUE), (partner, ORANGE)]:
         if name in pp.index:
             vals = [pp.loc[name, a] for a in AXES]
             fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=[AXIS_LABEL[a] for a in AXES + AXES[:1]],
-                                          fill="toself", name=name.split()[-1], line=dict(color=color), opacity=0.7))
-    fig.update_layout(polar=dict(radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor="#30363d"),
-                                 angularaxis=dict(gridcolor="#30363d"), bgcolor="rgba(0,0,0,0)"))
+                                          fill="toself", fillcolor=rgba(color, 0.15), name=name.split()[-1],
+                                          line=dict(color=color, width=2)))
+    fig.update_layout(polar=dict(radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor=GRID,
+                                                 tickfont=dict(color=INK2, size=10)),
+                                 angularaxis=dict(gridcolor=GRID), bgcolor="rgba(0,0,0,0)"))
     st.plotly_chart(style_figure(fig, 300))
 
     comps = {COMP_LABEL[c]: row[c] for c in COMP_LABEL}
     w = OBJECTIVE_WEIGHTS[objective]
     bar = go.Figure(go.Bar(
         x=[0 if pd.isna(v) else v for v in comps.values()], y=list(comps), orientation="h",
-        marker_color=[MUTED if pd.isna(v) else ACCENT for v in comps.values()],
+        marker_color=[MUTED if pd.isna(v) else BLUE for v in comps.values()], width=0.55,
         text=["n/a (hypothetical)" if pd.isna(v) else f"{v:.2f} · w={w[k.replace('comp_', '')]:.2f}"
               for k, v in zip(COMP_LABEL, comps.values())], textposition="auto"))
     bar.update_xaxes(range=[0, 1])
@@ -201,11 +207,12 @@ def similarity_tab(ctx, comp, profiles):
     fig = go.Figure(go.Scatter(
         x=pv["profile_similarity"], y=pv["score_balanced"], mode="markers+text",
         text=[p.split()[-1] for p in pv["partner"]], textposition="top center",
-        marker=dict(size=11, color=[ACCENT if s == "observed" else RED for s in pv["status"]]),
+        marker=dict(size=11, color=[BLUE if s == "observed" else ORANGE for s in pv["status"]],
+                    symbol=["circle" if s == "observed" else "diamond" for s in pv["status"]]),
         hovertemplate="%{text}<br>similarity %{x:.2f}<br>compatibility %{y:.2f}<extra></extra>"))
     corr = pv[["profile_similarity", "score_balanced"]].corr().iloc[0, 1] if len(pv) > 2 else float("nan")
     fig.update_layout(xaxis_title="Profile similarity (cosine)", yaxis_title="Compatibility score",
-                      title=f"Similarity vs compatibility for {player} (r = {corr:.2f}) · green observed, red hypothetical")
+                      title=f"Similarity vs compatibility for {player} (r = {corr:.2f}) · ● observed, ◆ hypothetical")
     st.plotly_chart(style_figure(fig, 420))
 
     with st.expander("Cross-team similarity search (existing module: src/models/player_similarity.py)",
@@ -214,7 +221,8 @@ def similarity_tab(ctx, comp, profiles):
         pf = da.csv("player_features.csv").reset_index(drop=True)
         with contextlib.redirect_stdout(io.StringIO()):
             sim = build_similarity_matrix(prepare_features(pf))
-        target = st.selectbox("Player (82 players with ≥ 180 min, existing feature set)", pf["player"].tolist(), key="sim_x")
+        target = st.selectbox(f"Player ({len(pf)} players with ≥ 180 min, existing feature set)", pf["player"].tolist(),
+                              key="sim_x")
         with contextlib.redirect_stdout(io.StringIO()):
             res = find_similar_players(target, pf, sim, top_n=8)
         if res is not None:
@@ -226,8 +234,11 @@ def similarity_tab(ctx, comp, profiles):
 # ---------------------------------------------------------------------------
 def gcn_baseline(ctx, profiles):
     ui.tags("gnn", "obs")
+    m3 = da.gnn("t3", "metrics.json")
+    n_graphs = sum(m3["split"][k] for k in ("train_graphs", "val_graphs", "test_graphs")) if m3 else "the"
     st.markdown("A 2-layer GCN (pure PyTorch) trained to predict **strong passing links** (≥ 3 completed passes "
-                "between two team-mates in a match) on 68 team-match graphs. Kept as the passing-frequency baseline.")
+                f"between two team-mates in a match) on {n_graphs} team-match graphs. Kept as the passing-frequency "
+                "baseline.")
     pairs, emb = da.gnn("t3", "season_pair_scores.csv"), da.gnn("t3", "season_embeddings.csv")
     c1, c2 = st.columns(2)
     team = c1.selectbox("Team", da.teams(), key="gcn_team")
@@ -237,13 +248,14 @@ def gcn_baseline(ctx, profiles):
 
     a, b = st.columns([1, 1.1])
     with a:
-        colors = {"GK": GOLD, "DEF": BLUE, "MID": ACCENT, "ATT": RED}
+        colors = {"GK": YELLOW, "DEF": BLUE, "MID": AQUA, "ATT": ORANGE}
+        symbols = {"GK": "square", "DEF": "circle", "MID": "diamond", "ATT": "triangle-up"}
         fig = go.Figure()
         for g, df in te.groupby("group"):
             fig.add_trace(go.Scatter(x=df["pca_x"], y=df["pca_y"], mode="markers+text", name=g,
                                      text=[n.split()[-1] for n in df["player"]], textposition="top center",
                                      marker=dict(size=[16 if n == player else 10 for n in df["player"]],
-                                                 color=colors.get(g, MUTED)),
+                                                 color=colors.get(g, MUTED), symbol=symbols.get(g, "circle")),
                                      hovertemplate="%{text}<extra>" + g + "</extra>"))
         fig.update_layout(title="GCN player embeddings (PCA of 32-d, 5-seed mean)", xaxis_title="PC1", yaxis_title="PC2")
         st.plotly_chart(style_figure(fig, 430))
@@ -267,14 +279,15 @@ def gcn_baseline(ctx, profiles):
             hl = player in (r.player_u, r.player_v)
             fig.add_trace(go.Scatter(x=[prof.loc[r.player_u, "avg_x"], prof.loc[r.player_v, "avg_x"]],
                                      y=[prof.loc[r.player_u, "avg_y"], prof.loc[r.player_v, "avg_y"]], mode="lines",
-                                     line=dict(color=GOLD if hl else "rgba(61,220,151,0.35)", width=1 + 5 * r.gcn_strong_link_prob),
+                                     line=dict(color=ORANGE if hl else rgba("#cfe3f7", 0.3),
+                                               width=1 + 5 * r.gcn_strong_link_prob),
                                      hoverinfo="text", text=f"{r.player_u} ↔ {r.player_v}: {r.gcn_strong_link_prob:.2f}",
                                      showlegend=False))
     shown = prof.loc[[p for p in te["player"] if p in prof.index]]
     fig.add_trace(go.Scatter(x=shown["avg_x"], y=shown["avg_y"], mode="markers+text",
                              text=[n.split()[-1] for n in shown.index], textposition="bottom center",
-                             textfont=dict(color="#fff", size=10),
-                             marker=dict(size=13, color=[GOLD if n == player else ACCENT for n in shown.index]),
+                             textfont=dict(color="#ececec", size=10),
+                             marker=dict(size=13, color=[ORANGE if n == player else BLUE for n in shown.index]),
                              hovertext=shown.index, hoverinfo="text", showlegend=False))
     st.plotly_chart(fig)
     ui.limitation("This model measures how likely two players are to pass to each other often. It is NOT a "
@@ -315,14 +328,12 @@ def evaluation(ctx):
             dash = "solid" if model == "gcn" else "dot"
             fig.add_scatter(x=h["epoch"], y=h["train_loss"], mode="lines", line=dict(color=BLUE, dash=dash, width=1),
                             name=f"{model} train", legendgroup=f"{model}t", showlegend=bool(seed == 42))
-            fig.add_scatter(x=h["epoch"], y=h["val_loss"], mode="lines", line=dict(color=GOLD, dash=dash, width=1),
+            fig.add_scatter(x=h["epoch"], y=h["val_loss"], mode="lines", line=dict(color=ORANGE, dash=dash, width=1),
                             name=f"{model} val", legendgroup=f"{model}v", showlegend=bool(seed == 42))
         fig.update_layout(title="GCN training / validation loss (5 seeds; dotted = no message passing)",
                           xaxis_title="epoch", yaxis_title="BCE")
         st.plotly_chart(style_figure(fig, 330))
-    ui.evidence(["Plain GCN over-smoothed on these dense graphs (validation AUC 0.79); a residual skip and explicit "
-                 "degree features fixed it. Message passing adds only a small gain over the identical network without "
-                 "it, and a logistic regression with topology features is on par — reported as found."])
+    ui.evidence(_gcn_findings())
 
     st.markdown("#### B) Role-aware compatibility — rolling pre-match forecast of held-out joint involvement")
     ui.tags("gnn", "rule", "proxy")
@@ -347,41 +358,199 @@ def evaluation(ctx):
             st.dataframe(pd.DataFrame(rows), hide_index=True,
                          column_config={c: st.column_config.NumberColumn(format="%.3f") for c in
                                         ["ROC-AUC", "Spearman", "AUC observed pairs", "AUC hypothetical pairs"]})
-        ui.evidence([
-            "<b>Defensive co-involvement:</b> the explainable score is reliably better than pass frequency "
-            "(CI of the difference excludes 0), as are pair history and the tabular logistic regression.",
-            "<b>Attacking co-involvement:</b> the relational GNN has the highest pooled point estimate, but no "
-            "method is reliably better than pass frequency, and the pooled numbers are inflated by team identity "
-            "(see the within-team table below). 'Hypothetical' pairs here are mostly opponent teammates with "
-            "thin history, not players who never played together.",
-            "<b>Role complementarity alone</b> is weakly predictive; it is kept for explanation, not prediction.",
-        ])
+        ui.evidence(_pooled_findings(bs))
     strat = da.compat("stratified_metrics.json")
     if strat:
         st.markdown("**Within-team evaluation** — pairs ranked inside each target graph (same team, same match)")
         att, dfn = strat["targets"]["attack"], strat["targets"]["defence"]
-        st.caption(f"Leverkusen pairs are positive more often than opponent pairs on the attacking label "
-                   f"({att['positive_rate']['primary_team']:.2f} vs {att['positive_rate']['opponents']:.2f}), so a flag "
-                   f"that only says 'Leverkusen pair' scores pooled AUC {att['team_indicator_auc']:.3f} (attack) / "
-                   f"{dfn['team_indicator_auc']:.3f} (defence). Mean per-graph AUC removes that shortcut. "
-                   f"Individual volume = product of the two players' own involvement rates.")
+        st.caption(f"Positive rate on the attacking label: {da.PRIMARY_TEAM} pairs "
+                   f"{att['positive_rate']['primary_team']:.2f} vs other teams {att['positive_rate']['opponents']:.2f}. "
+                   f"A flag that only says '{da.PRIMARY_TEAM} pair' scores pooled AUC {att['team_indicator_auc']:.3f} "
+                   f"(attack) / {dfn['team_indicator_auc']:.3f} (defence) — 0.5 means team identity is no shortcut. "
+                   f"Mean per-graph AUC removes that shortcut either way. Individual volume = product of the two "
+                   f"players' own involvement rates.")
         for target, title in [("attack", "Attacking co-involvement"), ("defence", "Defensive co-involvement")]:
             rows = [{"Method": name, "Within-team AUC": r["within_graph_auc"],
                      "95% CI": ui.fmt_ci(r["within_graph_auc_ci95"]),
                      "Δ vs individual volume (95% CI)": ui.fmt_ci(r["within_graph_diff_vs_individual_volume_ci95"]),
-                     "Pooled AUC": r["pooled_auc"], "Leverkusen only": r["primary_team_only_auc"],
-                     "Opponents only": r["opponents_only_auc"]}
+                     "Pooled AUC": r["pooled_auc"], f"{da.PRIMARY_TEAM} only": r["primary_team_only_auc"],
+                     "Other teams only": r["opponents_only_auc"]}
                     for name, r in strat["targets"][target]["methods"].items()]
             st.markdown(f"*{title}*")
             st.dataframe(pd.DataFrame(rows).sort_values("Within-team AUC", ascending=False), hide_index=True,
                          column_config={c: st.column_config.NumberColumn(format="%.3f") for c in
-                                        ["Within-team AUC", "Pooled AUC", "Leverkusen only", "Opponents only"]})
-        ui.evidence([
-            "<b>Attack:</b> within teams, no method beats individual volume (every Δ interval contains 0): "
-            "joint chance involvement is mostly explained by how involved each player is.",
-            "<b>Defence:</b> the explainable score, logistic regression, MLP and R-GCN all beat individual volume "
-            "within teams (Δ intervals exclude 0) — the one compatibility signal that survives this test.",
-            "<b>Message passing</b> adds nothing measurable: the MLP without it matches or beats the R-GCN.",
-        ])
-    ui.limitation("12 test graphs from 6 matches of one season. These results justify an explainable, "
-                  "experimental score — not claims of measured 'chemistry'.")
+                                        ["Within-team AUC", "Pooled AUC", f"{da.PRIMARY_TEAM} only",
+                                         "Other teams only"]})
+        ui.evidence(_within_findings(strat))
+    if cm:
+        n_g = cm["split"]["test"]["graphs"]
+        ui.limitation(f"{n_g} test graphs ({n_g // 2} matches) of one season. These results justify an explainable, "
+                      "experimental score — not claims of measured 'chemistry'.")
+
+
+# ---------------------------------------------------------------------------
+# Findings written from the saved metrics (never hard-coded numbers)
+# ---------------------------------------------------------------------------
+
+NICE = {"pass_frequency": "pass frequency", "cosine_similarity": "profile cosine", "explainable_balanced":
+        "explainable score (balanced)", "explainable_chance_creation": "explainable score (chance creation)",
+        "explainable_defensive_solidity": "explainable score (defensive solidity)"}
+
+
+def _nice(name):
+    for suffix in ("_attack", "_defence"):
+        if name.endswith(suffix):
+            name = name[: -len(suffix)]
+    return NICE.get(name, name.replace("_", " "))
+
+
+def _join(names):
+    names = [_nice(n) for n in names]
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else (names[0] if names else "none")
+
+
+def _within_findings(strat):
+    out = []
+    for target, label in [("attack", "Attack"), ("defence", "Defence")]:
+        methods = strat["targets"][target]["methods"]
+        groups = {"better": [], "tied": [], "worse": []}
+        for name, r in methods.items():
+            if name.startswith("individual_volume"):
+                continue
+            groups[ui.verdict(r["within_graph_diff_vs_individual_volume_ci95"])].append(name)
+        out.append(f"<b>{label}:</b> within teams, {_join(groups['better']) if groups['better'] else 'no method'} "
+                   f"{'beat' if len(groups['better']) != 1 else 'beats'} individual volume (Δ interval excludes 0)"
+                   + (f"; {_join(groups['worse'])} {'are' if len(groups['worse']) > 1 else 'is'} reliably worse"
+                      if groups["worse"] else "") + ".")
+        rg, mlp = methods.get(f"rgcn_{target}"), methods.get(f"mlp_no_message_passing_{target}")
+        if rg and mlp:
+            out.append(f"<b>Message passing ({target}):</b> R-GCN {rg['within_graph_auc']:.3f} vs the same network "
+                       f"without message passing {mlp['within_graph_auc']:.3f} — "
+                       + ("no measurable gain from the graph." if rg["within_graph_auc"] <= mlp["within_graph_auc"] + 0.01
+                          else "a small gain; check the overlapping intervals before calling it real."))
+    return out
+
+
+def _pooled_findings(bs):
+    out = []
+    for target, label in [("attack", "Attacking"), ("defence", "Defensive")]:
+        better = [n for n, r in bs[target].items() if n != "pass_frequency"
+                  and ui.verdict(r["diff_vs_pass_frequency_ci95"]) == "better"]
+        top = max(bs[target], key=lambda n: bs[target][n]["auc"])
+        out.append(f"<b>{label} co-involvement (pooled):</b> highest AUC {_nice(top)} "
+                   f"({bs[target][top]['auc']:.3f}); reliably better than pass frequency: {_join(better)}.")
+    out.append("Pooled AUCs can be inflated by team identity and by individual involvement — the within-team "
+               "table below is the stricter test.")
+    return out
+
+
+def _score_vs_volume_sentence():
+    strat = da.compat("stratified_metrics.json")
+    if not strat:
+        return ""
+    parts = []
+    for target, score in [("attack", "explainable_chance_creation"), ("defence", "explainable_defensive_solidity")]:
+        r = strat["targets"][target]["methods"].get(score) or strat["targets"][target]["methods"].get("explainable_balanced")
+        if r:
+            v = ui.verdict(r["within_graph_diff_vs_individual_volume_ci95"])
+            parts.append(f"{target}: {'better than' if v == 'better' else 'worse than' if v == 'worse' else 'tied with'}")
+    return ("Within teams on later matches, compared with individual player volume it is " + "; ".join(parts)
+            + " (see Evaluation).") if parts else ""
+
+
+def _gcn_findings():
+    m = da.gnn("t3", "metrics.json")
+    if not m:
+        return []
+    r, out = m["results"], []
+    sel = m.get("variant_selection_val_auc") or {}
+    if "gcn_plain" in sel:
+        out.append(f"Plain GCN reached validation AUC {sel['gcn_plain']:.3f}; the selected variant "
+                   f"<code>{m['variant']}</code> (residual skip + degree features) reached "
+                   f"{sel.get(m['variant'], float('nan')):.3f} — plain GCN over-smooths these dense graphs.")
+    g, mlp, lr = (r.get(k, {}).get("roc_auc", {}).get("mean") for k in ("gcn", "mlp_no_message_passing",
+                                                                       "logreg_pair_topology"))
+    if g and mlp and lr:
+        out.append(f"Test AUC: GCN {g:.3f} · same network without message passing {mlp:.3f} · logistic regression "
+                   f"on topology features {lr:.3f}. Message passing adds little; reported as found.")
+    return out
+
+
+SYNERGY_LABEL = {"individual_volume": "Individual volume (baseline)", "pair_history": "Pair history",
+                 "synergy_volume": "Volume × synergy", "synergy_lift": "Synergy lift alone"}
+
+
+def _synergy_label(name, target):
+    base, _, k = name.partition(f"_{target}")
+    label = SYNERGY_LABEL.get(base, base)
+    return f"{label} (k = {k.lstrip('_k')})" if k else label
+
+
+def synergy_tab(ctx):
+    ui.tags("stat", "desc")
+    met, syn = da.compat("synergy_metrics.json"), da.compat("season_synergy.csv")
+    if met is None or syn is None:
+        st.info("Run `python -m src.models.compatibility.synergy` to build the synergy tables.")
+        return
+    st.markdown("Do two players combine **more than their individual involvement predicts**? For each pair: "
+                "expected joint rate E = c_team · r_u · r_v (independence), observed joint rate J per 90 shared "
+                "minutes, credibility rate R = (J·m + E·k)/(m + k) with k = 270 minutes, synergy S = R / E.")
+    ui.plain(ctx, "If two busy players are often involved in the same chances, that alone is not chemistry — busy "
+                  "players are involved in everything. Synergy asks whether the pair does even more together than "
+                  "their individual numbers suggest.")
+    rows = []
+    for target in ("attack", "defence"):
+        t = met["targets"][target]
+        for name, r in t["methods"].items():
+            rows.append({"Target": target, "Method": _synergy_label(name, target),
+                         "Within-team AUC": r["within_graph_auc"],
+                         "95% CI": ui.fmt_ci(r["within_graph_auc_ci95"]),
+                         "Δ vs volume (95% CI)": ui.fmt_ci(r["diff_vs_individual_volume_ci95"]),
+                         "Verdict": ui.verdict(r["diff_vs_individual_volume_ci95"])})
+    a, b = st.columns([1.5, 1])
+    with a:
+        st.markdown("**Evaluation on later matches (rolling forecast, within each team)**")
+        st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
+            "Target": st.column_config.TextColumn(width=70),
+            "Method": st.column_config.TextColumn(width=210),
+            "Within-team AUC": st.column_config.NumberColumn(format="%.3f", width=110),
+            "Verdict": st.column_config.TextColumn(width=70)})
+        st.caption("k = prior strength in shared minutes (default 270); k = 90 / 810 are sensitivity checks. "
+                   "Verdict compares each method with individual volume on the same pairs.")
+    with b:
+        st.markdown("**Is synergy a stable trait?**")
+        for target in ("attack", "defence"):
+            p = met["targets"][target]["persistence"]
+            st.metric(f"Persistence ({target}) · Spearman", f"{p['spearman']:.3f}",
+                      help=f"95% CI {ui.fmt_ci(p['spearman_ci95'])} over {p['n_pairs']} pairs with ≥ 270 shared "
+                           "minutes of history: past synergy vs synergy in the target match.")
+        lines = []
+        for target in ("attack", "defence"):
+            t = met["targets"][target]["methods"]
+            lift = t.get(f"synergy_lift_{target}")
+            blend = t.get(f"synergy_volume_{target}")
+            if lift and blend:
+                lines.append(f"<b>{target.title()}:</b> synergy lift alone {lift['within_graph_auc']:.3f} "
+                             f"{ui.verdict_html(ui.verdict(lift['diff_vs_individual_volume_ci95']))}; "
+                             f"volume × synergy {blend['within_graph_auc']:.3f} "
+                             f"{ui.verdict_html(ui.verdict(blend['diff_vs_individual_volume_ci95']))} vs individual volume.")
+        ui.evidence(lines)
+    st.markdown("**Season synergy table**")
+    c1, c2, c3 = st.columns([1.2, 1, 1])
+    team = c1.selectbox("Team", da.teams(), key="syn_team")
+    target = c2.radio("Target", ["attack", "defence"], horizontal=True, key="syn_target")
+    min_rel = c3.slider("Minimum reliability", 0.0, 0.95, 0.5, 0.05, key="syn_rel",
+                        help="m / (m + 270): 0.5 = 270 shared minutes, 0.9 = 2,430")
+    t = syn[(syn["team"] == team) & (syn["reliability"] >= min_rel)].sort_values(f"synergy_{target}", ascending=False)
+    st.dataframe(t[["player_u", "player_v", "shared_minutes", "reliability", f"observed_p90_{target}",
+                    f"expected_p90_{target}", f"synergy_{target}"]].rename(columns={
+        "player_u": "Player", "player_v": "Partner", "shared_minutes": "Shared min", "reliability": "Reliability",
+        f"observed_p90_{target}": "Observed /90", f"expected_p90_{target}": "Expected /90",
+        f"synergy_{target}": "Synergy (1 = as expected)"}), hide_index=True, height=360,
+        column_config={"Shared min": st.column_config.NumberColumn(format="%.0f"),
+                       "Reliability": st.column_config.NumberColumn(format="%.2f"),
+                       "Observed /90": st.column_config.NumberColumn(format="%.2f"),
+                       "Expected /90": st.column_config.NumberColumn(format="%.2f"),
+                       "Synergy (1 = as expected)": st.column_config.NumberColumn(format="%.2f")})
+    ui.limitation("Synergy is a descriptive summary of one season. Its low persistence means a high value is "
+                  "mostly noise plus context (opponents, game state), not a repeatable partnership effect.")

@@ -6,8 +6,7 @@ import streamlit as st
 import data_access as da
 import ui
 from src.analytics import team_chemistry as tc
-from src.config import PRIMARY_TEAM
-from src.viz.pitch import ACCENT, GOLD, RED, passing_network_figure, style_figure
+from src.viz.pitch import BLUE, ORANGE, passing_network_figure, style_figure
 
 METRIC_LABEL = {
     "players": "Players", "links": "Directed links", "completed_passes": "Completed passes",
@@ -18,8 +17,8 @@ METRIC_LABEL = {
 }
 
 
-@st.cache_data(show_spinner=False)
-def network(match_id, team, window):
+@st.cache_data(show_spinner=False, max_entries=32)
+def network(dataset, match_id, team, window):
     passes, apps, roles = da.csv("passes.csv"), da.csv("appearances.csv"), da.csv("player_match_roles.csv")
     p, cutoff = tc.match_passes(passes, apps, match_id, team, window)
     G = tc.build_graph(p)
@@ -29,28 +28,31 @@ def network(match_id, team, window):
 
 
 def render(ctx):
-    st.subheader("Team Chemistry & Key-Player Analysis")
+    ui.header("Team chemistry & key players", "Weighted passing networks: who connects the team, which links are "
+              "strong, weak or underused, and how much of the structure runs through each player.",
+              eyebrow=da.SHORT_LABEL.get(da.DATASET, da.DATASET))
     ui.tags("graph")
-    ui.plain(ctx, "Each circle is a player at their average passing position; lines are passes between them "
-                  "(thicker = more). Removing a player shows how much of the passing structure ran through them.")
-    m = da.match_options()
-    c1, c2, c3, c4 = st.columns([2.2, 1.2, 1, 1])
-    label = c1.selectbox("Match", m["label"].tolist(), index=len(m) - 1, key="ch_match")
+    ui.plain(ctx, "Each circle is a player at their average on-ball position; lines are completed passes between "
+                  "them (thicker = more). Removing a player shows how much of the passing structure ran through them.")
+    c0, c1, c2, c3, c4 = st.columns([1.1, 2.2, 1, 1, 1])
+    club = c0.selectbox("Team", da.teams(), key="ch_club")
+    m = da.match_options(club)
+    label = c1.selectbox(f"Match ({len(m)})", m["label"].tolist(), index=len(m) - 1, key=f"ch_match_{club}")
     row = m[m["label"] == label].iloc[0]
-    team = c2.radio("Team", [row["home_team"], row["away_team"]],
-                    index=0 if row["home_team"] == PRIMARY_TEAM else 1, horizontal=False, key="ch_team")
+    opponent = row["away_team"] if row["home_team"] == club else row["home_team"]
+    team = c2.radio("Network of", [club, opponent], key=f"ch_side_{club}")
     window = c3.radio("Window", ["first_sub", "full"], format_func=lambda w: "Until 1st sub" if w == "first_sub" else "Full match",
                       key="ch_window")
     min_passes = c4.slider("Draw links ≥", 1, 10, 3, key="ch_min")
 
-    p, G, players, links, cutoff = network(int(row["match_id"]), team, window)
+    p, G, players, links, cutoff = network(da.DATASET, int(row["match_id"]), team, window)
     if G.number_of_nodes() < 3:
         st.warning("Not enough passes in this window.")
         return
     tm = tc.team_metrics(G)
     period = f"0–{cutoff:.0f} min (first substitution)" if cutoff else "full match"
 
-    focus = st.selectbox("Focus player", ["—"] + players["player"].tolist(), key="ch_focus")
+    focus = st.selectbox("Focus player", ["—"] + players["player"].tolist(), key=f"ch_focus_{row['match_id']}_{team}")
     focus = None if focus == "—" else focus
 
     left, right = st.columns([1.6, 1])
@@ -91,13 +93,17 @@ def render(ctx):
     st.markdown("#### Player-removal scenario (structural simulation)")
     ui.limitation("Removing a node deletes that player's passes and re-measures the network. Real teams re-route "
                   "play, so this is a structural sensitivity analysis — not a prediction of performance or results.")
-    removed = st.selectbox("Remove player", players["player"].tolist(), key="ch_remove")
+    removed = st.selectbox("Remove player", players["player"].tolist(), key=f"ch_remove_{row['match_id']}_{team}")
     sim = tc.simulate_removal(G, removed)
     a, b, c, d = st.columns(4)
-    a.metric("Passing volume lost", f"{sim['lost_pass_volume']}", f"{-100 * sim['lost_share']:.0f}% of involvements")
-    b.metric("Weighted efficiency", f"{sim['after']['global_efficiency_weighted']:.2f}",
-             f"{sim['delta_pct']['global_efficiency_weighted']:+.1f}%")
-    c.metric("Density", f"{sim['after']['density']:.2f}", f"{sim['delta_pct']['density']:+.1f}%")
+    a.metric("Pass involvements lost", f"{sim['lost_pass_volume']}", f"{-100 * sim['lost_share']:.0f}% of all",
+             delta_color="off", help="Completed passes made or received by the removed player (each pass counts "
+                                     "for both ends, so the shares of all players sum to 100 %).")
+    b.metric("Team-mates' passing efficiency", f"{sim['remaining_efficiency_after']:.2f}",
+             f"{-sim['remaining_efficiency_drop_pct']:+.1f}%",
+             help="Weighted global efficiency among the REMAINING players, before vs after the removal (same "
+                  "pairs both times). Never improves: removing a player can only lengthen passing paths.")
+    c.metric("Density", f"{sim['after']['density']:.2f}", f"{sim['delta_pct']['density']:+.1f}%", delta_color="off")
     d.metric("New bridge (betweenness)", (sim["new_hub_by_betweenness"] or "-").split()[-1])
 
     l2, r2 = st.columns([1.4, 1])
@@ -116,15 +122,19 @@ def render(ctx):
         st.dataframe(comp, hide_index=True, column_config={
             "Before": st.column_config.NumberColumn(format="%.3f"), "After": st.column_config.NumberColumn(format="%.3f"),
             "Δ %": st.column_config.NumberColumn(format="%+.1f")})
+        st.caption("Whole-network metrics; 'after' is measured on the smaller network, so efficiency here is not "
+                   "a same-pairs comparison (use the team-mates' efficiency metric above).")
         gain = ", ".join(f"{v.split()[-1]} (+{d:.3f})" for v, d in sim["betweenness_gainers"] if d > 0)
         ui.evidence([f"Betweenness gainers after removal: {gain or 'none'}.",
                      f"Least-connected after removal: {', '.join(v.split()[-1] for v in sim['least_connected_after'])}."])
 
     rank = tc.removal_ranking(G)
     fig = go.Figure(go.Bar(x=rank["efficiency_drop_pct"], y=[r.split()[-1] for r in rank["player"]], orientation="h",
-                           marker_color=[GOLD if r == removed else ACCENT for r in rank["player"]]))
-    fig.update_layout(title="Structural keystones: % drop in weighted global efficiency when each player is removed",
-                      xaxis_title="% efficiency drop", yaxis=dict(autorange="reversed"))
+                           marker_color=[ORANGE if r == removed else BLUE for r in rank["player"]],
+                           marker_line_width=0, width=0.6,
+                           hovertemplate="%{y}: %{x:.1f}% drop<extra></extra>"))
+    fig.update_layout(title="Structural keystones: drop in team-mates' passing efficiency when each player is removed",
+                      xaxis_title="% efficiency drop among the remaining players", yaxis=dict(autorange="reversed"))
     st.plotly_chart(style_figure(fig, 380))
 
     gnn_section(ctx, team, removed, players, links)
@@ -133,7 +143,8 @@ def render(ctx):
 def gnn_section(ctx, team, removed, players, links):
     st.markdown("#### GNN-derived context (experimental, season level)")
     ui.tags("gnn", "rule")
-    st.caption("Separate from the graph theory above. Uses season-level model outputs from the Compatibility tab.")
+    st.caption("Separate from the graph theory above. Uses season-level model outputs from the Player compatibility "
+               "page.")
     comp = da.compat("season_compatibility.csv")
     profiles = da.compat("season_role_profiles.csv")
     gpairs = da.gnn("t3", "season_pair_scores.csv")

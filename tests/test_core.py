@@ -320,3 +320,63 @@ def test_one_spelling_per_player():
     p = apply_player_names(pd.DataFrame({"player_id": [2], "player": ["Fernando Luiz Roza"],
                                          "recipient_id": [1], "pass_recipient": ["N''Golo Kanté"]}), names)
     assert p.loc[0, "player"] == "Fernando Luiz Rosa" and p.loc[0, "pass_recipient"] == "N'Golo Kanté"
+
+
+def test_chemistry_star_is_fully_centralised_and_removal_never_helps():
+    import networkx as nx
+    from src.analytics.team_chemistry import removal_ranking, team_metrics
+    star = nx.DiGraph()
+    for i in range(10):
+        star.add_edge("hub", f"p{i}", weight=10, distance=0.1)
+        star.add_edge(f"p{i}", "hub", weight=10, distance=0.1)
+    assert team_metrics(star)["strength_centralization"] == pytest.approx(1.0)
+    g = nx.DiGraph()
+    for a, b, w in [("A", "B", 20), ("B", "A", 20), ("B", "C", 20), ("C", "B", 20), ("A", "C", 20), ("C", "A", 20),
+                    ("C", "D", 1)]:
+        g.add_edge(a, b, weight=w, distance=1 / w)
+    rank = removal_ranking(g).set_index("player")["efficiency_drop_pct"]
+    assert (rank >= -1e-9).all()               # removing the weak player D is not an "improvement"
+    assert rank["D"] == pytest.approx(0.0)     # nobody's paths ran through D
+
+
+def test_dixon_coles_probabilities_and_gradient():
+    from src.models.match_outcome.dixon_coles import _design, objective, outcome_probs, score_matrix
+    grid = score_matrix(np.array([0.4, 1.5, 3.0]), np.array([0.6, 1.1, 0.3]), rho=-0.15, max_goals=15)
+    assert np.allclose(grid.sum((1, 2)), 1) and (grid >= 0).all()
+    assert np.allclose(outcome_probs(grid).sum(1), 1)
+    # tau re-weights only the four low scores and keeps the total mass exactly 1 before renormalising
+    raw = score_matrix(np.array([1.3]), np.array([0.9]), rho=0.0, max_goals=25)
+    assert np.isclose(raw.sum(), 1)
+    # analytic gradient == numerical gradient on a small synthetic league
+    rng = np.random.default_rng(0)
+    teams = ["A", "B", "C", "D"]
+    df = pd.DataFrame([(h, a) for h in teams for a in teams if h != a] * 3, columns=["home_team", "away_team"])
+    df["home_goals"], df["away_goals"] = rng.poisson(1.4, len(df)), rng.poisson(1.1, len(df))
+    df["home_promoted"], df["away_promoted"] = df["home_team"].eq("D"), df["away_team"].eq("D")
+    df["date"] = pd.Timestamp("2020-01-01") + pd.to_timedelta(np.arange(len(df)), unit="D")
+    d = _design(df, {t: i for i, t in enumerate(teams)}, pd.Timestamp("2020-03-01"), xi=0.01)
+    theta = rng.normal(0, 0.2, 5 + 2 * len(teams))
+    theta[2] = 0.08
+    f, g = objective(theta, d, ridge=2.0)
+    eps = 1e-6
+    num = np.array([(objective(theta + eps * e, d, 2.0)[0] - objective(theta - eps * e, d, 2.0)[0]) / (2 * eps)
+                    for e in np.eye(len(theta))])
+    assert np.allclose(g, num, rtol=1e-4, atol=1e-5)
+
+
+def test_match_scores_and_remaining_round_robin():
+    from src.models.match_outcome.dixon_coles import per_match_scores, remaining_fixtures
+    s = per_match_scores(np.array([[1.0, 0, 0], [1 / 3, 1 / 3, 1 / 3]]), np.array([0, 0]))
+    assert s["rps"][0] == pytest.approx(0.0) and s["rps"][1] == pytest.approx(5 / 18)
+    m = pd.DataFrame({"season": "X", "home_team": ["A", "B", "C"], "away_team": ["B", "C", "A"]})
+    fx, teams = remaining_fixtures(m, "X", promoted=["C"])
+    assert len(fx) == 3 * 2 - 3 and not set(zip(fx.home_team, fx.away_team)) & {("A", "B"), ("B", "C"), ("C", "A")}
+    assert fx.loc[fx.home_team == "C", "home_promoted"].all()
+
+
+def test_synergy_shrinks_to_expectation_without_history():
+    from src.models.compatibility.synergy import credibility_rate, synergy_lift, team_scale
+    assert credibility_rate(j=5.0, m=0.0, e=2.0) == pytest.approx(2.0)          # no history -> expectation
+    assert credibility_rate(j=5.0, m=1e9, e=2.0) == pytest.approx(5.0, rel=1e-6)  # long history -> own rate
+    assert np.isnan(synergy_lift(np.array([1.0]), np.array([90.0]), np.array([0.0]))[0])
+    assert team_scale([(2.0, 1.0, 1.0, 90.0), (2.0, 1.0, 1.0, 90.0)]) == pytest.approx(2.0)
