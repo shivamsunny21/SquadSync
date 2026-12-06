@@ -63,9 +63,15 @@ def style_figure(fig, height=None, legend_top=True):
                 title_font=dict(color=INK2))
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
-    if legend_top and fig.layout.title.text and _legend_shown(fig):
+    titled, top_legend = bool(fig.layout.title.text), legend_top and _legend_shown(fig)
+    if titled and top_legend:
         # Title and legend on separate rows, so a long title never runs under the legend.
         fig.update_layout(margin_t=84, title=dict(y=1, yref="container", yanchor="top", pad=dict(t=16, l=16)))
+    elif not titled:
+        # Untitled charts sit in a dashboard panel whose header carries the title.
+        polar = any(getattr(t, "type", "") == "scatterpolar" for t in fig.data)
+        fig.update_layout(margin=dict(l=64 if polar else 6, r=64 if polar else 12, t=40 if top_legend else 10,
+                                      b=28 if polar else 6))
     if height:
         fig.update_layout(height=height)
     return fig

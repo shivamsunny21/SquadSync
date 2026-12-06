@@ -363,5 +363,6 @@ def _confidence(res, tend, usage):
              f"weight-sensitivity interval {res['score_interval'][0]:.1f}-{res['score_interval'][1]:.1f}",
              f"ranks first in {res['p_top']:.0%} of weight perturbations"]
     if tend is not None:
-        notes.append(f"opponent profile from only {tend['_n_matches']} matches (both vs the same team)")
+        n = tend["_n_matches"]
+        notes.append(f"opponent profile from {n} matches" + (" (very few: weak evidence)" if n < 5 else ""))
     return {"level": level, "value": float(score), "notes": notes}

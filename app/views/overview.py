@@ -3,12 +3,7 @@ import streamlit as st
 
 import data_access as da
 import ui
-from src.viz.pitch import BLUE, INK2, ORANGE, style_figure
-
-
-def _within(strat, target, method):
-    return strat["targets"][target]["methods"].get(method) if strat else None
-
+from src.viz.pitch import BLUE, ORANGE, style_figure
 
 MODULES = [
     # url, icon, title, one-line purpose, tags
@@ -37,10 +32,15 @@ MODULES = [
      "The same pipeline on Leverkusen 2023/24 and the full Premier League 2015/16: which findings survive?",
      ("sb",)),
 ]
+WORD = {"better": "better", "tied": "tied", "worse": "worse"}
+
+
+def _within(strat, target, method):
+    return strat["targets"][target]["methods"].get(method) if strat else None
 
 
 def _headlines(team_count):
-    """Headline number per module, read from the artifacts (None when the artifact is missing)."""
+    """Headline number per module, read from the artifacts (missing artifacts are skipped)."""
     out = {}
     prof = da.compat("season_role_profiles.csv")
     if prof is not None:
@@ -69,92 +69,158 @@ def _headlines(team_count):
     return out
 
 
+def _model_findings():
+    """'What the models found': one verdict per model family, computed from the saved metrics."""
+    items = []
+    strat = da.compat("stratified_metrics.json")
+    if strat:
+        v, nums = {}, []
+        for t in ("attack", "defence"):
+            rg, vol = _within(strat, t, f"rgcn_{t}"), _within(strat, t, f"individual_volume_{t}")
+            if rg and vol:
+                v[t] = ui.verdict(rg["within_graph_diff_vs_individual_volume_ci95"])
+                nums.append(f"{t} {rg['within_graph_auc']:.3f} vs {vol['within_graph_auc']:.3f}")
+        if len(v) == 2:
+            head = ("R-GCN beats individual volume" if set(v.values()) == {"better"}
+                    else f"R-GCN: {WORD[v['attack']]} on attack, {WORD[v['defence']]} on defence")
+            items.append(("Pair model · within team", head,
+                          "Within-team AUC on later matches, " + " · ".join(nums) + " (individual volume)."))
+        mp = [(_within(strat, t, f"rgcn_{t}"), _within(strat, t, f"mlp_no_message_passing_{t}")) for t in
+              ("attack", "defence")]
+        if all(a and b for a, b in mp):
+            gain = any(a["within_graph_auc"] > b["within_graph_auc"] + 0.01 for a, b in mp)
+            items.append(("Message passing", "A small gain — check the intervals" if gain else
+                          "No gain over the same network without it",
+                          " · ".join(f"{t} {a['within_graph_auc']:.3f} vs {b['within_graph_auc']:.3f}"
+                                     for t, (a, b) in zip(("attack", "defence"), mp)) + " (R-GCN vs MLP)."))
+    xm = da.xg("metrics.json")
+    if xm:
+        ext, diffs = xm["results"]["ext"], xm["results"].get("ext_paired_diff_vs_logreg_ci95", {})
+        best = max((k for k in ext if k not in ("statsbomb_xg_reference", "logreg_all_features")),
+                   key=lambda k: ext[k]["roc_auc"])
+        name = {"gradient_boosting": "Gradient boosting", "gradient_boosting_isotonic": "Gradient boosting",
+                "mlp": "Neural MLP", "logreg_distance_angle": "Distance + angle"}.get(best, best)
+        vs = (f" — {ui.verdict_html(ui.verdict(diffs[best]['roc_auc']))} vs logistic regression"
+              if best in diffs else "")
+        items.append(("Expected goals", f"{name} {ext[best]['roc_auc']:.3f} AUC",
+                      f"On the season the models never saw{vs}. StatsBomb's own model: "
+                      f"{ext['statsbomb_xg_reference']['roc_auc']:.3f}."))
+    dc = da.match_outcome("metrics.json")
+    if dc:
+        o = dc["test"]["overall"]
+        base_v = ui.verdict(o["base_rate"]["diff_vs_dixon_coles_ci95"]["rps"], higher_is_better=False)
+        mkt_v = ui.verdict(o["market_average_odds"]["diff_vs_dixon_coles_ci95"]["rps"], higher_is_better=False)
+        head = ("Beats the base rate, not the market" if base_v == "worse" and mkt_v == "better"
+                else f"RPS {o['dixon_coles']['rps']:.4f}")
+        items.append(("Match model · league", head,
+                      f"Dixon-Coles RPS {o['dixon_coles']['rps']:.4f} · market {o['market_average_odds']['rps']:.4f}"
+                      f" · base rate {o['base_rate']['rps']:.4f} on {dc['test']['n_matches']:,} test matches."))
+    return items
+
+
 def _module_card(ctx, url, icon, title, text, tag_keys, headline):
-    with st.container(border=True, key=f"mod_{url.replace('-', '_')}"):
+    with st.container(border=True, key=f"mod_{url.replace('-', '_')}", height="stretch"):
         st.markdown(f":material/{icon}: **{title}**")
         num = (f'<div class="ss-mod-num">{headline[0]}<span>{ui.esc(headline[1])}</span></div>'
                if headline else "")
         st.markdown(f'<p class="ss-mod-text">{ui.esc(text)}</p>{num}'
                     f'<div>{"".join(ui.tag_html(k) for k in tag_keys)}</div>', unsafe_allow_html=True)
-        page = ctx.get("pages", {}).get(url)
-        if page is not None:
-            st.page_link(page, label="Open", icon=":material/arrow_forward:", icon_position="right")
+        st.space("stretch")
+        ui.page_link(ctx, url, "Open")
+
+
+def _kpis(ts, team, full):
+    t = ts[ts["team"] == team].sort_values("match_date")
+    n = len(t)
+    w, d, lo = (int((t["points"] == p).sum()) for p in (3, 1, 0))
+    gf, ga = int(t["goals_for"].sum()), int(t["goals_against"].sum())
+    roll = 5 if n >= 10 else 3
+
+    def vs(value, col, fmt="+.2f"):
+        return dict(delta=f"{value - ts[col].mean():{fmt}}", delta_description="vs league avg") if full else {}
+
+    ppm, xgf, xga = t["points"].mean(), t["xg"].mean(), t["xg_against"].mean()
+    ui.kpis([
+        dict(label="Points per match", value=f"{ppm:.2f}", **vs(ppm, "points"),
+             chart_data=t["points"].rolling(roll, min_periods=1).mean().round(2).tolist(), chart_type="area",
+             help=f"Sparkline: {roll}-match rolling average over the season."),
+        dict(label="Record (W-D-L)", value=f"{w}-{d}-{lo}", help=f"{n} matches"),
+        dict(label="Goals for – against", value=f"{gf}–{ga}", delta=f"{gf - ga:+d}", delta_description="goal difference",
+             chart_data=(t["goals_for"] - t["goals_against"]).cumsum().tolist(), chart_type="line",
+             help="Sparkline: cumulative goal difference."),
+        dict(label="xG for per match", value=f"{xgf:.2f}", **vs(xgf, "xg"),
+             chart_data=t["xg"].rolling(roll, min_periods=1).mean().round(2).tolist(), chart_type="line",
+             help=f"StatsBomb xG (reference model). Sparkline: {roll}-match rolling average."),
+        dict(label="xG against per match", value=f"{xga:.2f}", **vs(xga, "xg_against"),
+             **({"delta_color": "inverse"} if full else {}),
+             chart_data=t["xg_against"].rolling(roll, min_periods=1).mean().round(2).tolist(), chart_type="line",
+             help=f"StatsBomb xG conceded. Lower is better. Sparkline: {roll}-match rolling average."),
+    ])
+    return t
 
 
 def render(ctx):
     full = da.is_full_season()
-    focus = da.PRIMARY_TEAM
+    team = ui.focus_team(ctx)
     label = da.SHORT_LABEL.get(da.DATASET, da.DATASET)
-
     ts = da.csv("team_match_stats.csv")
-    team = ts[ts["team"] == focus].sort_values("match_date")
-    man = da.manifest()
-    rows = man.get("rows", {})
-    w, d, lo = (int((team["points"] == p).sum()) for p in (3, 1, 0))
-    n_teams = ts["team"].nunique()
-    n_matches = ts["match_id"].nunique()
+    rows = da.manifest().get("rows", {})
+    n_teams, n_matches = ts["team"].nunique(), ts["match_id"].nunique()
 
-    meta = [f"{n_matches:,} matches · {n_teams} teams", "StatsBomb Open Data", f"Focus team: {ui.esc(focus)}"]
+    meta = [f"{n_matches:,} matches · {n_teams} teams", f"{rows.get('passes.csv', 0):,} passes",
+            f"xG trained on {rows.get('xg_pool_shots.csv', 0):,} shots from other competitions"]
     dc_meta = da.match_outcome("metrics.json")
     if dc_meta:
         meta.append(f"League results to {dc_meta['data']['last']}")
-    ui.header("Football tactical intelligence",
-              "Graph models, neural and gradient-boosted xG, pair synergy and transparent decision support on real "
-              "event data. Every number on these pages is computed from the files listed in the sidebar, and every "
-              "model is scored on matches it never saw.",
-              eyebrow=f"SquadSync · {label}", meta=meta)
+    ui.hero("Football tactical intelligence",
+            "Graph models, neural and gradient-boosted xG, pair synergy and transparent decision support on real event "
+            "data. Every number here is computed from the project's files, and every model is scored on matches it "
+            "never saw.", eyebrow=f"SquadSync · {label}", meta=meta)
+    ui.plain(ctx, "SquadSync turns raw match events (every pass, shot and tackle) into explainable insights: who fits "
+                  "with whom, how a team's passing depends on key players, how likely a shot was to be scored, which "
+                  "formation suits the squad, and how the current Premier League season may end.")
 
-    c = st.columns(6)
-    c[0].metric("Matches", f"{n_matches:,}",
-                help="Full league season" if full else "Single-team release: every match of the focus team")
-    c[1].metric(f"{da.short(focus)} record", f"{w}-{d}-{lo}", help=f"{focus}: wins-draws-losses")
-    c[2].metric("Goals for / against", f"{int(team['goals_for'].sum())} / {int(team['goals_against'].sum())}",
-                help=focus)
-    c[3].metric("xG for / against", f"{team['xg'].sum():.1f} / {team['xg_against'].sum():.1f}",
-                help=f"{focus}: StatsBomb xG (reference model) summed over the season.")
-    c[4].metric("Passes analysed", f"{rows.get('passes.csv', 0):,}")
-    c[5].metric("xG training shots", f"{rows.get('xg_pool_shots.csv', 0):,}",
-                help="Open men's competitions in StatsBomb data, excluding the competition being analysed.")
+    ui.section(f"{ui.esc(team)} at a glance", f"{label} · change the team in the sidebar")
+    t = _kpis(ts, team, full)
+    if not full and team != da.PRIMARY_TEAM:
+        ui.limitation(f"Single-team release: {ui.esc(team)} appears in {len(t)} match(es), all against "
+                      f"{ui.esc(da.PRIMARY_TEAM)}.")
 
-    ui.plain(ctx, "SquadSync turns raw match events (every pass, shot and tackle) into explainable insights: who "
-                  "fits with whom, how a team's passing structure depends on key players, how likely a shot was to be "
-                  "scored, which formation suits the squad, and how the current Premier League season may end.")
+    ui.takeaways(_model_findings(), title="What the models found")
 
-    st.markdown("#### Explore the modules")
+    ui.section("Explore the modules")
     heads = _headlines(n_teams)
-    for start_i in range(0, len(MODULES), 4):
-        cols = st.columns(4)
-        for col, (url, icon, title, text, tag_keys) in zip(cols, MODULES[start_i:start_i + 4]):
+    for start in range(0, len(MODULES), 4):
+        for col, (url, icon, title, text, tag_keys) in zip(st.columns(4), MODULES[start:start + 4]):
             with col:
                 _module_card(ctx, url, icon, title, text, tag_keys, heads.get(url))
 
-    st.markdown(f"#### {focus}: season timeline")
-    fig = go.Figure()
-    res = team["points"].map({3: "W", 1: "D", 0: "L"})
-    custom = team[["opponent", "goals_for", "goals_against", "venue"]].assign(res=res, xga=team["xg_against"]).to_numpy()
-    fig.add_bar(x=team["match_date"], y=team["xg"], name="xG for", marker_color=BLUE, customdata=custom,
-                hovertemplate="%{x}<br>%{customdata[4]} vs %{customdata[0]} (%{customdata[3]}) "
-                              "%{customdata[1]}–%{customdata[2]}<br>xG for %{y:.2f}<extra></extra>")
-    fig.add_bar(x=team["match_date"], y=-team["xg_against"], name="xG against", marker_color=ORANGE,
-                customdata=custom,
-                hovertemplate="%{x}<br>%{customdata[4]} vs %{customdata[0]} (%{customdata[3]}) "
-                              "%{customdata[1]}–%{customdata[2]}<br>xG against %{customdata[5]:.2f}<extra></extra>")
-    fig.update_layout(barmode="relative", bargap=0.25, yaxis_title="xG (against drawn below zero)",
-                      hovermode="closest")
-    fig.update_traces(marker_line_width=0)
-    st.plotly_chart(style_figure(fig, 330))
-    st.caption("Bars: StatsBomb xG for (up) and against (down) per match. Hover shows result and score.")
+    ahead = int((t["xg"] > t["xg_against"]).sum())
+    with ui.panel(f"{ui.esc(da.short(team))} created the better chances (higher xG) in {ahead} of {len(t)} matches",
+                  "StatsBomb xG per match: for above zero, against below. Hover a bar for opponent, venue and score.",
+                  key="timeline"):
+        fig = go.Figure()
+        res = t["points"].map({3: "W", 1: "D", 0: "L"})
+        custom = t[["opponent", "goals_for", "goals_against", "venue"]].assign(res=res, xga=t["xg_against"]).to_numpy()
+        hover = "%{x}<br>%{customdata[4]} vs %{customdata[0]} (%{customdata[3]}) %{customdata[1]}–%{customdata[2]}"
+        fig.add_bar(x=t["match_date"], y=t["xg"], name="xG for", marker_color=BLUE, customdata=custom,
+                    hovertemplate=hover + "<br>xG for %{y:.2f}<extra></extra>")
+        fig.add_bar(x=t["match_date"], y=-t["xg_against"], name="xG against", marker_color=ORANGE, customdata=custom,
+                    hovertemplate=hover + "<br>xG against %{customdata[5]:.2f}<extra></extra>")
+        fig.update_layout(barmode="relative", bargap=0.25, yaxis_title="xG", hovermode="closest")
+        fig.update_traces(marker_line_width=0)
+        st.plotly_chart(style_figure(fig, 320))
+        with ui.details("Match-by-match table"):
+            view = t[["match_date", "opponent", "venue", "goals_for", "goals_against", "xg", "xg_against",
+                      "pass_share", "ppda", "high_press_share"]].rename(columns={
+                "match_date": "Date", "opponent": "Opponent", "venue": "Venue", "goals_for": "GF",
+                "goals_against": "GA", "xg": "xG", "xg_against": "xGA", "pass_share": "Pass share %", "ppda": "PPDA",
+                "high_press_share": "High press %"})
+            st.dataframe(view, hide_index=True, column_config={
+                c: st.column_config.NumberColumn(format="%.2f")
+                for c in ["xG", "xGA", "Pass share %", "PPDA", "High press %"]})
 
-    with st.expander("Match-by-match table", expanded=False):
-        view = team[["match_date", "opponent", "venue", "goals_for", "goals_against", "xg", "xg_against",
-                     "pass_share", "ppda", "high_press_share"]].rename(columns={
-            "match_date": "Date", "opponent": "Opponent", "venue": "Venue", "goals_for": "GF", "goals_against": "GA",
-            "xg": "xG", "xg_against": "xGA", "pass_share": "Pass share %", "ppda": "PPDA",
-            "high_press_share": "High press %"})
-        st.dataframe(view, hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.2f")
-                                                           for c in ["xG", "xGA", "Pass share %", "PPDA", "High press %"]})
-
-    st.markdown("#### Scope, evidence and limitations")
+    ui.section("Scope and limits")
     a, b = st.columns(2)
     with a:
         ui.evidence([
@@ -175,5 +241,5 @@ def render(ctx):
                           "Premier League dataset for a full league.")
         ui.limitation("Event data records on-ball actions only. Off-ball runs are never measured; where needed they "
                       "are approximated by clearly labelled event-derived proxies.")
-    st.markdown(f'<p style="color:{INK2};font-size:.8rem">Treat every model output as experimental decision '
-                'support. Status labels and full methods are in docs/METHODOLOGY.md.</p>', unsafe_allow_html=True)
+    st.caption("Treat every model output as experimental decision support. Status labels and full methods are in "
+               "docs/METHODOLOGY.md.")

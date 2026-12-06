@@ -6,7 +6,7 @@ import streamlit as st
 
 import data_access as da
 import ui
-from src.viz.pitch import BLUE, GRID, INK2, ORANGE, SURFACE, style_figure
+from src.viz.pitch import BLUE, GRID, ORANGE, SURFACE, style_figure
 
 DS = {"leverkusen_2023_24": ("Leverkusen 23/24", BLUE, "circle"), "epl_2015_16": ("Premier League 15/16", ORANGE, "diamond")}
 METHOD_LABEL = {
@@ -55,46 +55,67 @@ def _forest(rows, title, xaxis, height):
             customdata=[[r[0], r[3], r[4]] for r in rr],
             hovertemplate=f"<b>{name}</b><br>%{{customdata[0]}}<br>%{{x:.3f}} [%{{customdata[1]:.3f}}, "
                           f"%{{customdata[2]:.3f}}]<extra></extra>"))
-    fig.update_layout(title=title, xaxis_title=xaxis,
+    fig.update_layout(title=title or None, xaxis_title=xaxis,
                       yaxis=dict(tickmode="array", tickvals=list(ypos.values()), ticktext=labels, autorange="reversed",
                                  showgrid=False))
     fig.add_vline(x=0.5, line_color=GRID)
     return style_figure(fig, height)
 
 
+def _best(rows, dataset, exclude=()):
+    rr = [r for r in rows if r[1] == dataset and r[0] not in exclude]
+    return max(rr, key=lambda r: r[2]) if rr else None
+
+
 def render(ctx):
     data = _load()
-    ui.header("Replication study", "Everything was first built on Bayer Leverkusen 2023/24 — 34 matches of one "
-              "dominant team. The same code and protocol were then re-run, unchanged, on all 380 Premier League "
-              "2015/16 matches. Which findings survive a full league?", eyebrow="Research · both datasets")
-    ui.tags("sb")
+    ui.page_header("Replication study", "Everything was first built on Bayer Leverkusen 2023/24 — 34 matches of one "
+                   "dominant team. The same code and protocol were then re-run, unchanged, on all 380 Premier League "
+                   "2015/16 matches. Which findings survive a full league?",
+                   ["Research · both datasets", "Leverkusen 23/24 → Premier League 15/16"], ("sb",))
     ready = [d for d in DS if data[d]["strat"]]
     if len(ready) < 2:
         st.warning("Both datasets need their artifacts (compatibility, GNN, xG) for this page.")
         return
     L, E = data["leverkusen_2023_24"], data["epl_2015_16"]
-
-    k = st.columns(4)
-    k[0].metric("Compatibility test graphs", f"{L['compat']['split']['test']['graphs']} → {E['compat']['split']['test']['graphs']}",
-                help="Team-match graphs in the chronological test split (Leverkusen → Premier League)")
-    k[1].metric("Test pairs", f"{L['compat']['split']['test']['pairs']:,} → {E['compat']['split']['test']['pairs']:,}")
-    k[2].metric("xG unseen-season shots", f"{L['xg']['data']['external_shots']:,} → {E['xg']['data']['external_shots']:,}")
-    k[3].metric("Team-identity shortcut (attack AUC)",
-                f"{L['strat']['targets']['attack']['team_indicator_auc']:.2f} → "
-                f"{E['strat']['targets']['attack']['team_indicator_auc']:.2f}",
-                help="Pooled AUC of a flag that only says 'focus-team pair'. 0.5 = no shortcut.")
-
-    st.markdown("#### Does each claim replicate?")
     rows = claims(L, E)
-    st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
-        "Claim": st.column_config.TextColumn(width=450),
-        "Leverkusen 23/24": st.column_config.TextColumn(width=200),
-        "Premier League 15/16": st.column_config.TextColumn(width=200),
-        "Replicates?": st.column_config.TextColumn(width=100)})
-    st.caption("'Better / tied / worse' come from 95 % bootstrap intervals of the difference (whole graphs or "
-               "matches resampled). 'Replicates' = same verdict on both datasets.")
+    same = [r for r in rows if r["Replicates?"].startswith("✓")]
+    diff = [r for r in rows if not r["Replicates?"].startswith("✓")]
+    ui.takeaways([
+        ("Claims that replicate", f"{len(same)} of {len(rows)}",
+         "Same verdict on both datasets, from 95 % bootstrap intervals of the difference"),
+        ("Claims that changed", f"{len(diff)}" if diff else "None",
+         ("; ".join(ui.esc(r["Claim"]) for r in diff[:2]) + (" …" if len(diff) > 2 else "")) if diff
+         else "Every claim gives the same verdict on both datasets"),
+        ("Why the league matters", f"{L['compat']['split']['test']['graphs']} → {E['compat']['split']['test']['graphs']}"
+         " test graphs", "Ten times more test data: intervals shrink and small effects become decidable"),
+    ], title="Key findings · replication")
+    ui.kpis([
+        dict(label="Compatibility test graphs",
+             value=f"{L['compat']['split']['test']['graphs']} → {E['compat']['split']['test']['graphs']}",
+             help="Team-match graphs in the chronological test split (Leverkusen → Premier League)"),
+        dict(label="Test pairs", value=f"{L['compat']['split']['test']['pairs']:,} → "
+                                       f"{E['compat']['split']['test']['pairs']:,}"),
+        dict(label="xG unseen-season shots",
+             value=f"{L['xg']['data']['external_shots']:,} → {E['xg']['data']['external_shots']:,}"),
+        dict(label="Team-identity shortcut",
+             value=f"{L['strat']['targets']['attack']['team_indicator_auc']:.2f} → "
+                   f"{E['strat']['targets']['attack']['team_indicator_auc']:.2f}",
+             help="Attack target: pooled AUC of a flag that only says 'focus-team pair'. 0.5 = no shortcut."),
+    ])
 
-    st.markdown("#### Within-team compatibility on later matches")
+    with ui.panel(f"{len(same)} of {len(rows)} claims give the same verdict on both datasets",
+                  "'Better / tied / worse' come from 95 % bootstrap intervals of the difference (whole graphs or "
+                  "matches resampled). 'Replicates' = same verdict on both datasets.", key="rp_claims"):
+        st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
+            "Claim": st.column_config.TextColumn(width=450),
+            "Leverkusen 23/24": st.column_config.TextColumn(width=200),
+            "Premier League 15/16": st.column_config.TextColumn(width=200),
+            "Replicates?": st.column_config.TextColumn(width=100)})
+
+    ui.section("Within-team compatibility on later matches",
+               "Same split rule (22:6:6 of the season, by date), same labels (above the training median), same "
+               "evaluation. Intervals shrink on the Premier League because there are ten times more test graphs.")
     a, b = st.columns(2)
     for col, target in [(a, "attack"), (b, "defence")]:
         rows_f = []
@@ -105,27 +126,40 @@ def render(ctx):
                     continue
                 lo, hi = r["within_graph_auc_ci95"]
                 rows_f.append((METHOD_LABEL.get(base, base), d, r["within_graph_auc"], lo, hi))
+        top = _best(rows_f, "epl_2015_16")
         with col:
-            st.plotly_chart(_forest(rows_f, f"{target.title()} co-involvement", "mean within-team AUC (95% CI)", 470))
-    st.caption("Same split rule (22:6:6 of the season, by date), same labels (above the training median), same "
-               "evaluation. Intervals shrink on the Premier League because there are ten times more test graphs.")
+            with ui.panel(f"{target.title()}: best on the Premier League is {ui.esc(top[0])}, AUC {top[2]:.3f}" if top
+                          else f"{target.title()} co-involvement",
+                          "Mean within-team AUC with 95 % CI; 0.5 = chance. ● Leverkusen, ◆ Premier League.",
+                          key=f"rp_{target}"):
+                st.plotly_chart(_forest(rows_f, None, "mean within-team AUC (95% CI)", 470))
 
-    st.markdown("#### Expected goals on each unseen season")
     rows_x = []
     for d in DS:
         x = data[d]["xg"]
         for k_, ci in x["results"]["ext_bootstrap_ci95"].items():
             rows_x.append((XG_LABEL.get(k_, k_), d, x["results"]["ext"][k_]["roc_auc"], *ci["roc_auc"]))
-    fig = _forest(rows_x, "ROC-AUC on the season the models never saw", "ROC-AUC (95% CI)", 420)
-    fig.layout.shapes = ()
-    st.plotly_chart(fig)
-    st.caption(f"xG training pools exclude the evaluated competition: {L['xg']['data']['external']} vs "
-               f"{E['xg']['data']['external']}. Both are scored against StatsBomb's own xG as a reference.")
+    ref = (XG_LABEL["statsbomb_xg_reference"],)
+    bl, be = _best(rows_x, "leverkusen_2023_24", ref), _best(rows_x, "epl_2015_16", ref)
+    if bl and be and bl[0] == be[0]:
+        xg_title = (f"xG: {ui.esc(be[0])} is our best model on both unseen seasons (AUC {be[2]:.3f} Premier League, "
+                    f"{bl[2]:.3f} Leverkusen)")
+    elif bl and be:
+        xg_title = (f"xG: best of our models is {ui.esc(be[0])} on the Premier League (AUC {be[2]:.3f}) and "
+                    f"{ui.esc(bl[0])} on Leverkusen (AUC {bl[2]:.3f})")
+    else:
+        xg_title = "xG on each unseen season"
+    with ui.panel(xg_title,
+                  f"ROC-AUC with 95 % CI. xG training pools exclude the evaluated competition: "
+                  f"{ui.esc(L['xg']['data']['external'])} vs {ui.esc(E['xg']['data']['external'])}. Both are scored "
+                  "against StatsBomb's own xG as a reference.", key="rp_xg"):
+        fig = _forest(rows_x, None, "ROC-AUC (95% CI)", 420)
+        fig.layout.shapes = ()
+        st.plotly_chart(fig)
 
     ui.limitation("Two seasons, two leagues, eight years apart. Agreement makes a finding more credible; "
                   "disagreement may reflect the league, the era or the single-team sample — it cannot say which.")
-    st.markdown(f'<p style="color:{INK2};font-size:.8rem">Source files: artifacts/ (Leverkusen) and '
-                'artifacts/datasets/epl_2015_16/ (Premier League).</p>', unsafe_allow_html=True)
+    st.caption("Source files: artifacts/ (Leverkusen) and artifacts/datasets/epl_2015_16/ (Premier League).")
 
 
 def _v(ci, higher=True):

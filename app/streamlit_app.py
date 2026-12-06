@@ -68,9 +68,13 @@ with st.sidebar:
     st.selectbox("Event dataset", AVAILABLE, key="dataset", format_func=lambda d: da.SHORT_LABEL.get(d, d),
                  help="StatsBomb open event data used by the squad, player and model pages. The League page always "
                       "uses football-data.co.uk Premier League results.")
+    TEAMS = da.teams()
+    team = st.selectbox("Focus team", TEAMS, key=f"team_{da.DATASET}",
+                        help="Every page analyses this team; pick it once here. Pages that compare two teams ask "
+                             "for the second one.")
     mode = st.segmented_control("View mode", ["Fan", "Analyst"], default="Analyst", key="mode",
                                 help="Fan mode adds plain-language explanations.")
-    ctx = {"coach": mode != "Fan", "dataset": da.DATASET}
+    ctx = {"coach": mode != "Fan", "dataset": da.DATASET, "team": team}
 
 missing = da.missing_artifacts()
 
@@ -80,7 +84,7 @@ def page(fn, title, icon, url, default=False):
 
 
 pages = {
-    "Overview": [page(overview.render, "Home", ":material/home:", "home", default=True)],
+    "Overview": [page(overview.render, "Home", ":material/space_dashboard:", "home", default=True)],
     "Squad": [
         page(player_profile.render, "Player profile", ":material/person:", "player"),
         page(compatibility.render, "Player compatibility", ":material/handshake:", "compatibility"),
@@ -105,7 +109,7 @@ with st.sidebar:
         ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
 if missing and nav.url_path not in ("league", "replication"):
-    ui.header("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
+    ui.hero("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
                            "(README → Reproduce), or switch dataset.")
     st.stop()
 

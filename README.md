@@ -172,7 +172,7 @@ Results reproduce within ±0.007 AUC across machines (not bit-for-bit). The audi
 | **Pair synergy** (credibility-shrunk observed ÷ expected joint involvement) | implemented and tested — negative result | Past synergy barely predicts future synergy (Spearman 0.06 PL, 0.02 Leverkusen): shown as a descriptive summary only |
 | **Dixon-Coles match model** on football-data.co.uk results 2015/16–2026/27 (local only) | implemented and tested | 1,270 test matches: RPS 0.2007 vs base rate 0.2316 (reliably better) and bookmaker market 0.1967 (reliably worse — the market sees team news) |
 | **Chemistry formula fixes** (centralisation normaliser, same-pairs removal efficiency) | implemented and tested | A perfect star now scores 100 %; removing a player can no longer "improve" the team |
-| **Dashboard** — 9 pages, dataset switch (Premier League default), validated palette, CI verdicts; design refresh 2026-12-07 (see CHANGES) | implemented and tested | Overview · Player profile · Player compatibility (+ pair synergy) · Team chemistry · Formation engine · Team style comparison · Expected goals · Premier League 2026/27 · Replication study |
+| **Dashboard** — 9 pages, dataset switch (Premier League default), validated palette, CI verdicts; design refresh and answer-first v2 layout with a global focus team 2026-12-07 (see CHANGES) | implemented and tested | Overview · Player profile · Player compatibility (+ pair synergy) · Team chemistry · Formation engine · Team style comparison · Expected goals · Premier League 2026/27 · Replication study |
 
 Details: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) §8–§11, data terms: [`docs/DATA.md`](docs/DATA.md).
 

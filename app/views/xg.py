@@ -21,15 +21,14 @@ SIZE_COL = {"xg_gbm": "Gradient boosting xG", "xg_mlp": "Neural xG", "xg_logreg"
 
 def render(ctx):
     m = da.xg("metrics.json")
-    ext_name = m["data"]["external"]
-    ui.header("Expected goals (xG)", "The probability that a shot becomes a goal, judged only from what is known "
-              "when it is taken. Our models never see the season shown here during training.",
-              eyebrow=f"{da.SHORT_LABEL.get(da.DATASET, da.DATASET)} · evaluated on {ext_name}")
-    ui.tags("nn", "ml")
+    ui.page_header("Expected goals (xG)", "How good were the chances — and how well do our models judge shots from "
+                   "a season they never saw in training?", ui.context(ctx, "models never trained on this season"),
+                   ("nn", "ml"))
     ui.plain(ctx, "xG answers: how often is a shot like this scored? It looks at where the shot is from, how it is "
                   "struck, the assist, and where defenders and the goalkeeper stand.")
     shots = da.xg("primary_shot_predictions.csv")
-    sub = st.tabs(["Shot map & inspection", "Model performance", "Interactive model probe"])
+    sub = st.tabs([":material/sports_soccer: Shot explorer", ":material/fact_check: Model evidence",
+                   ":material/tune: Model probe"])
     with sub[0]:
         shot_explorer(ctx, shots)
     with sub[1]:
@@ -58,11 +57,23 @@ def _findings(m):
 
 def performance(ctx, m, shots):
     d = m["data"]
-    st.caption(f"Training {d['train_shots']:,} shots from {d['train_matches']:,} matches · validation {d['val_shots']:,} · "
-               f"test {d['test_shots']:,} (split by match) · unseen season {d['external_shots']:,} shots: {d['external']}. "
-               f"Penalties excluded from the models (assigned the training conversion rate "
-               f"{d['penalty_conversion_rate']:.3f}).")
+    ext = m["results"]["ext"]
     diffs = m["results"].get("ext_paired_diff_vs_logreg_ci95", {})
+    ours = [k for k in ext if k != "statsbomb_xg_reference"]
+    best = max(ours, key=lambda k: ext[k]["roc_auc"])
+    s = m["results"]["mlp_seed_summary"]
+    items = [("Highest AUC · our models", MODEL_LABEL[best],
+              f"ROC-AUC {ext[best]['roc_auc']:.3f} on {d['external_shots']:,} unseen-season shots")]
+    if best in diffs:
+        items.append(("vs LogReg · all features", ui.verdict_html(ui.verdict(diffs[best]["roc_auc"])),
+                      f"Paired match bootstrap, AUC difference {ui.fmt_ci(diffs[best]['roc_auc'])}"))
+    if "statsbomb_xg_reference" in ext:
+        items.append(("Reference ceiling", f"StatsBomb xG {ext['statsbomb_xg_reference']['roc_auc']:.3f}",
+                      "Commercial model with richer inputs — a reference only, never an input"))
+    items.append(("Neural MLP stability", f"± {s['ext_roc_auc']['std']:.4f} AUC across 5 seeds",
+                  f"Unseen-season AUC {s['ext_roc_auc']['mean']:.4f} on average"))
+    ui.takeaways(items, title="Key findings · xG models")
+
     rows = []
     for split, name in [("ext", "Unseen season"), ("test", "Held-out matches (pool)")]:
         for k, r in m["results"][split].items():
@@ -74,70 +85,84 @@ def performance(ctx, m, shots):
                 if k in diffs:
                     row["Δ AUC vs LogReg-all (paired)"] = ui.fmt_ci(diffs[k]["roc_auc"])
             rows.append(row)
-    st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
-        **{c: st.column_config.NumberColumn(format="%.4f") for c in
-           ["ROC-AUC", "Log loss", "Brier", "ECE", "Mean xG", "Goal rate"]},
-        "Δ AUC vs LogReg-all (paired)": st.column_config.TextColumn("Δ AUC vs LogReg-all")})
-    st.caption("Intervals are reported for the unseen season only (match-level bootstrap); the held-out pool "
-               "rows are a sanity check on the training competitions.")
-    s = m["results"]["mlp_seed_summary"]
-    st.caption(f"MLP across 5 seeds: test AUC {s['test_roc_auc']['mean']:.4f} ± {s['test_roc_auc']['std']:.4f}, "
-               f"unseen-season AUC {s['ext_roc_auc']['mean']:.4f} ± {s['ext_roc_auc']['std']:.4f}; deployed seed "
-               f"chosen by validation log loss. Gradient boosting: tree count chosen on validation log loss; the "
-               f"isotonic version is calibrated on validation. StatsBomb xG is a reference only — never an input.")
-    ui.evidence(_findings(m))
+    with ui.panel(f"{MODEL_LABEL[best]} ranks first among our models on the unseen season",
+                  f"Training {d['train_shots']:,} shots from {d['train_matches']:,} matches · validation "
+                  f"{d['val_shots']:,} · test {d['test_shots']:,} (split by match) · unseen season "
+                  f"{d['external_shots']:,} shots: {ui.esc(d['external'])}. Penalties excluded (assigned the training "
+                  f"conversion rate {d['penalty_conversion_rate']:.3f}).", key="xg_table"):
+        st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
+            **{c: st.column_config.NumberColumn(format="%.4f") for c in
+               ["ROC-AUC", "Log loss", "Brier", "ECE", "Mean xG", "Goal rate"]},
+            "Δ AUC vs LogReg-all (paired)": st.column_config.TextColumn("Δ AUC vs LogReg-all")})
+        st.caption("Intervals are reported for the unseen season only (match-level bootstrap); the held-out pool "
+                   f"rows are a sanity check on the training competitions. MLP across 5 seeds: test AUC "
+                   f"{s['test_roc_auc']['mean']:.4f} ± {s['test_roc_auc']['std']:.4f}; deployed seed chosen by "
+                   "validation log loss. Gradient boosting: tree count chosen on validation log loss; the isotonic "
+                   "version is calibrated on validation.")
+        ui.evidence(_findings(m))
 
     a, b = st.columns(2)
     with a:
-        default = [k for k in ("mlp", "gradient_boosting", "logreg_all_features", "statsbomb_xg_reference")
-                   if k in m["calibration"]["ext"]]
-        pick = st.multiselect("Models in the calibration chart", list(m["calibration"]["ext"]), default=default,
-                              format_func=MODEL_LABEL.get, key="xg_cal_models")
-        fig = go.Figure()
-        fig.add_scatter(x=[0, 0.8], y=[0, 0.8], mode="lines", line=dict(color=INK2, width=1), name="perfect",
-                        hoverinfo="skip")
-        for k in pick:
-            c = m["calibration"]["ext"][k]
-            fig.add_scatter(x=c["mean_predicted"], y=c["fraction_goals"], mode="lines+markers", name=MODEL_LABEL[k],
-                            line=dict(color=MODEL_COLOR[k], width=2), marker=dict(size=8),
-                            hovertemplate=MODEL_LABEL[k] + "<br>predicted %{x:.3f}<br>observed %{y:.3f}<extra></extra>")
-        fig.update_layout(title="Calibration on the unseen season (decile bins)", xaxis_title="predicted xG",
-                          yaxis_title="observed goal rate")
-        # Five entries would wrap above the plot; the top-left corner is empty (points lie near the diagonal).
-        fig = style_figure(fig, 400, legend_top=False)
-        fig.update_layout(legend=dict(x=0.02, y=0.98, xanchor="left", yanchor="top", bgcolor="rgba(22,27,34,0.85)"))
-        st.plotly_chart(fig)
+        cal_best = min(ours, key=lambda k: ext[k]["ece"])
+        with ui.panel(f"Best calibrated: {MODEL_LABEL[cal_best]} (ECE {ext[cal_best]['ece']:.3f})",
+                      "Decile bins on the unseen season; on the diagonal = predicted xG matches the observed goal "
+                      "rate.", key="xg_cal"):
+            default = [k for k in ("mlp", "gradient_boosting", "logreg_all_features", "statsbomb_xg_reference")
+                       if k in m["calibration"]["ext"]]
+            pick = st.multiselect("Models shown", list(m["calibration"]["ext"]), default=default,
+                                  format_func=MODEL_LABEL.get, key="xg_cal_models")
+            fig = go.Figure()
+            fig.add_scatter(x=[0, 0.8], y=[0, 0.8], mode="lines", line=dict(color=INK2, width=1), name="perfect",
+                            hoverinfo="skip")
+            for k in pick:
+                c = m["calibration"]["ext"][k]
+                fig.add_scatter(x=c["mean_predicted"], y=c["fraction_goals"], mode="lines+markers", name=MODEL_LABEL[k],
+                                line=dict(color=MODEL_COLOR[k], width=2), marker=dict(size=8),
+                                hovertemplate=MODEL_LABEL[k] + "<br>predicted %{x:.3f}<br>observed %{y:.3f}<extra></extra>")
+            fig.update_layout(xaxis_title="predicted xG", yaxis_title="observed goal rate")
+            # Five entries would wrap above the plot; the top-left corner is empty (points lie near the diagonal).
+            fig = style_figure(fig, 400, legend_top=False)
+            fig.update_layout(legend=dict(x=0.02, y=0.98, xanchor="left", yanchor="top", bgcolor="rgba(22,27,34,0.85)"))
+            st.plotly_chart(fig)
     with b:
         hist = da.xg("training_history.csv")
-        fig = go.Figure()
-        for seed, h in hist.groupby("seed"):
-            fig.add_scatter(x=h["epoch"], y=h["train_loss"], mode="lines", line=dict(color=BLUE, width=1.5),
-                            name="train", legendgroup="t", showlegend=bool(seed == 42))
-            fig.add_scatter(x=h["epoch"], y=h["val_loss"], mode="lines", line=dict(color=ORANGE, width=1.5),
-                            name="validation", legendgroup="v", showlegend=bool(seed == 42))
-        fig.update_layout(title="MLP training / validation loss (5 seeds, early stopping)", xaxis_title="epoch",
-                          yaxis_title="binary cross-entropy")
-        st.plotly_chart(style_figure(fig, 400))
+        stop = hist.loc[hist.groupby("seed")["val_loss"].idxmin(), "epoch"]
+        with ui.panel(f"Validation loss bottoms out around epoch {stop.median():.0f}",
+                      f"Neural MLP training vs validation loss, {hist['seed'].nunique()} seeds, early stopping on "
+                      "validation loss.", key="xg_hist"):
+            fig = go.Figure()
+            for seed, h in hist.groupby("seed"):
+                fig.add_scatter(x=h["epoch"], y=h["train_loss"], mode="lines", line=dict(color=BLUE, width=1.5),
+                                name="train", legendgroup="t", showlegend=bool(seed == 42))
+                fig.add_scatter(x=h["epoch"], y=h["val_loss"], mode="lines", line=dict(color=ORANGE, width=1.5),
+                                name="validation", legendgroup="v", showlegend=bool(seed == 42))
+            fig.update_layout(xaxis_title="epoch", yaxis_title="binary cross-entropy")
+            st.plotly_chart(style_figure(fig, 400 + 54))
     a, b = st.columns(2)
     with a:
         col = "xg_gbm" if "xg_gbm" in shots else "xg_mlp"
         ns = shots[shots["shot_type"] != "Penalty"]
-        fig = go.Figure()
-        fig.add_histogram(x=ns.loc[ns["goal"] == 0, col], name="no goal", marker_color=BLUE, opacity=0.75,
-                          histnorm="probability density", nbinsx=40, marker_line_width=0)
-        fig.add_histogram(x=ns.loc[ns["goal"] == 1, col], name="goal", marker_color=ORANGE, opacity=0.75,
-                          histnorm="probability density", nbinsx=40, marker_line_width=0)
-        fig.update_layout(barmode="overlay", title=f"{SIZE_COL[col]} by outcome (unseen season)",
-                          xaxis_title="predicted xG", yaxis_title="density")
-        st.plotly_chart(style_figure(fig, 360))
+        g_med, n_med = ns.loc[ns["goal"] == 1, col].median(), ns.loc[ns["goal"] == 0, col].median()
+        with ui.panel(f"Goals had a median {SIZE_COL[col]} of {g_med:.2f}, misses {n_med:.2f}",
+                      f"Distribution of predicted xG by outcome, {len(ns):,} non-penalty shots of the unseen season.",
+                      key="xg_sep"):
+            fig = go.Figure()
+            fig.add_histogram(x=ns.loc[ns["goal"] == 0, col], name="no goal", marker_color=BLUE, opacity=0.75,
+                              histnorm="probability density", nbinsx=40, marker_line_width=0)
+            fig.add_histogram(x=ns.loc[ns["goal"] == 1, col], name="goal", marker_color=ORANGE, opacity=0.75,
+                              histnorm="probability density", nbinsx=40, marker_line_width=0)
+            fig.update_layout(barmode="overlay", xaxis_title="predicted xG", yaxis_title="density")
+            st.plotly_chart(style_figure(fig, 360))
     with b:
         imp = da.xg("permutation_importance.csv").head(12)
-        fig = go.Figure(go.Bar(x=imp["log_loss_increase"], y=imp["feature"], orientation="h", marker_color=BLUE,
-                               marker_line_width=0, width=0.6,
-                               hovertemplate="%{y}: +%{x:.4f} log loss<extra></extra>"))
-        fig.update_layout(title="MLP permutation importance (log-loss increase, test set)",
-                          yaxis=dict(autorange="reversed"), xaxis_title="log-loss increase when shuffled")
-        st.plotly_chart(style_figure(fig, 360))
+        with ui.panel(f"Most important input to the MLP: {ui.esc(imp.iloc[0]['feature'])}",
+                      "Permutation importance on the test set: increase in log loss when the feature is shuffled.",
+                      key="xg_imp"):
+            fig = go.Figure(go.Bar(x=imp["log_loss_increase"], y=imp["feature"], orientation="h", marker_color=BLUE,
+                                   marker_line_width=0, width=0.6,
+                                   hovertemplate="%{y}: +%{x:.4f} log loss<extra></extra>"))
+            fig.update_layout(yaxis=dict(autorange="reversed"), xaxis_title="log-loss increase when shuffled")
+            st.plotly_chart(style_figure(fig, 360))
     n_goals = int(shots.loc[shots["shot_type"] != "Penalty", "goal"].sum())
     ui.limitation(f"Unseen-season evaluation uses {d['external_shots']:,} non-penalty shots ({n_goals} goals) — read "
                   "the bootstrap intervals, not just the point estimates. Freeze frames show visible players only; "
@@ -145,95 +170,123 @@ def performance(ctx, m, shots):
 
 
 def shot_explorer(ctx, shots):
-    c1, c2, c3, c4 = st.columns([1.1, 2.2, 1.1, 1])
-    team = c1.selectbox("Team", da.teams(), key="xg_team_pick")
+    team = ui.focus_team(ctx)
     m = da.match_options(team)
-    label = c2.selectbox("Match", ["Whole season"] + m["label"].tolist(), key=f"xg_match_{team}")
-    side = c3.radio("Shots by", [team, "Opponents"], horizontal=True, key=f"xg_side_{team}")
-    size_opts = [c for c in SIZE_COL if c in shots]
-    xg_col = c4.selectbox("Size by", size_opts, format_func=SIZE_COL.get, key="xg_size")
+    with ui.toolbar("xg"):
+        c1, c2, c3 = st.columns([2.3, 1.4, 1.1])
+        label = c1.selectbox("Match", ["Whole season"] + m["label"].tolist(), key=f"xg_match_{team}")
+        side = c2.radio("Shots by", [team, "Opponents"], horizontal=True, key=f"xg_side_{team}")
+        size_opts = [c for c in SIZE_COL if c in shots]
+        xg_col = c3.selectbox("Size by", size_opts, format_func=SIZE_COL.get, key="xg_size")
 
     s = shots[shots["match_id"].isin(m["match_id"])]
     if label != "Whole season":
         s = s[s["match_id"] == int(m.loc[m["label"] == label, "match_id"].iloc[0])]
     s = (s[s["team"] == team] if side == team else s[s["team"] != team]).reset_index(drop=True)
+    who = team if side == team else f"{team}'s opponents"
+    scope = label if label != "Whole season" else "whole season"
+    if s.empty:
+        st.info(f"No shots for {who} in this selection.")
+        return
 
-    k = st.columns(4)
-    k[0].metric("Shots", len(s))
-    k[1].metric("Goals", int(s["goal"].sum()))
-    k[2].metric(SIZE_COL[xg_col], f"{s[xg_col].sum():.2f}")
-    k[3].metric("StatsBomb xG", f"{s['statsbomb_xg'].sum():.2f}")
+    model = SIZE_COL[xg_col]
+    goals, xg_sum = int(s["goal"].sum()), float(s[xg_col].sum())
+    top = (s.groupby("player").agg(shots=("goal", "size"), goals=("goal", "sum"), xg=(xg_col, "sum"),
+                                   sb_xg=("statsbomb_xg", "sum")).sort_values("xg", ascending=False))
+    bc = s.loc[s[xg_col].idxmax()]
+    in_box = (s["x"] >= 102) & s["y"].between(18, 62)
+    box_share = s.loc[in_box, xg_col].sum() / xg_sum if xg_sum else 0.0
+    ui.takeaways([
+        ("Biggest threat", ui.esc(top.index[0]),
+         f"{top.iloc[0]['xg']:.2f} {model} from {int(top.iloc[0]['shots'])} shots · {int(top.iloc[0]['goals'])} goals"),
+        ("Finishing vs expectation", f"{goals - xg_sum:+.2f} goals vs xG",
+         f"{goals} goals from {xg_sum:.2f} expected on {len(s)} shots — small samples swing widely"),
+        ("Best chance", f"{bc[xg_col]:.2f} xG · {ui.esc(bc['player'])}",
+         f"{bc['minute']}' · {ui.esc(bc['post_outcome'])}" + (f" · {bc['match_date']}" if label == "Whole season" else "")),
+        ("Inside the box", f"{box_share:.0%} of the xG",
+         f"{int(in_box.sum())} of {len(s)} shots taken inside the penalty area"),
+    ], title=f"Key findings · {who}, {scope}")
+    ui.kpis([dict(label="Shots", value=len(s)), dict(label="Goals", value=goals),
+             dict(label=model, value=f"{xg_sum:.2f}", delta=f"{goals - xg_sum:+.2f} goals vs xG", delta_color="off"),
+             dict(label="StatsBomb xG (reference)", value=f"{s['statsbomb_xg'].sum():.2f}"),
+             dict(label="xG per shot", value=f"{xg_sum / len(s):.3f}")])
 
-    left, right = st.columns([1.35, 1])
+    left, right = st.columns([1.3, 1])
     sel = None
     with left:
-        if label != "Whole season":
-            options = [f"{r.minute}' {r.player} · {r.post_outcome} · xG {getattr(r, xg_col):.2f}" for r in s.itertuples()]
-            pick = st.selectbox("Inspect shot", ["—"] + options, key=f"xg_pick_{label}_{side}")
-            sel = s.iloc[options.index(pick)] if pick != "—" else None
-        else:
-            st.caption("Pick a single match to inspect individual shots and their freeze frames.")
-        who = team if side == team else f"{team}'s opponents"
-        st.plotly_chart(shot_map_figure(s, xg_col=xg_col, selected=sel,
-                                        title=f"{who} · {label if label != 'Whole season' else 'whole season'}"))
+        with ui.panel(f"Where {ui.esc(who)} shot from · {ui.esc(scope)}",
+                      f"Marker size = {model}; stars are goals. Hover a shot for details.", key="xg_map"):
+            if label != "Whole season":
+                options = [f"{r.minute}' {r.player} · {r.post_outcome} · xG {getattr(r, xg_col):.2f}"
+                           for r in s.itertuples()]
+                pick = st.selectbox("Inspect shot", ["—"] + options, key=f"xg_pick_{label}_{side}")
+                sel = s.iloc[options.index(pick)] if pick != "—" else None
+            st.plotly_chart(shot_map_figure(s, xg_col=xg_col, selected=sel))
     with right:
         if sel is None:
-            st.markdown(f"**Top players by {SIZE_COL[xg_col]}**")
-            top = (s.groupby("player").agg(shots=("goal", "size"), goals=("goal", "sum"), xg=(xg_col, "sum"),
-                                           sb_xg=("statsbomb_xg", "sum")).sort_values("xg", ascending=False).head(12))
-            top["goals − xG"] = top["goals"] - top["xg"]
-            st.dataframe(top.reset_index().rename(columns={"player": "Player", "shots": "Shots", "goals": "Goals",
-                                                           "xg": "xG", "sb_xg": "SB xG", "goals − xG": "G − xG"}),
-                         hide_index=True, column_config={
-                             "Player": st.column_config.TextColumn(width=170),
-                             "Shots": st.column_config.NumberColumn(width=48),
-                             "Goals": st.column_config.NumberColumn(width=48),
-                             "xG": st.column_config.NumberColumn(format="%.2f", width=56),
-                             "SB xG": st.column_config.NumberColumn(format="%.2f", width=56,
-                                                                    help="StatsBomb's own xG (reference)"),
-                             "G − xG": st.column_config.NumberColumn(format="%+.2f", width=60)})
+            with ui.panel(f"Players ranked by {model}", "Pick a single match to inspect individual shots and their "
+                          "freeze frames." if label == "Whole season" else "Choose a shot on the left to see its "
+                          "freeze frame.", key="xg_players"):
+                t = top.head(12).copy()
+                t["goals − xG"] = t["goals"] - t["xg"]
+                st.dataframe(t.reset_index().rename(columns={"player": "Player", "shots": "Shots", "goals": "Goals",
+                                                             "xg": "xG", "sb_xg": "SB xG", "goals − xG": "G − xG"}),
+                             hide_index=True, column_config={
+                                 "Player": st.column_config.TextColumn(width=170),
+                                 "Shots": st.column_config.NumberColumn(width=48),
+                                 "Goals": st.column_config.NumberColumn(width=48),
+                                 "xG": st.column_config.NumberColumn(format="%.2f", width=56),
+                                 "SB xG": st.column_config.NumberColumn(format="%.2f", width=56,
+                                                                        help="StatsBomb's own xG (reference)"),
+                                 "G − xG": st.column_config.NumberColumn(format="%+.2f", width=60)})
         else:
-            ff = da.csv("shot_freeze_frames.csv")
-            frame = ff[ff["shot_id"] == sel["shot_id"]]
-            st.plotly_chart(freeze_frame_figure(sel, frame))
-            cols = st.columns(4)
-            for col, (c, lab) in zip(cols, [("xg_gbm", "Boosting"), ("xg_mlp", "Neural"), ("xg_logreg", "LogReg"),
-                                             ("statsbomb_xg", "StatsBomb")]):
-                if c in sel:
-                    col.metric(f"{lab} xG", f"{sel[c]:.3f}")
-            facts = {
-                "Outcome": sel["post_outcome"], "Distance (yd)": f"{sel['distance']:.1f}",
-                "Visible goal angle (°)": f"{math.degrees(sel['angle']):.1f}",
-                "Body part / technique": f"{sel['body_part']} / {sel['technique']}",
-                "Shot type / play pattern": f"{sel['shot_type']} / {sel['play_pattern']}",
-                "Under pressure / first time": f"{bool(sel['under_pressure'])} / {bool(sel['first_time'])}",
-                "Assist": ("cross" if sel["assist_cross"] else "through ball" if sel["assist_through_ball"]
-                           else "cut-back" if sel["assist_cut_back"] else "pass" if sel["assisted"] else "none"),
-                "Defenders in shooting cone": f"{sel['n_def_in_cone']:.0f}" if pd.notna(sel["n_def_in_cone"]) else "n/a",
-                "Nearest defender (yd)": f"{sel['nearest_def_dist']:.1f}" if pd.notna(sel["nearest_def_dist"]) else "n/a",
-                "GK distance to goal (yd)": f"{sel['gk_dist_to_goal']:.1f}" if pd.notna(sel["gk_dist_to_goal"]) else "n/a",
-            }
-            st.dataframe(pd.DataFrame([(k, str(v)) for k, v in facts.items()], columns=["Pre-shot feature", "Value"]),
-                         hide_index=True)
+            with ui.panel(f"{sel['minute']}' {ui.esc(sel['player'])}: {ui.esc(sel['post_outcome'])}, "
+                          f"{sel[xg_col]:.2f} xG", "Freeze frame at the moment of the shot: visible players only.",
+                          key="xg_shot"):
+                ff = da.csv("shot_freeze_frames.csv")
+                frame = ff[ff["shot_id"] == sel["shot_id"]]
+                st.plotly_chart(freeze_frame_figure(sel, frame))
+                cols = st.columns(4)
+                for col, (c, lab) in zip(cols, [("xg_gbm", "Boosting"), ("xg_mlp", "Neural"), ("xg_logreg", "LogReg"),
+                                                 ("statsbomb_xg", "StatsBomb")]):
+                    if c in sel:
+                        col.metric(f"{lab} xG", f"{sel[c]:.3f}", border=True)
+                facts = {
+                    "Outcome": sel["post_outcome"], "Distance (yd)": f"{sel['distance']:.1f}",
+                    "Visible goal angle (°)": f"{math.degrees(sel['angle']):.1f}",
+                    "Body part / technique": f"{sel['body_part']} / {sel['technique']}",
+                    "Shot type / play pattern": f"{sel['shot_type']} / {sel['play_pattern']}",
+                    "Under pressure / first time": f"{bool(sel['under_pressure'])} / {bool(sel['first_time'])}",
+                    "Assist": ("cross" if sel["assist_cross"] else "through ball" if sel["assist_through_ball"]
+                               else "cut-back" if sel["assist_cut_back"] else "pass" if sel["assisted"] else "none"),
+                    "Defenders in shooting cone": f"{sel['n_def_in_cone']:.0f}" if pd.notna(sel["n_def_in_cone"]) else "n/a",
+                    "Nearest defender (yd)": f"{sel['nearest_def_dist']:.1f}" if pd.notna(sel["nearest_def_dist"]) else "n/a",
+                    "GK distance to goal (yd)": f"{sel['gk_dist_to_goal']:.1f}" if pd.notna(sel["gk_dist_to_goal"]) else "n/a",
+                }
+                st.dataframe(pd.DataFrame([(k, str(v)) for k, v in facts.items()],
+                                          columns=["Pre-shot feature", "Value"]), hide_index=True)
 
 
 def probe(ctx):
-    st.markdown("Move the inputs to see how the trained models respond. This queries the saved models with a "
-                "hand-specified situation (an inference probe — not training data).")
     pred = da.xg_predictor(str(da.XG_DIR))
-    a, b, c = st.columns(3)
-    x = a.slider("Shot x (yards from own goal line)", 80.0, 119.0, 105.0, 0.5, key="pr_x")
-    y = a.slider("Shot y (0 = left touchline)", 5.0, 75.0, 40.0, 0.5, key="pr_y")
-    body = b.selectbox("Body part", ["Right Foot", "Left Foot", "Head", "Other"], key="pr_body")
-    technique = b.selectbox("Technique", ["Normal", "Half Volley", "Volley", "Lob", "Diving Header", "Overhead Kick",
-                                          "Backheel"], key="pr_tech")
-    pattern = b.selectbox("Play pattern", ["Regular Play", "From Counter", "From Corner", "From Free Kick",
-                                           "From Throw In"], key="pr_pattern")
-    n_cone = c.slider("Defenders in shooting cone", 0, 6, 1, key="pr_cone")
-    nearest = c.slider("Nearest defender distance (yd)", 0.5, 15.0, 3.0, 0.5, key="pr_near")
-    gk_dist = c.slider("Goalkeeper distance from goal (yd)", 0.0, 12.0, 2.0, 0.5, key="pr_gk")
-    flags = st.multiselect("Situation", ["under_pressure", "first_time", "one_on_one", "assist_cross",
-                                         "assist_through_ball", "assist_cut_back"], default=["first_time"], key="pr_flags")
+    left, right = st.columns([1.25, 1])
+    with left:
+        with ui.panel("Describe a shot", "Queries the saved models with a hand-specified situation — an inference "
+                      "probe, not training data.", key="pr_in"):
+            a, b, c = st.columns(3)
+            x = a.slider("Shot x (yards from own goal line)", 80.0, 119.0, 105.0, 0.5, key="pr_x")
+            y = a.slider("Shot y (0 = left touchline)", 5.0, 75.0, 40.0, 0.5, key="pr_y")
+            body = b.selectbox("Body part", ["Right Foot", "Left Foot", "Head", "Other"], key="pr_body")
+            technique = b.selectbox("Technique", ["Normal", "Half Volley", "Volley", "Lob", "Diving Header",
+                                                  "Overhead Kick", "Backheel"], key="pr_tech")
+            pattern = b.selectbox("Play pattern", ["Regular Play", "From Counter", "From Corner", "From Free Kick",
+                                                   "From Throw In"], key="pr_pattern")
+            n_cone = c.slider("Defenders in shooting cone", 0, 6, 1, key="pr_cone")
+            nearest = c.slider("Nearest defender distance (yd)", 0.5, 15.0, 3.0, 0.5, key="pr_near")
+            gk_dist = c.slider("Goalkeeper distance from goal (yd)", 0.0, 12.0, 2.0, 0.5, key="pr_gk")
+            flags = st.multiselect("Situation", ["under_pressure", "first_time", "one_on_one", "assist_cross",
+                                                 "assist_through_ball", "assist_cut_back"], default=["first_time"],
+                                   key="pr_flags")
     gk_x = 120 - gk_dist
     row = {"x": x, "y": y, "distance": shot_distance(x, y), "angle": shot_angle(x, y), "body_part": body,
            "technique": technique, "shot_type": "Open Play", "play_pattern": pattern, "open_goal": 0,
@@ -247,17 +300,20 @@ def probe(ctx):
     df = pd.DataFrame([row])
     p = float(pred.predict(df)[0])
     g = pred.predict_gbm(df)
-    l, r = st.columns([1, 1.3])
-    l.metric("Neural xG (MLP)", f"{p:.3f}")
-    if g is not None:
-        l.metric("Gradient boosting xG", f"{float(g[0]):.3f}")
-    l.caption(f"Distance {row['distance']:.1f} yd · visible angle {math.degrees(row['angle']):.1f}°. Trees react in "
-              "steps, the MLP smoothly — both are fitted to the same features.")
-    fig = vertical_half_pitch(height=420)
-    fig.add_scatter(x=[y, 36, 44, y], y=[x, 120, 120, x], fill="toself", fillcolor=rgba(INK, 0.1),
-                    line=dict(color=rgba(INK, 0.35)), hoverinfo="skip", showlegend=False)
-    fig.add_scatter(x=[y], y=[x], mode="markers", marker=dict(size=10 + 50 * math.sqrt(p), color=ORANGE, symbol="star"),
-                    showlegend=False, hoverinfo="skip")
-    fig.add_scatter(x=[40], y=[gk_x], mode="markers", marker=dict(size=12, color=AQUA, symbol="diamond"),
-                    showlegend=False, hoverinfo="skip")
-    r.plotly_chart(fig)
+    with right:
+        with ui.panel(f"A shot like this is scored about {p:.0%} of the time (neural xG)",
+                      f"Distance {row['distance']:.1f} yd · visible angle {math.degrees(row['angle']):.1f}°. Trees react "
+                      "in steps, the MLP smoothly — both are fitted to the same features.", key="pr_out"):
+            k1, k2 = st.columns(2)
+            k1.metric("Neural xG (MLP)", f"{p:.3f}", border=True)
+            if g is not None:
+                k2.metric("Gradient boosting xG", f"{float(g[0]):.3f}", border=True)
+            fig = vertical_half_pitch(height=380)
+            fig.add_scatter(x=[y, 36, 44, y], y=[x, 120, 120, x], fill="toself", fillcolor=rgba(INK, 0.1),
+                            line=dict(color=rgba(INK, 0.35)), hoverinfo="skip", showlegend=False)
+            fig.add_scatter(x=[y], y=[x], mode="markers",
+                            marker=dict(size=10 + 50 * math.sqrt(p), color=ORANGE, symbol="star"),
+                            showlegend=False, hoverinfo="skip")
+            fig.add_scatter(x=[40], y=[gk_x], mode="markers", marker=dict(size=12, color=AQUA, symbol="diamond"),
+                            showlegend=False, hoverinfo="skip")
+            st.plotly_chart(fig)

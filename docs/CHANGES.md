@@ -183,3 +183,47 @@ cards is read from the existing artifacts at run time.
 Status: implemented and tested (headless run of every page and widget on both datasets, 0 failures;
 28 unit tests pass; browser check at 1440 × 900 of every page on the Premier League dataset and of Home, Player
 profile and Team style on Leverkusen; automated legend/title overlap check on every chart in every tab).
+
+---
+
+# Frontend v2 — answer-first page template (2026-12-07, branch `feature/frontend-v2`)
+
+Presentation only, plus one wording fix (below). No model, metric, artifact or data file changed. Every
+headline, title and number is computed from the existing artifacts and tables at run time; nothing is
+hard-coded.
+
+Design rules (from Streamlit's dashboard guidance and data-storytelling practice):
+* **Answer first.** Every page follows one template: page header (data context · title · the question the
+  page answers · method badges) → toolbar (filters in one bordered row) → **Key findings** band (3–4
+  sentences generated from the data) → KPI tiles → panels → details on demand (expanders).
+* **Active titles.** Each chart sits in a panel whose title states what the chart shows (e.g. "Arsenal
+  finish 1st most often (73 % of simulations)"); the subtitle says how to read it. Plotly titles were
+  removed from charts in panels.
+* **One global filter.** A sidebar *Focus team* drives every page (Home KPIs, profiles, compatibility,
+  chemistry, formation, team style, xG, league highlight). Per-page team pickers were removed; the
+  player picker remembers the last player across pages.
+* **Theme over CSS hacks.** Custom CSS styles only SquadSync's own classes and keyed containers.
+
+| File | Change |
+|---|---|
+| `app/ui.py` | Rewritten design system: `page_header`, `context`, `toolbar`, `takeaways`, `kpis` (native bordered `st.metric` with sparklines), `panel`, `section`, `details`, `focus_team`, `pick_player`, `page_link`, `ordinal` |
+| `app/streamlit_app.py` | Sidebar *Focus team* selector; Home icon |
+| `.streamlit/config.toml` | Page top / bottom padding |
+| `src/viz/pitch.py` | `style_figure`: compact margins for untitled charts inside panels (extra side room for radar labels) |
+| `app/views/overview.py` | Home: focus-team KPIs with sparklines and league-average deltas, "What the models found" band from the saved metrics, module cards with equal heights, match timeline with an active title |
+| `app/views/player_profile.py` | Key findings (strongest / weakest per-90 area, best observed partner, most similar player), percentile bars coloured at the peer median, similar players and best-fitting team-mates panels |
+| `app/views/compatibility.py` | Five tabs (Partners · Similar ≠ compatible · Pair synergy · Passing-link GCN · Model evidence); findings bands; tables, inspector and squad matrix in panels |
+| `app/views/chemistry.py` | Findings (most involved, key bridge, structural keystone, strongest link); removal scenario defaults to the keystone; tabs for importance, links, removal and season-model context |
+| `app/views/formation.py` | Findings (recommendation, robustness, runner-up gap, opponent rules); an explicit notice when the focus team has no full XI |
+| `app/views/team_style.py` | Focus team vs "Compare with"; the three biggest percentile gaps as findings |
+| `app/views/xg.py` | Tabs Shot explorer · Model evidence · Model probe; findings for both |
+| `app/views/current_season.py` | Findings (title favourite, focus projection, relegation risk, biggest projected climb); evaluation verdicts as findings; the "market is better" note now shows only when the bootstrap interval says so |
+| `app/views/replication.py` | Findings (claims that replicate / changed), forest plots in panels |
+| `src/models/formation/engine.py` | Confidence note said "opponent profile from only N matches (both vs the same team)" for every dataset, which is false on a full league season. Now: "opponent profile from N matches", with "(very few: weak evidence)" below 5 |
+
+Status: implemented and tested — headless run of every page and every select / radio widget on both
+datasets (0 failures), entry-point checks (dataset switch, Fan mode, objective, xG size, calibration
+radio), Fan-mode run of every page, the formation "no full XI" path, and 28 unit tests pass. Browser check
+at 1440 × 900 on the Premier League dataset: every page's default view plus the Synergy, Model evidence
+and League evaluation tabs; automated chart title / legend overlap check on Home, Compatibility, xG and
+Chemistry (0 overlaps). The Leverkusen dataset was checked headlessly only in this round.

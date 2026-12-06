@@ -1,27 +1,42 @@
-"""Shared UI helpers: page header, KPI tiles, tags, evidence / limitation notes and CI verdicts."""
+"""SquadSync design system.
+
+Every page follows one template, answer first:
+  page_header  - what the page answers, its data context and method badges
+  toolbar      - the page's own filters in one row (the focus team lives in the sidebar)
+  takeaways    - 2-4 key findings computed live from the data (the answer)
+  kpis         - bordered native metrics, optionally with sparklines
+  panel        - a bordered card whose title states the takeaway of the chart inside
+  details      - method, full tables and secondary views on demand (expanders)
+
+Colours, fonts and borders come from .streamlit/config.toml. The CSS below styles only SquadSync's own
+HTML classes (ss-*) and keyed containers (st-key-*), so it does not depend on Streamlit's internal markup.
+"""
 
 import html
+import re
+from contextlib import contextmanager
 
 import streamlit as st
 
 CSS = """
 <style>
 :root {
-  --ss-bg: #0e1117; --ss-surface: #161b22; --ss-surface-2: #1c222b; --ss-border: #252b35; --ss-border-soft: #1f252e;
-  --ss-ink: #e6e9ee; --ss-ink-2: #98a2b0; --ss-ink-3: #6b7584; --ss-primary: #338ced; --ss-radius: 12px;
+  --ss-surface: #161b22; --ss-surface-2: #1c222b; --ss-border: #252b35; --ss-border-soft: #1f252e;
+  --ss-ink: #e6e9ee; --ss-ink-2: #98a2b0; --ss-ink-3: #6b7584; --ss-primary: #338ced;
 }
-/* ---------- layout ---------- */
-.block-container {padding-top: 2.2rem; padding-bottom: 3.5rem; max-width: 1440px;}
-[data-testid="stHeader"] {background: rgba(14, 17, 23, .72); backdrop-filter: blur(10px);}
-h1, h2, h3, h4 {letter-spacing: -0.015em;}
-[data-testid="stHeadingWithActionElements"] > h4 {font-size: 1.06rem; margin: 1.5rem 0 .55rem 0 !important; padding: 0;
-  display: flex; align-items: center; gap: .55rem;}
-[data-testid="stHeadingWithActionElements"] > h4::before {content: ""; width: 3px; height: 1.05em; border-radius: 2px;
-  background: var(--ss-primary); flex: none;}
-hr {border-color: var(--ss-border-soft) !important;}
+h1, h2, h3 {letter-spacing: -0.015em;}
 
 /* ---------- page header ---------- */
-.ss-head {position: relative; padding: 1.35rem 1.5rem 1.25rem 1.5rem; margin: 0 0 1.25rem 0; border-radius: 16px;
+.ss-ph {padding: 0 0 1rem 0; margin: 0 0 1.1rem 0; border-bottom: 1px solid var(--ss-border-soft);}
+.ss-ph-ctx {display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .72rem; font-weight: 650;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--ss-ink-3);}
+.ss-ph-ctx b {color: #9cc6f5; font-weight: 650;}
+.ss-ph-ctx i {width: 4px; height: 4px; border-radius: 50%; background: var(--ss-ink-3); display: inline-block;}
+.ss-ph h1 {font-size: 1.85rem; line-height: 1.15; margin: .35rem 0 .3rem 0; padding: 0; font-weight: 700;}
+.ss-ph-q {color: var(--ss-ink-2); font-size: 1rem; line-height: 1.5; margin: 0 0 .65rem 0; max-width: 980px;}
+
+/* ---------- home hero ---------- */
+.ss-head {position: relative; padding: 1.5rem 1.6rem 1.35rem 1.6rem; margin: 0 0 1.25rem 0; border-radius: 16px;
   border: 1px solid var(--ss-border); overflow: hidden;
   background: radial-gradient(120% 140% at 0% 0%, rgba(51,140,237,.16) 0%, rgba(51,140,237,0) 55%),
               linear-gradient(180deg, #151a22 0%, #12161d 100%);}
@@ -32,20 +47,44 @@ hr {border-color: var(--ss-border-soft) !important;}
   background: rgba(51,140,237,.10); border: 1px solid rgba(51,140,237,.25);}
 .ss-eyebrow::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ss-primary);
   box-shadow: 0 0 0 3px rgba(51,140,237,.25);}
-.ss-head h1 {margin: .65rem 0 .3rem 0; padding: 0; font-size: 1.9rem; line-height: 1.15; font-weight: 700;}
-.ss-head p {margin: 0; color: var(--ss-ink-2); font-size: .97rem; line-height: 1.5; max-width: 980px;}
-.ss-meta {display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem;}
-.ss-meta span {font-size: .74rem; color: var(--ss-ink-2); padding: .18rem .55rem; border-radius: 6px;
+.ss-head h1 {margin: .65rem 0 .3rem 0; padding: 0; font-size: 2rem; line-height: 1.15; font-weight: 700;}
+.ss-head p {margin: 0; color: var(--ss-ink-2); font-size: 1rem; line-height: 1.5; max-width: 980px;}
+.ss-meta {display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem;}
+.ss-meta span {font-size: .75rem; color: var(--ss-ink-2); padding: .18rem .55rem; border-radius: 6px;
   background: rgba(255,255,255,.04); border: 1px solid var(--ss-border);}
 
-/* ---------- cards, tags, notes ---------- */
-.ss-card {border: 1px solid var(--ss-border); border-radius: var(--ss-radius); padding: 1rem 1.1rem;
-  background: var(--ss-surface); height: 100%; transition: border-color .15s ease;}
-.ss-card:hover {border-color: #34405080;}
-.ss-card h4 {margin: .15rem 0 .35rem 0 !important; font-size: 1rem; display: block !important;}
-.ss-card h4::before {display: none !important;}
+/* ---------- key findings band ---------- */
+.ss-take {border: 1px solid rgba(51,140,237,.28); border-radius: 14px; margin: .2rem 0 1rem 0; overflow: hidden;
+  background: linear-gradient(180deg, rgba(51,140,237,.09) 0%, rgba(51,140,237,.03) 100%);}
+.ss-take-h {display: flex; align-items: center; gap: .5rem; padding: .6rem 1.1rem 0 1.1rem; font-size: .7rem;
+  font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #9cc6f5;}
+.ss-take-h::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ss-primary);}
+.ss-take-g {display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));}
+.ss-ti {padding: .55rem 1.1rem .85rem 1.1rem; border-left: 1px solid rgba(51,140,237,.16);}
+.ss-ti:first-child {border-left: none;}
+.ss-ti .l {font-size: .7rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ss-ink-3);
+  margin-bottom: .2rem;}
+.ss-ti .v {font-size: 1.12rem; font-weight: 700; color: var(--ss-ink); line-height: 1.3;}
+.ss-ti .d {font-size: .84rem; color: var(--ss-ink-2); line-height: 1.45; margin-top: .2rem;}
+
+/* ---------- panels (st.container(border=True, key="pn_*")) ---------- */
+[class*="st-key-pn_"] {background: var(--ss-surface); border-radius: 14px !important;}
+.ss-pt {margin: -.1rem 0 .35rem 0;}
+.ss-pt-t {font-size: 1.02rem; font-weight: 650; color: var(--ss-ink); line-height: 1.35;}
+.ss-pt-s {font-size: .83rem; color: var(--ss-ink-3); line-height: 1.45; margin-top: .15rem;}
+[class*="st-key-tb_"] {background: var(--ss-surface); border: 1px solid var(--ss-border); border-radius: 14px;
+  padding: .7rem .95rem .2rem .95rem;}
+
+/* ---------- section titles ---------- */
+.ss-sec {margin: 1.4rem 0 .6rem 0; display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap;}
+.ss-sec-t {font-size: 1.12rem; font-weight: 700; color: var(--ss-ink); display: flex; align-items: center; gap: .55rem;}
+.ss-sec-t::before {content: ""; width: 3px; height: 1.05em; border-radius: 2px; background: var(--ss-primary);}
+.ss-sec-s {font-size: .85rem; color: var(--ss-ink-3);}
+
+/* ---------- tags, notes, verdicts ---------- */
+.ss-card {border: 1px solid var(--ss-border); border-radius: 12px; padding: 1rem 1.1rem; background: var(--ss-surface);}
+.ss-card h4 {margin: .15rem 0 .35rem 0 !important; font-size: 1rem;}
 .ss-card p {margin: 0; color: #a9b1bd; font-size: .88rem; line-height: 1.5;}
-.ss-card .ss-num {font-size: 1.05rem; font-weight: 650; color: var(--ss-ink); margin-top: .5rem;}
 .ss-tag {display: inline-block; font-size: .64rem; font-weight: 650; letter-spacing: .06em; padding: .14rem .5rem;
   border-radius: 999px; margin: 0 .3rem .35rem 0; text-transform: uppercase; border: 1px solid #2c3440;
   color: #b7bfca; background: #1a2029;}
@@ -68,55 +107,24 @@ hr {border-color: var(--ss-border-soft) !important;}
 .ss-foot {margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ss-border-soft); color: var(--ss-ink-3);
   font-size: .78rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem;}
 
-/* ---------- native elements ---------- */
-[data-testid="stMetric"] {background: var(--ss-surface); border: 1px solid var(--ss-border); border-radius: var(--ss-radius);
-  padding: .8rem 1rem .75rem 1rem;}
-[data-testid="stMetricLabel"] p {color: var(--ss-ink-2); font-size: .8rem; font-weight: 600;}
-[data-testid="stPlotlyChart"] {background: var(--ss-surface); border: 1px solid var(--ss-border);
-  border-radius: var(--ss-radius); overflow: hidden;}
-[data-testid="stDataFrame"] {border-radius: 10px; overflow: hidden;}
-[data-testid="stExpander"] details {background: var(--ss-surface); border-color: var(--ss-border);
-  border-radius: var(--ss-radius);}
-[data-testid="stExpander"] summary:hover {color: var(--ss-ink);}
-.stTabs [data-baseweb="tab-list"] {gap: .35rem; border-bottom: 1px solid var(--ss-border);}
-.stTabs [data-baseweb="tab"] {padding: .5rem .85rem; color: var(--ss-ink-2); font-weight: 600;}
-.stTabs [data-baseweb="tab"][aria-selected="true"] {color: var(--ss-ink);}
-.stTabs [data-baseweb="tab"]:hover {color: var(--ss-ink);}
-[data-testid="stCaptionContainer"] {color: var(--ss-ink-3);}
-[data-testid="stAlert"] {border-radius: var(--ss-radius);}
-
 /* ---------- sidebar ---------- */
-[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {padding-bottom: .4rem;}
-[data-testid="stSidebarNav"] a {border-radius: 8px; margin: 1px 0;}
-[data-testid="stSidebarNav"] a[aria-current="page"] {background: rgba(51,140,237,.13);}
-[data-testid="stSidebarNav"] a[aria-current="page"] span {color: #cfe3fb;}
-[data-testid="stNavSectionHeader"] {font-size: .68rem !important; letter-spacing: .09em; text-transform: uppercase;
-  color: var(--ss-ink-3) !important; font-weight: 650;}
-[data-testid="stSidebar"] .ss-side-label {font-size: .68rem; letter-spacing: .09em; text-transform: uppercase;
-  color: var(--ss-ink-3); font-weight: 650; margin: .2rem 0 .1rem 0;}
-[data-testid="stSidebar"] .ss-status {font-size: .78rem; color: var(--ss-ink-2); display: flex; gap: .45rem;
-  align-items: flex-start; line-height: 1.4;}
-[data-testid="stSidebar"] .ss-status i {width: 8px; height: 8px; border-radius: 50%; background: #0aac23; flex: none;
-  margin-top: .35rem; box-shadow: 0 0 0 3px rgba(10,172,35,.2);}
-[data-testid="stSidebar"] .ss-status.warn i {background: #fbb315; box-shadow: 0 0 0 3px rgba(251,179,21,.2);}
-/* ---------- overview module cards (st.container(key="mod_*")) ---------- */
-[data-testid="stHorizontalBlock"]:has([class*="st-key-mod_"]) {align-items: stretch;}
-[data-testid="stHorizontalBlock"]:has([class*="st-key-mod_"]) > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {height: 100%;}
-[data-testid="stLayoutWrapper"]:has(> [class*="st-key-mod_"]) {flex: 1 1 auto;}
+.ss-side-label {font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--ss-ink-3);
+  font-weight: 650; margin: .2rem 0 .1rem 0;}
+.ss-status {font-size: .78rem; color: var(--ss-ink-2); display: flex; gap: .45rem; align-items: flex-start; line-height: 1.4;}
+.ss-status i {width: 8px; height: 8px; border-radius: 50%; background: #0aac23; flex: none; margin-top: .35rem;
+  box-shadow: 0 0 0 3px rgba(10,172,35,.2);}
+.ss-status.warn i {background: #fbb315; box-shadow: 0 0 0 3px rgba(251,179,21,.2);}
+
+/* ---------- home module cards (st.container(border=True, key="mod_*")) ---------- */
 [class*="st-key-mod_"] {background: linear-gradient(180deg, #171c24 0%, #141920 100%); border-radius: 14px !important;
-  flex: 1 1 auto; transition: border-color .15s ease, transform .15s ease;}
-[class*="st-key-mod_"] > [data-testid="stElementContainer"]:last-child {margin-top: auto;}
-[class*="st-key-mod_"]:hover {border-color: rgba(51,140,237,.45) !important; transform: translateY(-1px);}
-[class*="st-key-mod_"] [data-testid="stMarkdownContainer"] p strong {font-size: 1.02rem; color: var(--ss-ink);}
-[class*="st-key-mod_"] [data-testid="stIconMaterial"] {color: #5aa5f2;}
-.ss-mod-text {color: #a9b1bd; font-size: .87rem; line-height: 1.5; margin: 0 0 .6rem 0 !important;}
+  transition: border-color .15s ease;}
+[class*="st-key-mod_"]:hover {border-color: rgba(51,140,237,.45) !important;}
+.ss-mod-h {font-size: 1.02rem; font-weight: 650; color: var(--ss-ink);}
+.ss-mod-text {color: #a9b1bd; font-size: .87rem; line-height: 1.5; margin: .3rem 0 .6rem 0;}
 .ss-mod-num {font-size: 1.35rem; font-weight: 700; color: var(--ss-ink); letter-spacing: -.01em; margin: .1rem 0 .55rem 0;
   display: flex; flex-direction: column; line-height: 1.15;}
 .ss-mod-num span {font-size: .72rem; font-weight: 600; color: var(--ss-ink-3); letter-spacing: .03em;
   text-transform: uppercase; margin-top: .2rem;}
-[class*="st-key-mod_"] [data-testid="stPageLink"] a {padding: .2rem 0; background: none;}
-[class*="st-key-mod_"] [data-testid="stPageLink"] a span {color: #7ab3f5; font-weight: 600;}
-[class*="st-key-mod_"] [data-testid="stPageLink"] a:hover span {color: #b5d5fa;}
 </style>
 """
 
@@ -135,18 +143,98 @@ TAGS = {
     "sb": ("StatsBomb open data", ""),
 }
 
+_KEYS = {}
+
 
 def inject_css():
+    """Once per run, before any page content (also resets the per-run panel keys)."""
+    _KEYS.clear()
     st.markdown(CSS, unsafe_allow_html=True)
 
 
-def header(title, subtitle="", eyebrow="", meta=()):
-    """Page hero: eyebrow pill, title, one-line purpose and optional meta chips (source, scope, date)."""
+def esc(text):
+    return html.escape(str(text))
+
+
+def _key(prefix, text):
+    base = f"{prefix}_{re.sub(r'[^a-z0-9]+', '_', str(text).lower()).strip('_')[:40] or 'x'}"
+    n = _KEYS.get(base, 0) + 1
+    _KEYS[base] = n
+    return base if n == 1 else f"{base}_{n}"
+
+
+# ---------------------------------------------------------------------------
+# page template
+# ---------------------------------------------------------------------------
+
+def page_header(title, question, context=(), tag_keys=()):
+    """Compact header: data context, title, the question the page answers, method badges."""
+    ctx = "<i></i>".join(f"<span>{c}</span>" for c in context)
+    tg = "".join(tag_html(k) for k in tag_keys)
+    st.markdown(f'<div class="ss-ph"><div class="ss-ph-ctx">{ctx}</div><h1>{title}</h1>'
+                f'<p class="ss-ph-q">{question}</p><div>{tg}</div></div>', unsafe_allow_html=True)
+
+
+def context(ctx, *extra):
+    """Header context: event dataset and focus team, plus page-specific items."""
+    import data_access as da
+    return [da.SHORT_LABEL.get(da.DATASET, da.DATASET), f"<b>{esc(focus_team(ctx))}</b>", *extra]
+
+
+def hero(title, subtitle="", eyebrow="", meta=()):
+    """Landing-page hero (Home only)."""
     eb = f'<div class="ss-eyebrow">{eyebrow}</div>' if eyebrow else ""
     sub = f"<p>{subtitle}</p>" if subtitle else ""
     chips = "".join(f"<span>{m}</span>" for m in meta)
     chips = f'<div class="ss-meta">{chips}</div>' if chips else ""
     st.markdown(f'<div class="ss-head">{eb}<h1>{title}</h1>{sub}{chips}</div>', unsafe_allow_html=True)
+
+
+header = hero
+
+
+@contextmanager
+def toolbar(key="filters"):
+    """The page's filters in one row."""
+    with st.container(key=_key("tb", key)):
+        yield
+
+
+def takeaways(items, title="Key findings"):
+    """items: (label, headline, detail). Headline and detail may contain trusted HTML (numbers, verdicts)."""
+    items = [i for i in items if i]
+    if not items:
+        return
+    cells = "".join(f'<div class="ss-ti"><div class="l">{esc(lab)}</div><div class="v">{head}</div>'
+                    f'<div class="d">{det}</div></div>' for lab, head, det in items)
+    st.markdown(f'<div class="ss-take"><div class="ss-take-h">{esc(title)}</div><div class="ss-take-g">{cells}</div>'
+                f'</div>', unsafe_allow_html=True)
+
+
+def kpis(items):
+    """items: dicts of st.metric keyword arguments; rendered as bordered tiles of equal width."""
+    for col, it in zip(st.columns(len(items)), items):
+        col.metric(border=True, height="stretch", **it)
+
+
+@contextmanager
+def panel(title=None, subtitle=None, key=None):
+    """Bordered card. The title should state what the chart shows (its takeaway); the subtitle how to read it."""
+    with st.container(border=True, key=_key("pn", key or title or "panel")):
+        if title or subtitle:
+            t = f'<div class="ss-pt-t">{title}</div>' if title else ""
+            s = f'<div class="ss-pt-s">{subtitle}</div>' if subtitle else ""
+            st.markdown(f'<div class="ss-pt">{t}{s}</div>', unsafe_allow_html=True)
+        yield
+
+
+def section(title, subtitle=""):
+    sub = f'<span class="ss-sec-s">{subtitle}</span>' if subtitle else ""
+    st.markdown(f'<div class="ss-sec"><div class="ss-sec-t">{title}</div>{sub}</div>', unsafe_allow_html=True)
+
+
+def details(label, icon=":material/table_view:", expanded=False):
+    return st.expander(label, expanded=expanded, icon=icon)
 
 
 def footer(left, right=""):
@@ -162,6 +250,36 @@ def side_status(text, ok=True):
                 unsafe_allow_html=True)
 
 
+# ---------------------------------------------------------------------------
+# shared selections
+# ---------------------------------------------------------------------------
+
+def focus_team(ctx):
+    """The sidebar's focus team (falls back to the dataset's primary team)."""
+    import data_access as da
+    team = ctx.get("team")
+    return team if team in da.teams() else da.PRIMARY_TEAM
+
+
+def pick_player(where, names, default, key, label="Player", fmt=None, help=None):
+    """Player select that remembers the last player chosen on any page (when they are in this list)."""
+    shared = st.session_state.get("_ss_player")
+    idx = names.index(shared) if shared in names else names.index(default) if default in names else 0
+    player = where.selectbox(label, names, index=idx, key=key, format_func=fmt or str, help=help)
+    st.session_state["_ss_player"] = player
+    return player
+
+
+def page_link(ctx, url, label, icon=":material/arrow_forward:"):
+    page = ctx.get("pages", {}).get(url)
+    if page is not None:
+        st.page_link(page, label=label, icon=icon, icon_position="right")
+
+
+# ---------------------------------------------------------------------------
+# tags, notes, verdicts
+# ---------------------------------------------------------------------------
+
 def tag_html(key):
     label, cls = TAGS[key]
     return f'<span class="ss-tag {cls}">{label}</span>'
@@ -173,7 +291,7 @@ def tags(*keys):
 
 def card(title, body, tag_keys=(), number=None):
     t = "".join(tag_html(k) for k in tag_keys)
-    num = f'<div class="ss-num">{number}</div>' if number else ""
+    num = f'<div class="ss-mod-num">{number}</div>' if number else ""
     st.markdown(f'<div class="ss-card">{t}<h4>{title}</h4><p>{body}</p>{num}</div>', unsafe_allow_html=True)
 
 
@@ -212,5 +330,7 @@ def verdict_html(v):
     return f'<span class="ss-verdict {cls}">{icon} {text}</span>'
 
 
-def esc(text):
-    return html.escape(str(text))
+def ordinal(n):
+    n = int(round(n))
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
