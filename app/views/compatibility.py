@@ -9,7 +9,7 @@ import streamlit as st
 import data_access as da
 import ui
 from src.models.compatibility.score import OBJECTIVE_WEIGHTS
-from src.viz.pitch import AQUA, BLUE, GRID, INK2, MUTED, ORANGE, SEQ, YELLOW, pitch_figure, rgba, style_figure
+from src.viz.pitch import AQUA, BLUE, GRID, INK, INK2, MUTED, ORANGE, SEQ, YELLOW, pitch_figure, rgba, style_figure
 
 AXES = ["creation", "progression", "threat", "runner_proxy", "retention", "defending"]
 AXIS_LABEL = {"creation": "Creation", "progression": "Progression", "threat": "Threat",
@@ -145,8 +145,9 @@ def pair_inspector(ctx, player, partner, row, tprof, objective):
             fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=[AXIS_LABEL[a] for a in AXES + AXES[:1]],
                                           fill="toself", fillcolor=rgba(color, 0.15), name=name.split()[-1],
                                           line=dict(color=color, width=2)))
-    fig.update_layout(polar=dict(radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor=GRID,
-                                                 tickfont=dict(color=INK2, size=10)),
+    fig.update_layout(polar=dict(radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor=GRID, showline=False,
+                                                 angle=30, tickangle=30, tickvals=[0.25, 0.5, 0.75],
+                                                 tickfont=dict(color=INK2, size=9)),
                                  angularaxis=dict(gridcolor=GRID), bgcolor="rgba(0,0,0,0)"))
     st.plotly_chart(style_figure(fig, 300))
 
@@ -286,7 +287,7 @@ def gcn_baseline(ctx, profiles):
     shown = prof.loc[[p for p in te["player"] if p in prof.index]]
     fig.add_trace(go.Scatter(x=shown["avg_x"], y=shown["avg_y"], mode="markers+text",
                              text=[n.split()[-1] for n in shown.index], textposition="bottom center",
-                             textfont=dict(color="#ececec", size=10),
+                             textfont=dict(color=INK, size=10),
                              marker=dict(size=13, color=[ORANGE if n == player else BLUE for n in shown.index]),
                              hovertext=shown.index, hoverinfo="text", showlegend=False))
     st.plotly_chart(fig)

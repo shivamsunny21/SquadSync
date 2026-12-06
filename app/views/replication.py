@@ -6,7 +6,7 @@ import streamlit as st
 
 import data_access as da
 import ui
-from src.viz.pitch import BLUE, GRID, INK2, ORANGE, style_figure
+from src.viz.pitch import BLUE, GRID, INK2, ORANGE, SURFACE, style_figure
 
 DS = {"leverkusen_2023_24": ("Leverkusen 23/24", BLUE, "circle"), "epl_2015_16": ("Premier League 15/16", ORANGE, "diamond")}
 METHOD_LABEL = {
@@ -49,7 +49,7 @@ def _forest(rows, title, xaxis, height):
         off = -0.17 if j == 0 else 0.17
         fig.add_trace(go.Scatter(
             x=[r[2] for r in rr], y=[ypos[r[0]] + off for r in rr], mode="markers", name=name,
-            marker=dict(size=10, color=color, symbol=sym, line=dict(color="#111111", width=2)),
+            marker=dict(size=10, color=color, symbol=sym, line=dict(color=SURFACE, width=2)),
             error_x=dict(type="data", symmetric=False, array=[r[4] - r[2] for r in rr],
                          arrayminus=[r[2] - r[3] for r in rr], color=color, thickness=1.5, width=0),
             customdata=[[r[0], r[3], r[4]] for r in rr],

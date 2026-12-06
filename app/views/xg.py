@@ -103,7 +103,10 @@ def performance(ctx, m, shots):
                             hovertemplate=MODEL_LABEL[k] + "<br>predicted %{x:.3f}<br>observed %{y:.3f}<extra></extra>")
         fig.update_layout(title="Calibration on the unseen season (decile bins)", xaxis_title="predicted xG",
                           yaxis_title="observed goal rate")
-        st.plotly_chart(style_figure(fig, 400))
+        # Five entries would wrap above the plot; the top-left corner is empty (points lie near the diagonal).
+        fig = style_figure(fig, 400, legend_top=False)
+        fig.update_layout(legend=dict(x=0.02, y=0.98, xanchor="left", yanchor="top", bgcolor="rgba(22,27,34,0.85)"))
+        st.plotly_chart(fig)
     with b:
         hist = da.xg("training_history.csv")
         fig = go.Figure()

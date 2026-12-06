@@ -21,20 +21,20 @@ SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#98
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = SERIES
 
 # ---- chrome / ink ----
-SURFACE = "#161616"
-INK = "#ececec"
-INK2 = "#9c9c9c"
-GRID = "#2a2a2a"
-AXIS = "#474747"
-MUTED = "#5f5f5f"          # de-emphasised marks (the "rest" when one entity is highlighted)
-FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+SURFACE = "#161b22"            # chart cards (app background #0e1117)
+INK = "#e6e9ee"
+INK2 = "#98a2b0"
+GRID = "#232a33"
+AXIS = "#3a4350"
+MUTED = "#566070"          # de-emphasised marks (the "rest" when one entity is highlighted)
+FONT = "'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif"
 
 # ---- status (reserved: good / warning / critical, always with icon + label) ----
 STATUS_GOOD, STATUS_WARN, STATUS_CRIT = "#0aac23", "#fbb315", "#dc3c3d"
 
 # ---- ramps ----
 SEQ = [[0.0, "#16263b"], [0.2, "#0f4a96"], [0.45, "#1b64be"], [0.7, "#338ced"], [0.88, "#84b9f3"], [1.0, "#cce3fd"]]
-DIVERGING = [[0.0, "#eb6263"], [0.5, "#383838"], [1.0, "#338ced"]]
+DIVERGING = [[0.0, "#eb6263"], [0.5, "#3a414c"], [1.0, "#338ced"]]
 
 # legacy names used by older code
 ACCENT, GOLD = BLUE, ORANGE
@@ -52,20 +52,30 @@ def style_figure(fig, height=None, legend_top=True):
     """Recessive hairline grid, transparent surfaces, ink text, horizontal legend above the plot."""
     fig.update_layout(
         template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family=FONT, color=INK, size=13), margin=dict(l=8, r=12, t=48, b=8),
-        title=dict(x=0.0, xanchor="left", font=dict(size=15, color=INK)),
+        font=dict(family=FONT, color=INK, size=13), margin=dict(l=18, r=20, t=52, b=14),
+        title=dict(x=0.0, xanchor="left", xref="container", pad=dict(l=16), font=dict(size=15, color=INK)),
         legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color=INK2),
                     **(dict(orientation="h", yanchor="bottom", y=1.0, xanchor="right", x=1) if legend_top else {})),
-        hoverlabel=dict(bgcolor="#202020", bordercolor=AXIS, font=dict(family=FONT, color=INK)),
+        hoverlabel=dict(bgcolor="#1c222b", bordercolor=AXIS, font=dict(family=FONT, color=INK)),
         colorway=SERIES,
     )
     axis = dict(gridcolor=GRID, zerolinecolor=AXIS, linecolor=AXIS, tickfont=dict(color=INK2),
                 title_font=dict(color=INK2))
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
+    if legend_top and fig.layout.title.text and _legend_shown(fig):
+        # Title and legend on separate rows, so a long title never runs under the legend.
+        fig.update_layout(margin_t=84, title=dict(y=1, yref="container", yanchor="top", pad=dict(t=16, l=16)))
     if height:
         fig.update_layout(height=height)
     return fig
+
+
+def _legend_shown(fig):
+    if fig.layout.showlegend is not None:
+        return bool(fig.layout.showlegend)
+    shown = [t for t in fig.data if t.showlegend is not False]
+    return len(shown) >= 2 or any(t.showlegend is True for t in shown)
 
 
 def _arc(cx, cy, r, a0, a1, n=40):
@@ -114,7 +124,7 @@ def pitch_figure(half=False, height=520, title=None):
         title=dict(text=title, x=0.01, font=dict(size=14, color=INK)) if title else None,
         legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)",
                     font=dict(color=INK2)),
-        hoverlabel=dict(bgcolor="#202020", bordercolor=AXIS, font=dict(family=FONT, color=INK)),
+        hoverlabel=dict(bgcolor="#1c222b", bordercolor=AXIS, font=dict(family=FONT, color=INK)),
     )
     return fig
 
@@ -182,7 +192,7 @@ def vertical_half_pitch(height=520, title=None):
         title=dict(text=title, x=0.01, font=dict(size=14, color=INK)) if title else None,
         legend=dict(orientation="h", yanchor="top", y=-0.01, xanchor="center", x=0.5, bgcolor="rgba(0,0,0,0)",
                     font=dict(color=INK2)),
-        hoverlabel=dict(bgcolor="#202020", bordercolor=AXIS, font=dict(family=FONT, color=INK)))
+        hoverlabel=dict(bgcolor="#1c222b", bordercolor=AXIS, font=dict(family=FONT, color=INK)))
     return fig
 
 

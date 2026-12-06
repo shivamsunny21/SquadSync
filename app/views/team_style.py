@@ -6,7 +6,7 @@ import streamlit as st
 
 import data_access as da
 import ui
-from src.viz.pitch import BLUE, GRID, INK, INK2, MUTED, ORANGE, style_figure
+from src.viz.pitch import BLUE, GRID, INK, INK2, MUTED, ORANGE, SURFACE, style_figure
 
 # (column, label, higher_is_more_of_the_label)
 METRICS = {
@@ -87,7 +87,7 @@ def render(ctx):
                       line=dict(color=MUTED, width=2), layer="below")
     for name, xs, raw, color, sym in [(a, ya, ra, BLUE, "circle"), (b, yb, rb, ORANGE, "diamond")]:
         fig.add_trace(go.Scatter(x=xs, y=labels, mode="markers", name=name, customdata=raw,
-                                 marker=dict(size=12, color=color, symbol=sym, line=dict(color="#111111", width=2)),
+                                 marker=dict(size=12, color=color, symbol=sym, line=dict(color=SURFACE, width=2)),
                                  hovertemplate=f"<b>{name}</b><br>%{{y}}<br>%{{customdata:.2f}} per match · "
                                                f"%{{x:.0f}}th percentile<extra></extra>"))
     fig.add_vline(x=50, line_color=GRID, line_width=1)
@@ -110,7 +110,7 @@ def render(ctx):
         for t, color, sym in [(a, BLUE, "circle"), (b, ORANGE, "diamond")]:
             fig.add_trace(go.Scatter(x=[agg.loc[t, "ppda"]], y=[agg.loc[t, "pass_share"]], mode="markers+text",
                                      name=t, text=[t], textposition="top center", textfont=dict(color=INK, size=12),
-                                     marker=dict(size=15, color=color, symbol=sym, line=dict(color="#111111", width=2)),
+                                     marker=dict(size=15, color=color, symbol=sym, line=dict(color=SURFACE, width=2)),
                                      hovertemplate=f"{t}<br>PPDA %{{x:.1f}}<br>pass share %{{y:.1f}}%<extra></extra>"))
         fig.update_layout(xaxis=dict(title="PPDA (← more pressing)", autorange="reversed"),
                           yaxis_title="Pass share %", showlegend=False)

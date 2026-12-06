@@ -162,3 +162,24 @@ Everything in "Not done yet" of Phase 1a is now done. Methods and results:
 * Arsenal-specific current-season player analysis: no free, licensed current event data exists
   (see DATA.md §7; Impect needs the team's decision, FPL terms not checked).
 * The formation engine has no outcome labels and stays an explainable discussion aid.
+
+---
+
+# Dashboard design refresh (2026-12-07)
+
+Presentation only: no model, metric, artifact or data file changed. Every number on the new Home
+cards is read from the existing artifacts at run time.
+
+| File | Change | Why |
+|---|---|---|
+| `.streamlit/config.toml` | Slate dark theme (surfaces `#0e1117` / `#161b22`), Segoe UI Variable fonts, theme-level dataframe, link and sidebar colours, chart palette | A calmer, more professional look; the categorical palette was re-validated (colour-blind and contrast checks) on both new surfaces |
+| `app/ui.py` | New CSS design system: hero header with eyebrow and meta chips, carded charts and KPIs, section accent bars, sidebar section labels and status line, footer | Consistent page structure |
+| `app/assets/logo.svg`, `logo_mark.svg` *(new)* | Original SquadSync mark (three-node passing network), shown with `st.logo` | Brand in the sidebar |
+| `app/streamlit_app.py` | Logo, "Workspace" sidebar block, model-status line, page footer with data attributions | Attributions stay visible on every page |
+| `app/views/overview.py` | Home rebuilt: hero, KPI row, eight clickable module cards with one real headline number each | A landing page that explains the product |
+| `src/viz/pitch.py` | Chart surfaces and inks match the theme; when a chart has a title and a top legend, they sit on separate rows | Long titles ran under the legend |
+| `app/views/*.py` | Marker rings use the surface colour; radar scale labels moved between spokes; xG calibration legend inside the plot; formation minutes shown as whole numbers | Small overlaps and formatting found in the browser check |
+
+Status: implemented and tested (headless run of every page and widget on both datasets, 0 failures;
+28 unit tests pass; browser check at 1440 × 900 of every page on the Premier League dataset and of Home, Player
+profile and Team style on Leverkusen; automated legend/title overlap check on every chart in every tab).

@@ -140,7 +140,9 @@ def render(ctx):
         st.dataframe(pd.DataFrame([{"Family": f, "Minutes": u["minutes"], "Matches": u["matches"],
                                     "xG for /90": u["xg_for_p90"], "xG against /90": u["xg_against_p90"]}
                                    for f, u in usage.items()]), hide_index=True,
-                     column_config={c: st.column_config.NumberColumn(format="%.2f") for c in ["xG for /90", "xG against /90"]})
+                     column_config={"Minutes": st.column_config.NumberColumn(format="%.0f"),
+                                    **{c: st.column_config.NumberColumn(format="%.2f")
+                                       for c in ["xG for /90", "xG against /90"]}})
         st.caption("StatsBomb formation codes mapped to the closest candidate family (e.g. 3-4-2-1 → 3-4-3). "
                    "Descriptive only: minutes in a formation are confounded with opponent, score and game state.")
         props = fe.PROPS.round(2).reset_index().rename(columns={"index": "Formation"})

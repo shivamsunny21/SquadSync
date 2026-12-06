@@ -97,8 +97,9 @@ def render(ctx):
         fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=theta, name=player.split()[-1],
                                       line=dict(color=BLUE, width=2), fill="toself", fillcolor="rgba(51,140,237,0.18)"))
         fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)",
-                                     radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor=GRID, linecolor=GRID,
-                                                     tickfont=dict(color=INK2, size=10)),
+                                     radialaxis=dict(range=[0, 1], tickformat=".0%", gridcolor=GRID, showline=False,
+                                                     angle=30, tickangle=30, tickvals=[0.25, 0.5, 0.75],
+                                                     tickfont=dict(color=INK2, size=9)),
                                      angularaxis=dict(gridcolor=GRID, linecolor=GRID)))
         st.plotly_chart(style_figure(fig, 360))
         st.caption("Axes are league-wide percentiles of composite role scores. *Runner = event-derived proxy "

@@ -10,27 +10,108 @@ def _within(strat, target, method):
     return strat["targets"][target]["methods"].get(method) if strat else None
 
 
+MODULES = [
+    # url, icon, title, one-line purpose, tags
+    ("player", "person", "Player profile",
+     "Role radar, per-90 percentiles against same-position peers, similar players and best observed partners.",
+     ("desc", "proxy")),
+    ("compatibility", "handshake", "Player compatibility",
+     "Role-aware pair score, relational GNN and pair synergy, tested on later matches within each team.",
+     ("gnn", "rule")),
+    ("chemistry", "hub", "Team chemistry",
+     "Weighted passing networks: centrality, strong / weak / underused links and player-removal scenarios.",
+     ("graph",)),
+    ("formation", "grid_view", "Formation engine",
+     "Transparent ranking of five formations for a squad, objective and opponent, with weight sensitivity.",
+     ("rule",)),
+    ("team-style", "compare_arrows", "Team style comparison",
+     "Possession, pressing, width and chance quality of any two teams, ranked against the whole dataset.",
+     ("desc",)),
+    ("xg", "sports_soccer", "Expected goals",
+     "Neural and gradient-boosted xG from pre-shot features and freeze frames, against a logistic baseline.",
+     ("nn", "ml")),
+    ("league", "leaderboard", "Premier League 2026/27",
+     "Dixon-Coles team ratings, a rolling forecast scored against bookmaker odds and a season simulation.",
+     ("stat", "fd")),
+    ("replication", "science", "Replication study",
+     "The same pipeline on Leverkusen 2023/24 and the full Premier League 2015/16: which findings survive?",
+     ("sb",)),
+]
+
+
+def _headlines(team_count):
+    """Headline number per module, read from the artifacts (None when the artifact is missing)."""
+    out = {}
+    prof = da.compat("season_role_profiles.csv")
+    if prof is not None:
+        out["player"] = (f"{int((prof['season_minutes'] >= 900).sum()):,}", "players with 900+ minutes")
+    r = _within(da.compat("stratified_metrics.json"), "defence", "rgcn_defence")
+    if r:
+        out["compatibility"] = (f"{r['within_graph_auc']:.3f}", "R-GCN within-team AUC · defence")
+    rows = da.manifest().get("rows", {})
+    if rows.get("passes.csv"):
+        out["chemistry"] = (f"{rows['passes.csv']:,}", "completed passes analysed")
+    out["formation"] = ("1,000", "weight draws per ranking")
+    out["team-style"] = (f"{team_count}", "teams on one percentile scale")
+    xm = da.xg("metrics.json")
+    if xm:
+        ext = xm["results"]["ext"]
+        best = max((k for k in ext if k != "statsbomb_xg_reference"), key=lambda k: ext[k]["roc_auc"])
+        out["xg"] = (f"{ext[best]['roc_auc']:.3f}", "best AUC on the unseen season")
+    dc = da.match_outcome("metrics.json")
+    if dc:
+        o = dc["test"]["overall"]
+        out["league"] = (f"{o['dixon_coles']['rps']:.3f}", f"RPS · market {o['market_average_odds']['rps']:.3f}")
+    graphs = [da.other_dataset(d, "compatibility/metrics.json") for d in ("leverkusen_2023_24", "epl_2015_16")]
+    if all(graphs):
+        out["replication"] = (f"{graphs[0]['split']['test']['graphs']} → {graphs[1]['split']['test']['graphs']}",
+                              "test graphs, Leverkusen → Premier League")
+    return out
+
+
+def _module_card(ctx, url, icon, title, text, tag_keys, headline):
+    with st.container(border=True, key=f"mod_{url.replace('-', '_')}"):
+        st.markdown(f":material/{icon}: **{title}**")
+        num = (f'<div class="ss-mod-num">{headline[0]}<span>{ui.esc(headline[1])}</span></div>'
+               if headline else "")
+        st.markdown(f'<p class="ss-mod-text">{ui.esc(text)}</p>{num}'
+                    f'<div>{"".join(ui.tag_html(k) for k in tag_keys)}</div>', unsafe_allow_html=True)
+        page = ctx.get("pages", {}).get(url)
+        if page is not None:
+            st.page_link(page, label="Open", icon=":material/arrow_forward:", icon_position="right")
+
+
 def render(ctx):
     full = da.is_full_season()
     focus = da.PRIMARY_TEAM
-    ui.header("SquadSync — football tactical intelligence",
-              "Graph models, neural and gradient-boosted xG, pair synergy and transparent decision support on real "
-              "event data — every number is computed from the files listed in the sidebar.",
-              eyebrow=f"{da.SHORT_LABEL.get(da.DATASET, da.DATASET)} · focus team {focus}")
+    label = da.SHORT_LABEL.get(da.DATASET, da.DATASET)
 
     ts = da.csv("team_match_stats.csv")
     team = ts[ts["team"] == focus].sort_values("match_date")
     man = da.manifest()
     rows = man.get("rows", {})
     w, d, lo = (int((team["points"] == p).sum()) for p in (3, 1, 0))
+    n_teams = ts["team"].nunique()
+    n_matches = ts["match_id"].nunique()
+
+    meta = [f"{n_matches:,} matches · {n_teams} teams", "StatsBomb Open Data", f"Focus team: {ui.esc(focus)}"]
+    dc_meta = da.match_outcome("metrics.json")
+    if dc_meta:
+        meta.append(f"League results to {dc_meta['data']['last']}")
+    ui.header("Football tactical intelligence",
+              "Graph models, neural and gradient-boosted xG, pair synergy and transparent decision support on real "
+              "event data. Every number on these pages is computed from the files listed in the sidebar, and every "
+              "model is scored on matches it never saw.",
+              eyebrow=f"SquadSync · {label}", meta=meta)
 
     c = st.columns(6)
-    c[0].metric("Matches", f"{ts['match_id'].nunique():,}",
+    c[0].metric("Matches", f"{n_matches:,}",
                 help="Full league season" if full else "Single-team release: every match of the focus team")
-    c[1].metric("Record (W-D-L)", f"{w}-{d}-{lo}", help=f"{focus}: wins-draws-losses")
-    c[2].metric("Goals for / against", f"{int(team['goals_for'].sum())} / {int(team['goals_against'].sum())}")
+    c[1].metric(f"{da.short(focus)} record", f"{w}-{d}-{lo}", help=f"{focus}: wins-draws-losses")
+    c[2].metric("Goals for / against", f"{int(team['goals_for'].sum())} / {int(team['goals_against'].sum())}",
+                help=focus)
     c[3].metric("xG for / against", f"{team['xg'].sum():.1f} / {team['xg_against'].sum():.1f}",
-                help="StatsBomb xG (reference model) summed over the season.")
+                help=f"{focus}: StatsBomb xG (reference model) summed over the season.")
     c[4].metric("Passes analysed", f"{rows.get('passes.csv', 0):,}")
     c[5].metric("xG training shots", f"{rows.get('xg_pool_shots.csv', 0):,}",
                 help="Open men's competitions in StatsBomb data, excluding the competition being analysed.")
@@ -39,35 +120,13 @@ def render(ctx):
                   "fits with whom, how a team's passing structure depends on key players, how likely a shot was to be "
                   "scored, which formation suits the squad, and how the current Premier League season may end.")
 
-    st.markdown("#### What is in the dashboard")
-    strat, xm, syn, dc = da.compat("stratified_metrics.json"), da.xg("metrics.json"), da.compat("synergy_metrics.json"), \
-        da.match_outcome("metrics.json")
-    cols = st.columns(4)
-    with cols[0]:
-        num = None
-        r = _within(strat, "defence", "rgcn_defence")
-        if r:
-            num = f"{r['within_graph_auc']:.3f} within-team AUC"
-        ui.card("Player compatibility", "Role-aware pair score, relational GNN and pair synergy, evaluated on later "
-                "matches within each team (defensive co-involvement shown).", ("gnn", "rule"), num)
-    with cols[1]:
-        ui.card("Team chemistry", "Weighted passing graphs, centrality, strong / weak / underused links and "
-                "structural player-removal simulations.", ("graph",))
-    with cols[2]:
-        num = None
-        if xm:
-            ext = xm["results"]["ext"]
-            best = max((k for k in ext if k != "statsbomb_xg_reference"), key=lambda k: ext[k]["roc_auc"])
-            num = f"{ext[best]['roc_auc']:.3f} AUC on unseen season"
-        ui.card("Expected goals", "MLP and gradient boosting on pre-shot features (incl. freeze frames) vs logistic "
-                "regression; StatsBomb xG as reference only.", ("nn", "ml"), num)
-    with cols[3]:
-        num = None
-        if dc:
-            o = dc["test"]["overall"]
-            num = f"RPS {o['dixon_coles']['rps']:.3f} vs market {o['market_average_odds']['rps']:.3f}"
-        ui.card("Premier League 2026/27", "Dixon-Coles ratings, a rolling-forecast evaluation against bookmaker odds "
-                "and a simulation of the remaining round-robin.", ("stat", "fd"), num)
+    st.markdown("#### Explore the modules")
+    heads = _headlines(n_teams)
+    for start_i in range(0, len(MODULES), 4):
+        cols = st.columns(4)
+        for col, (url, icon, title, text, tag_keys) in zip(cols, MODULES[start_i:start_i + 4]):
+            with col:
+                _module_card(ctx, url, icon, title, text, tag_keys, heads.get(url))
 
     st.markdown(f"#### {focus}: season timeline")
     fig = go.Figure()

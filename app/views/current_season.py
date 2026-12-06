@@ -12,9 +12,9 @@ import streamlit as st
 import data_access as da
 import ui
 from src.models.match_outcome.dixon_coles import expected_goals, outcome_probs, score_matrix
-from src.viz.pitch import AQUA, BLUE, GRID, INK, INK2, MUTED, ORANGE, SEQ, style_figure
+from src.viz.pitch import AQUA, BLUE, GRID, INK, INK2, MUTED, ORANGE, SEQ, SURFACE, style_figure
 
-AXIS_COLOR = "#7a7a7a"
+AXIS_COLOR = "#6b7584"
 MODEL_NAME = {"dixon_coles": "Dixon-Coles", "independent_poisson": "Independent Poisson (ρ = 0)",
               "base_rate": "Base rate (H/D/A frequencies)", "market_average_odds": "Bookmaker market (average odds)"}
 MODEL_COLOR = {"dixon_coles": BLUE, "market_average_odds": ORANGE, "independent_poisson": AQUA, "base_rate": INK2}
@@ -105,7 +105,7 @@ def table_tab(table, sim, pos, results, season, focus, cur):
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=s["expected_points"], y=s["team"], mode="markers",
-            marker=dict(size=10, color=colors, line=dict(color="#111111", width=2)),
+            marker=dict(size=10, color=colors, line=dict(color=SURFACE, width=2)),
             error_x=dict(type="data", symmetric=False, array=s["points_p90"] - s["expected_points"],
                          arrayminus=s["expected_points"] - s["points_p10"], color=AXIS_COLOR, thickness=1.5, width=0),
             customdata=s[["current_points", "points_p10", "points_p90"]].to_numpy(),
@@ -140,7 +140,7 @@ def strength_tab(ratings, results, season, focus, params):
                 x=d["attack"], y=d["defence"], mode="markers+text", text=[da.short(t) for t in d["team"]],
                 textposition="top center", textfont=dict(size=10, color=[INK if t == focus else INK2 for t in d["team"]]),
                 marker=dict(size=[15 if t == focus else 10 for t in d["team"]], symbol=sym,
-                            color=[BLUE if t == focus else MUTED for t in d["team"]], line=dict(color="#111111", width=2)),
+                            color=[BLUE if t == focus else MUTED for t in d["team"]], line=dict(color=SURFACE, width=2)),
                 name="promoted this season" if promoted else "other teams", customdata=d[["team", "net_rating"]].to_numpy(),
                 hovertemplate="<b>%{customdata[0]}</b><br>attack %{x:+.2f}<br>defence %{y:+.2f}<br>net %{customdata[1]:+.2f}"
                               "<extra></extra>"))

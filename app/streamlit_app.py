@@ -60,10 +60,11 @@ from views import (chemistry, compatibility, current_season, formation, overview
                    replication, team_style, xg)
 
 ui.inject_css()
+ASSETS = ROOT / "app" / "assets"
+st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "logo_mark.svg"), size="large")
 
 with st.sidebar:
-    st.markdown('<p class="ss-brand">SquadSync</p><p class="ss-brand-sub">Football tactical intelligence · '
-                'UPES major project</p>', unsafe_allow_html=True)
+    ui.side_label("Workspace")
     st.selectbox("Event dataset", AVAILABLE, key="dataset", format_func=lambda d: da.SHORT_LABEL.get(d, d),
                  help="StatsBomb open event data used by the squad, player and model pages. The League page always "
                       "uses football-data.co.uk Premier League results.")
@@ -94,15 +95,14 @@ pages = {
     "Research": [page(replication.render, "Replication study", ":material/science:", "replication")],
 }
 nav = st.navigation(pages, position="sidebar")
+ctx["pages"] = {p.url_path: p for section in pages.values() for p in section}
 
 with st.sidebar:
     st.divider()
     if missing:
         st.error("Missing artifacts:\n\n" + "\n".join(f"- **{k}**: `{v}`" for k, v in missing.items()))
     else:
-        st.caption(f":material/check_circle: All models loaded · {da.PRIMARY_LABEL}")
-    st.caption("Event data: StatsBomb Open Data (non-commercial licence, attribution required). League results: "
-               "football-data.co.uk (local use only). No live scores, invented fixtures or synthetic data are shown.")
+        ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
 if missing and nav.url_path not in ("league", "replication"):
     ui.header("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
@@ -110,3 +110,6 @@ if missing and nav.url_path not in ("league", "replication"):
     st.stop()
 
 nav.run()
+ui.footer("SquadSync · UPES B.Tech CSE (AI/ML) major project · experimental decision support",
+          "Event data: StatsBomb Open Data (non-commercial, attribution) · League results: football-data.co.uk "
+          "(local use only) · no live scores, invented fixtures or synthetic data")
