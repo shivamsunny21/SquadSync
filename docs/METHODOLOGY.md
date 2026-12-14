@@ -746,6 +746,14 @@ touch heights 27.7 vs 50.0 (centre-backs, n = 109 / 153) and
 15.0 vs 65.0 (full-backs, 133 / 121) on an 80-wide pitch: the fingerprint
 separates left- from right-sided defenders.
 
+**Match centre** (`app/views/match.py`): any of the 1,517 matches — score with each side's xG, the
+probability of each result given the match's own shots (the xPts model above: a description of the chances,
+not a pre-match forecast), takeaways (share of xG, how likely the actual result was, biggest chance, most xT
+added by a player, minutes in front from the game-state table), xT momentum and xG race (the Expected
+threat page's charts), both teams' shots on one pitch (home attacking right, away mirrored), and the 10
+players with most xT added in the match (`player_matches.parquet`; a player's team is taken from the two
+sides of that match).
+
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
 team, and age, fee, contract and injuries are not in the data.

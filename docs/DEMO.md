@@ -45,6 +45,10 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 * Toggle **Same role only** to keep wingers for a winger (not any attacker).
 * Download the shortlist as CSV.
 
+## 4a. Match centre (30 s)
+* Leicester 2–5 Arsenal: xG 1.60–3.28; with these chances Arsenal win 74 % of the time, draw 15 %, lose 11 %.
+  Momentum bars, the xG race and both teams' shots on one pitch; Cazorla and Özil added the most threat.
+
 ## 4b. Opposition report — *Four leagues → Opposition report* (1 min)
 * Pick a team (e.g. Leicester City): table position from official scores, xG story match by match, where
   they shoot from and where they let opponents shoot (colour = corner / free kick, counter, open play).

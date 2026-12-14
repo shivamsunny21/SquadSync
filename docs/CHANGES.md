@@ -352,3 +352,14 @@ the toggle for every departing Arsenal player, every 5th buying team and an empt
 | `src/models/scouting/embedding.py` *(new)*, `app/views/universe.py` *(new)* | *Player universe* page: t-SNE map with trustworthiness and recall@10, look-alike links, colour by role / league / xT; left- vs right-sided defenders found and checked |
 | `app/cross_league.py`, `app/streamlit_app.py`, `app/views/overview.py` | Loaders, nav entries and Home cards |
 | `tests/test_core.py` | xPts goal distribution and outcome probabilities; map recall (45 pass) |
+
+### Phase A, tenth round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `app/views/match.py` *(new)* | *Match centre*: scoreboard with xG and result probabilities, takeaways, momentum, xG race, both teams' shots on one pitch, top players by xT, goals and shots table |
+| `app/views/overview.py` | Home cards for Replace a player and Match centre; headline numbers for the new pages read from the artifacts |
+| `app/streamlit_app.py` | Nav entry (18 pages) |
+
+Status: implemented and tested — 45 unit tests; headless run of all 18 pages; widget combinations for every
+new page (every league, all teams, every 40th Premier League match, a small team); browser check at 1440 × 900.

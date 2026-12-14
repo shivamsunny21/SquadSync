@@ -35,11 +35,17 @@ MODULES = [
     ("scout", "person_search", "Scout · four leagues",
      "Threat-based ratings and style look-alikes for 1,366 players across the Premier League, La Liga, Serie A "
      "and Ligue 1 2015/16.", ("stat", "desc")),
+    ("recruit", "swap_horiz", "Replace a player",
+     "Shortlist for a departing player across four leagues: style look-alikes, same-role filter, team-style lens.",
+     ("desc", "hyp")),
     ("player-map", "bubble_chart", "Player universe",
      "All 1,366 style fingerprints on one map, coloured by role, league or threat, with any player's look-alikes.",
      ("desc",)),
     ("threat", "bolt", "Expected threat (xT)",
      "Where the ball is dangerous, which teams create and concede threat, and the momentum of any match.",
+     ("stat",)),
+    ("match", "stadium", "Match centre",
+     "Any of 1,517 matches: score vs chances, result probabilities from the shots, momentum, xG race, every shot.",
      ("stat",)),
     ("opponent", "assignment", "Opposition report",
      "One page per team: season story, shots for and against, how chances start, behaviour when behind, "
@@ -93,6 +99,20 @@ def _headlines(team_count):
         out["scout"] = (f"{rid['top1'] * 100:.0f} %", f"of players re-identified among {rid['n_candidates']:,}")
         out["threat"] = (f"{cl.validation()['n_valued_moves'] / 1e6:.1f} M", "passes and carries valued")
         out["league-dna"] = (f"{len(cl.team_style())}", "teams on one style map")
+        out["recruit"] = (f"{len(cl.players()):,}", "candidates in four leagues")
+        out["match"] = (f"{len(cl.timeline('meta')):,}" if cl.timeline_ready() else "—", "matches to explore")
+        pm, pmj = cl.player_map()
+        if pmj:
+            out["player-map"] = (f"{pmj['trustworthiness_k10']:.3f}", "map trustworthiness (1 = no false neighbours)")
+        gs = cl.game_state()
+        if gs:
+            out["opponent"] = (f"{gs['within_match']['trailing_vs_level']['share_diff'] * 100:+.0f} pts",
+                               "threat share when a team falls behind")
+        ep = cl.expected_points()
+        if ep:
+            lei = [x for x in ep["luckiest"] if x[1] == "Leicester City"]
+            out["xpts"] = (f"{lei[0][2]:+.1f}" if lei else f"{ep['season_points_vs_xpts_r']:.2f}",
+                           "Leicester's points above xPts" if lei else "r, points vs xPts")
     q = cl.quality()
     if q:
         checks = [c for d in q["datasets"] for c in d["checks"]]
