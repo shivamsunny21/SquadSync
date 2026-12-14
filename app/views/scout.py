@@ -151,6 +151,52 @@ def reid_chart(r):
     return style_figure(fig, 360)
 
 
+ROLL = 5
+
+
+def form_chart(pm, me, median):
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=pm["match_date"], y=pm["xt"], name="xT added in the match", marker_color=rgba(BLUE, 0.5),
+        marker_line_width=0, width=2.6 * 86_400_000, customdata=np.stack([pm["opp"], pm["minutes"], pm["npxg"] + pm["xa"]], axis=1),
+        hovertemplate="%{x}<br>%{customdata[0]}<br>%{customdata[1]:.0f} min · xT %{y:.2f} · npxG+xA "
+                      "%{customdata[2]:.2f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=pm["match_date"], y=pm["roll"], mode="lines", name=f"rolling {ROLL}-match xT per 90",
+                             line=dict(color=INK, width=2.2), hovertemplate="%{y:.3f} xT per 90<extra></extra>"))
+    fig.add_hline(median, line=dict(color=ORANGE, dash="dot", width=1.5),
+                  annotation_text=f"{cl.GROUP_LABEL[me['group']][:-1]} median {median:.3f}/90",
+                  annotation_font_color=INK2, annotation_position="top left")
+    fig.update_layout(yaxis_title="xT", bargap=0.25, legend=dict(orientation="h", y=1.08, x=1, xanchor="right"))
+    return style_figure(fig, 330)
+
+
+def form_section(me, allp):
+    pmall = cl.player_matches()
+    if pmall is None or not cl.timeline_ready():
+        return
+    pm = pmall[(pmall["player_id"] == me["player_id"]) & (pmall["league_key"] == me["league_key"])]
+    pm = pm[pm["minutes"] > 0].sort_values("match_date").copy()
+    if len(pm) < ROLL:
+        return
+    meta = cl.timeline("meta").set_index("match_id")
+    m = meta.reindex(pm["match_id"])
+    home = (m["home_team"] == me["team"]).to_numpy()
+    pm["opp"] = np.where(home, "vs " + m["away_team"].astype(str), "at " + m["home_team"].astype(str)) + " (" +         m["home_score"].astype("Int64").astype(str).to_numpy() + "–" + m["away_score"].astype("Int64").astype(str).to_numpy() + ")"
+    xt_r = pm["xt"].rolling(ROLL).sum()
+    min_r = pm["minutes"].rolling(ROLL).sum()
+    pm["roll"] = xt_r / min_r.clip(lower=1) * 90
+    median = float(allp.loc[allp["group"] == me["group"], "xt_p90"].median())
+    best = pm["roll"].idxmax()
+    i = pm.index.get_loc(best)
+    start = pm.iloc[max(0, i - ROLL + 1)]["match_date"]
+    with ui.panel(f"{_name(me)}'s best spell: {pm.loc[best, 'roll']:.2f} xT per 90 over {ROLL} matches "
+                  f"({start} to {pm.loc[best, 'match_date']})",
+                  f"Bars = xT added in each match ({len(pm)} appearances); line = rolling {ROLL}-match xT per 90; "
+                  f"dotted = median of {cl.GROUP_LABEL[me['group']]} with ≥ 900 minutes. Single matches are noisy "
+                  "(split-half reliability of season xT/90 is 0.81; one match is far less).", key="sc_form"):
+        st.plotly_chart(form_chart(pm, me, median), key="sc_form_fig")
+
+
 def render(ctx):
     if not cl.ready():
         ui.page_header("Scout · four leagues", "Who adds the most threat, and who plays like the player you need?")
@@ -160,6 +206,9 @@ def render(ctx):
     ui.page_header("Scout · four leagues", "Who adds the most threat, and who plays like the player you need?",
                    context=[cl.CONTEXT, f"<b>{len(allp):,}</b> players with ≥ 900 minutes"],
                    tag_keys=("sb", "stat", "desc"))
+    ui.plain(ctx, "xT (expected threat) gives every pass and dribble a value: how much more likely a goal became because "
+                  "the ball moved to a more dangerous place. Players on the right of the chart move the ball forward "
+                  "best; players at the top shoot and create the best chances.")
     with ui.toolbar("scout"):
         c1, c2, c3 = st.columns([2.2, 1.6, 1.4])
         leagues = c1.multiselect("Leagues", cl.LEAGUES, default=cl.LEAGUES, key="sc_leagues")
@@ -230,6 +279,8 @@ def render(ctx):
                 st.plotly_chart(action_map(acts, me["display_name"]), key="sc_map_fig")
             else:
                 st.caption("No positively valued actions for this player.")
+
+    form_section(me, allp)
 
     a, b = st.columns([1.25, 1])
     with a:

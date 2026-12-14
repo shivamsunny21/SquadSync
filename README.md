@@ -176,6 +176,8 @@ Results reproduce within ±0.007 AUC across machines (not bit-for-bit). The audi
 
 ### Phase A (2026-12-14): four leagues, expected threat, scouting
 
+Demo script and likely viva questions: [`docs/DEMO.md`](docs/DEMO.md).
+
 | Addition | Status | Headline (held-out data) |
 |---|---|---|
 | **Four full 2015/16 leagues** — Premier League, La Liga, Serie A, Ligue 1 (StatsBomb Open Data): 1,517 matches, 5.3 M events, 2,176 players, with a reconciliation report | implemented and tested | 78 of 84 data checks pass; every failure explained (3 unreleased Ligue 1 fixtures, a StatsBomb lineup quirk); one real team-name bug found and fixed |

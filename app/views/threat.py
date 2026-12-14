@@ -106,7 +106,8 @@ def _goal_marks(fig, goals, home, y_top, y_bot, end):
     for _, g in goals.iterrows():
         up = g["team"] == home
         fig.add_vline(g["elapsed"], line=dict(color=rgba(INK2, 0.5), width=1, dash="dot"))
-        who = g["player"].split()[-1] if isinstance(g["player"], str) and g["player"] else "?"
+        nm = g.get("display_name") or g["player"]
+        who = nm.split()[-1] if isinstance(nm, str) and nm else "?"
         tag = " (pen)" if g["kind"] == "penalty" else " (o.g.)" if g["kind"] == "own goal" else ""
         fig.add_annotation(x=g["elapsed"], y=y_top if up else y_bot, text=f"⚽ {ui.esc(who)}{tag} {g['clock']}",
                            showarrow=False, yanchor="bottom" if up else "top", font=dict(size=11, color=INK),
@@ -154,7 +155,8 @@ def xg_race(shots, goals, meta, home, away):
             x=d["elapsed"], y=d["xg"].cumsum(), mode="markers", showlegend=False,
             marker=dict(size=6 + 30 * d["xg"], color=[col if gl else "rgba(0,0,0,0)" for gl in d["goal"]],
                         line=dict(color=col, width=1.5), symbol=["star" if gl else "circle" for gl in d["goal"]]),
-            customdata=np.stack([d["player"], d["xg"], np.where(d["goal"] == 1, "goal", "no goal")], axis=1),
+            customdata=np.stack([d.get("display_name", d["player"]), d["xg"],
+                                 np.where(d["goal"] == 1, "goal", "no goal")], axis=1),
             hovertemplate="%{customdata[0]}<br>xG %{customdata[1]:.2f} · %{customdata[2]}<extra></extra>"))
     og = goals[goals["kind"] == "own goal"]
     for _, g in og.iterrows():
@@ -264,6 +266,9 @@ def render(ctx):
     prof = prof.merge(cl.team_style()[["league_key", "team", "points_pm"]], on=["league_key", "team"], how="left")
     ui.page_header(title, q, context=[cl.CONTEXT, f"<b>{v['n_valued_moves']:,}</b> completed open-play moves valued"],
                    tag_keys=("sb", "stat"))
+    ui.plain(ctx, "Some places on the pitch are more dangerous than others. Expected threat (xT) measures, for every "
+                  "spot, how likely the team is to score soon if it has the ball there. A pass or a dribble that moves "
+                  "the ball to a more dangerous spot earns the difference — that is how players and teams are rated here.")
     teams = prof.sort_values("xt_created_pm", ascending=False)["team"].tolist()
     default = ctx.get("team") if ctx.get("team") in teams else teams[0]
     with ui.toolbar("threat"):

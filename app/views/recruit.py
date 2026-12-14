@@ -60,6 +60,10 @@ def render(ctx):
     allp = cl.players().reset_index(drop=True)
     ts = cl.team_style()
     ui.page_header(title, q, context=[cl.CONTEXT, "style fingerprints · team style"], tag_keys=("sb", "stat", "hyp"))
+    ui.plain(ctx, "Pick a team and a player who is leaving. SquadSync lists players from four leagues who play the most "
+                  "like him (where they get the ball, how they pass, carry, shoot and defend). It can also favour "
+                  "players whose current team plays like the buying team — that part is a reasonable guess, not "
+                  "something the data has proven.")
     teams = sorted(ts["team"])
     default_team = ctx.get("team") if ctx.get("team") in teams else "Arsenal"
     with ui.toolbar("recruit"):

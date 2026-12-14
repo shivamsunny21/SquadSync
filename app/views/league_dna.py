@@ -107,6 +107,9 @@ def render(ctx):
     ts, pca = cl.team_style(), cl.team_pca()
     labels = pca["labels"]
     ui.page_header(title, q, context=[cl.CONTEXT, "<b>80</b> teams · team-match averages"], tag_keys=("sb", "desc"))
+    ui.plain(ctx, "Each dot is a team. Teams close together play a similar style — how much they keep the ball, how "
+                  "high they press, how often they cross. The map squeezes 17 style measures into two directions so "
+                  "they can be drawn.")
     teams = sorted(ts["team"])
     default = ctx.get("team") if ctx.get("team") in teams else "Barcelona"
     with ui.toolbar("dna"):

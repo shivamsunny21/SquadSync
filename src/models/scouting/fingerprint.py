@@ -23,6 +23,7 @@ made a defensive action, not where he stood.
 Outputs: artifacts/cross_league/scouting/
     profiles.parquet  full-season fingerprints (>= 900 minutes) with raw and standardised features
     reid.json         re-identification results
+    player_matches.parquet  per player and match: minutes, xT added, npxG, xA (for form charts)
     team_style.csv    team style table with a 2-D PCA map and nearest teams
 """
 
@@ -285,6 +286,9 @@ def main():
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     profiles.to_parquet(OUT_DIR / "profiles.parquet", index=False)
+    pm = counts[["league_key", "match_id", "match_date", "player_id", "minutes", "xt", "npxg", "xa"]].copy()
+    pm[["xt", "npxg", "xa"]] = pm[["xt", "npxg", "xa"]].astype("float32")
+    pm.to_parquet(OUT_DIR / "player_matches.parquet", index=False)
     teams.to_csv(OUT_DIR / "team_style.csv", index=False)
     reid["feature_labels"] = FEATURE_LABELS
     reid["feature_groups"] = {"volume": VOLUME, "spatial": SPATIAL, "style": STYLE}

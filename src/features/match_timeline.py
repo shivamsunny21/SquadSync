@@ -8,8 +8,10 @@ Writes artifacts/cross_league/matches/
     threat.parquet  match_id, team, minute (playing minute, stoppage time included), xt_pos (xT gained by
                     completed open-play passes and carries that moved the ball to a more dangerous zone),
                     xt_net (all completed open-play moves, gains minus losses)
-    shots.parquet   every shot: match_id, team, player, elapsed, xg (StatsBomb), goal, penalty
-    goals.parquet   every goal including own goals: match_id, team (the team credited), player, kind
+    shots.parquet   every shot: match_id, team, player, player_id, display_name (nickname if any), elapsed,
+                    xg (StatsBomb), goal, penalty
+    goals.parquet   every goal including own goals: match_id, team (the team credited), player, player_id,
+                    display_name, kind
                     (goal | penalty | own goal), clock label (e.g. 45+2'), elapsed
     meta.parquet    match_id, league_key, match_date, home_team, away_team, home_score, away_score,
                     half_time (elapsed minute at which the second half starts), total
@@ -57,11 +59,12 @@ def match_goals(events, match):
                 "clock": clock_label(e["period"], e["minute"]), "period": e["period"]}
         if t == "Shot" and _nm(e.get("shot", {}), "outcome") == "Goal":
             kind = "penalty" if _nm(e["shot"], "type") == "Penalty" else "goal"
-            rows.append({**base, "team": _nm(e, "team"), "player": _nm(e, "player"), "kind": kind})
+            rows.append({**base, "team": _nm(e, "team"), "player": _nm(e, "player"),
+                         "player_id": (e.get("player") or {}).get("id"), "kind": kind})
         elif t == "Own Goal Against":
             against = _nm(e, "team")
             rows.append({**base, "team": away if against == home else home, "player": _nm(e, "player"),
-                         "kind": "own goal"})
+                         "player_id": (e.get("player") or {}).get("id"), "kind": "own goal"})
     meta = {"match_id": match["match_id"], "match_date": match["match_date"], "home_team": home, "away_team": away,
             "home_score": match["home_score"], "away_score": match["away_score"],
             "half_time": clock.offset.get(2, clock.total), "total": clock.total}
@@ -89,7 +92,7 @@ def build(keys, workers=6):
                 goals += g
                 meta.append({**m, "league_key": key})
         a = pd.read_parquet(dataset_dirs(key)[0] / "actions.parquet",
-                            columns=["match_id", "elapsed", "team", "player", "type", "x", "y", "end_x", "end_y",
+                            columns=["match_id", "elapsed", "team", "player", "player_id", "type", "x", "y", "end_x", "end_y",
                                      "success", "set_piece", "penalty", "xg", "goal"])
         a["team"] = a["team"].astype(str)
         a["xt"] = value_actions(a, grid)
@@ -97,17 +100,24 @@ def build(keys, workers=6):
                                     xt_pos=lambda d: d["xt"].clip(lower=0))
         threat.append(mv.groupby(["match_id", "team", "minute"], as_index=False)
                       .agg(xt_pos=("xt_pos", "sum"), xt_net=("xt", "sum")))
-        shots.append(a.loc[a["type"] == "shot", ["match_id", "team", "player", "elapsed", "xg", "goal", "penalty"]]
+        shots.append(a.loc[a["type"] == "shot", ["match_id", "team", "player", "player_id", "elapsed", "xg", "goal",
+                                                 "penalty"]]
                      .assign(player=lambda d: d["player"].astype(str)))
         print(f"  {key}: {len(matches)} matches")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    from src.models.scouting.fingerprint import player_names
+    names = player_names(keys).set_index("player_id")["display_name"]
+    shots = pd.concat(shots, ignore_index=True)
+    shots["display_name"] = shots["player_id"].map(names).fillna(shots["player"])
+    goals = pd.DataFrame(goals)
+    goals["display_name"] = goals["player_id"].map(names).fillna(goals["player"])
     t = pd.concat(threat, ignore_index=True)
     t[["xt_pos", "xt_net"]] = t[["xt_pos", "xt_net"]].astype("float32")
     t.to_parquet(OUT_DIR / "threat.parquet", index=False)
-    pd.concat(shots, ignore_index=True).to_parquet(OUT_DIR / "shots.parquet", index=False)
-    pd.DataFrame(goals).to_parquet(OUT_DIR / "goals.parquet", index=False)
+    shots.to_parquet(OUT_DIR / "shots.parquet", index=False)
+    goals.to_parquet(OUT_DIR / "goals.parquet", index=False)
     pd.DataFrame(meta).to_parquet(OUT_DIR / "meta.parquet", index=False)
-    print(f"Saved {len(t):,} team-minutes, {sum(len(s) for s in shots):,} shots, {len(goals):,} goals "
+    print(f"Saved {len(t):,} team-minutes, {len(shots):,} shots, {len(goals):,} goals "
           f"-> {OUT_DIR.relative_to(PROJECT_ROOT)}")
 
 

@@ -181,3 +181,9 @@ def pair_threat():
 def player_spots():
     p = VALUE / "player_spots.parquet"
     return pd.read_parquet(p) if p.exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def player_matches():
+    p = SCOUT / "player_matches.parquet"
+    return pd.read_parquet(p) if p.exists() else None

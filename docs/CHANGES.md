@@ -287,3 +287,16 @@ Status: implemented and tested — 39 unit tests; headless run of all 14 pages a
 (adds: every 8th buying team, every departing Arsenal player, single-league search, minutes and weight
 extremes, last shortlisted candidate, Fan mode); browser check of the new page and the threat network at
 1440 × 900.
+
+### Phase A, fourth round (2026-12-14)
+
+| File | Change |
+|---|---|
+| `app/views/scout.py` | *Form across the season*: xT per match and a rolling 5-match xT per 90 against the position-group median, with the player's best spell named |
+| `src/models/scouting/fingerprint.py` | Also writes `player_matches.parquet` (per player and match: minutes, xT, npxG, xA); all other outputs byte-identical |
+| `src/features/match_timeline.py`, `app/views/threat.py` | Goal labels and shot hovers use StatsBomb nicknames: the last word of the legal name gave "Cuccittini" for Messi and "Junior" for Neymar |
+| `app/views/{scout,recruit,threat,league_dna,data_quality}.py` | Plain-language explanations shown in Fan mode |
+| `docs/DEMO.md` *(new)* | 8-minute demo script and likely examiner questions; every number checked against the artifacts |
+
+Status: implemented and tested — 39 unit tests; headless run of all 14 pages and 29 widget combinations; Fan-mode
+notes checked to appear in Fan mode and not in Analyst mode; browser check of the form chart.

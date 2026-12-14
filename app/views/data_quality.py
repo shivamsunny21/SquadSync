@@ -36,6 +36,9 @@ def render(ctx):
         st.info("Run `python -m src.data.data_quality` to build the report.")
         return
     ui.page_header(title, q, context=[cl.CONTEXT, f"report generated {rep['generated_at_utc'][:10]}"], tag_keys=("sb",))
+    ui.plain(ctx, "Before trusting any number, we check the data against itself: do the goals in the event data add up "
+                  "to the official score? Is every fixture there? Never more than 11 players on the pitch? Green means "
+                  "the check passed; every red one is explained below.")
     cross = rep.get("cross_league", {})
     checks = [c for d in rep["datasets"] for c in d["checks"]]
     passed = sum(c["status"] == "pass" for c in checks)
