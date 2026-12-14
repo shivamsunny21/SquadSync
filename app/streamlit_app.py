@@ -96,10 +96,12 @@ pages = {
         page(team_style.render, "Team style comparison", ":material/compare_arrows:", "team-style"),
         page(xg.render, "Expected goals (xG)", ":material/sports_soccer:", "xg"),
     ],
-    "Four leagues · 2015/16": [
+    "Four leagues · players": [
         page(scout.render, "Scout", ":material/person_search:", "scout"),
         page(recruit.render, "Replace a player", ":material/swap_horiz:", "recruit"),
         page(universe.render, "Player universe", ":material/bubble_chart:", "player-map"),
+    ],
+    "Four leagues · teams & matches": [
         page(threat.render, "Expected threat (xT)", ":material/bolt:", "threat"),
         page(match.render, "Match centre", ":material/stadium:", "match"),
         page(opponent.render, "Opposition report", ":material/assignment:", "opponent"),

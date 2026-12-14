@@ -287,3 +287,17 @@ def player_map():
     if not (p.exists() and j.exists()):
         return None, None
     return _cached_parquet(str(p), p.stat().st_mtime), _cached_json(str(j), j.stat().st_mtime)
+
+
+def regains():
+    """(zones, teams, summary) from src.features.regains, or (None, None, None)."""
+    z, t, j = VALUE / "regains.parquet", VALUE / "regains_teams.csv", VALUE / "regains.json"
+    if not (z.exists() and t.exists() and j.exists()):
+        return None, None, None
+    return (_cached_parquet(str(z), z.stat().st_mtime), _cached_csv(str(t), t.stat().st_mtime),
+            _cached_json(str(j), j.stat().st_mtime))
+
+
+@st.cache_data(show_spinner=False)
+def _cached_csv(path, mtime):
+    return pd.read_csv(path)

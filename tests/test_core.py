@@ -634,3 +634,39 @@ def test_map_recall_at_k_is_one_for_an_identical_map():
     X = np.random.default_rng(0).normal(size=(40, 2))
     U = X / np.linalg.norm(X, axis=1, keepdims=True)   # on the unit circle cosine and euclidean neighbours coincide
     assert recall_at_k(U, U, k=5) == pytest.approx(1.0)
+
+
+def test_regains_use_the_first_open_play_action_and_count_set_pieces_both_ways():
+    from src.features.regains import possession_starts, set_pieces, zone
+    a = pd.DataFrame({
+        "match_id": [1] * 7, "index": [1, 2, 3, 4, 5, 6, 7], "possession": [1, 1, 2, 3, 3, 4, 5],
+        "team": ["A", "A", "B", "A", "A", "B", "A"],
+        "x": [30.0, 50.0, 90.0, 119.0, 100.0, 60.0, 110.0], "y": [40.0] * 7,
+        "play_pattern": ["Regular Play", "Regular Play", "From Counter", "From Corner", "From Corner",
+                         "From Goal Kick", "From Free Kick"],
+        "possession_xg": [0.0, 0.0, 0.2, 0.1, 0.1, 0.0, 0.05]})
+    st = possession_starts(a)
+    assert st["x"].tolist() == [30.0, 90.0]          # first action only; corner, goal kick, free kick dropped
+    assert len(possession_starts(a, open_play=False)) == 5
+    assert zone([0, 119.9, 10], [0, 79.9, 10]).tolist() == [0, 95, 13]
+    sp = set_pieces(a, pd.Series({"A": 1, "B": 1})).set_index("team")
+    assert sp.loc["A", "corners_pm"] == 1 and sp.loc["A", "corner_xg_per"] == pytest.approx(0.1)
+    assert sp.loc["A", "free_kick_xg_per"] == pytest.approx(0.05)
+    assert "B" not in sp.index or np.isnan(sp.loc["B"].get("corners_pm", np.nan))
+
+
+def test_season_sim_ranks_by_points_then_goal_difference_and_matches_xpts():
+    from src.models.value.season_sim import draw_goals, rank, simulate_league
+    pts = np.array([[3, 6], [3, 6], [9, 0]])
+    gd = np.array([[1, 0], [2, 5], [0, -9]])
+    gf = np.array([[1, 1], [1, 1], [1, 1]])
+    assert rank(pts, gd, gf).tolist() == [[3, 2], [2, 1], [1, 3]]
+    rng = np.random.default_rng(0)
+    assert draw_goals([], rng, 5).tolist() == [0] * 5
+    assert draw_goals([1.0, 1.0], rng, 5).tolist() == [2] * 5
+    meta = pd.DataFrame({"match_id": [1, 2], "home_team": ["A", "B"], "away_team": ["B", "A"]})
+    shots = pd.DataFrame({"match_id": [1, 1, 2], "team": ["A", "B", "B"], "xg": [0.6, 0.2, 0.3]})
+    teams, p, f, a, pos = simulate_league(meta, shots, rng, n=20000)
+    # mean points = xPts: match 1, A wins 0.48, draws 0.44; match 2, A loses 0.3, draws 0.7
+    assert p[teams.index("A")].mean() == pytest.approx(3 * 0.48 + 0.44 + 0.7, abs=0.05)
+    assert (f[0] - a[0] == -(f[1] - a[1])).all()

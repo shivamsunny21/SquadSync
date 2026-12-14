@@ -363,3 +363,16 @@ the toggle for every departing Arsenal player, every 5th buying team and an empt
 
 Status: implemented and tested — 45 unit tests; headless run of all 18 pages; widget combinations for every
 new page (every league, all teams, every 40th Premier League match, a small team); browser check at 1440 × 900.
+
+### Phase A, eleventh round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `src/features/regains.py` *(new)* | Ball-regain proxy (first action of each open-play possession) per team on a 12 × 8 grid, regain height, high regains; corners and free kicks taken and faced with xG; construct check against PPDA |
+| `app/views/opponent.py` | Regain map (difference from the league's average team) and set-piece index chart; both added to the Markdown report |
+| `app/cross_league.py` | `regains()` loader (mtime-keyed cache) |
+| `app/streamlit_app.py` | Four-league pages split into "players" and "teams & matches" sections |
+| `tests/test_core.py` | Test for the possession-start rule, the grid and set-piece counts |
+
+Result: regain height vs PPDA r = -0.451 [-0.622, -0.236]
+(80 teams). Status: implemented and tested (proxy, labelled as such on the page).

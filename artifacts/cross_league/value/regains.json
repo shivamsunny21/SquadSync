@@ -1,0 +1,104 @@
+{
+  "definition": "first on-ball action of each open-play possession (Regular Play / From Counter): a proxy for where the ball was won",
+  "grid": [
+    12,
+    8
+  ],
+  "n_teams": 80,
+  "possession_starts": 116950,
+  "construct_check": {
+    "mean_regain_height_vs_ppda_r": -0.4508905065335469,
+    "ci95": [
+      -0.6223706536315062,
+      -0.23575066327972072
+    ],
+    "prediction": "negative (more pressing = lower PPDA = higher regains)",
+    "high_share_vs_high_press_share_r": 0.21614558901096467
+  },
+  "set_pieces": {
+    "corner_xg_per_mean": 0.03469250152916901,
+    "free_kick_xg_per_mean": 0.013753278578068268,
+    "corners_pm_mean": 5.102178165007112,
+    "best_corner_teams": [
+      [
+        "laliga_2015_16",
+        "Eibar",
+        0.0576
+      ],
+      [
+        "epl_2015_16",
+        "West Bromwich Albion",
+        0.0558
+      ],
+      [
+        "epl_2015_16",
+        "Southampton",
+        0.0532
+      ],
+      [
+        "laliga_2015_16",
+        "Real Betis",
+        0.0506
+      ],
+      [
+        "epl_2015_16",
+        "West Ham United",
+        0.049
+      ]
+    ]
+  },
+  "highest": [
+    [
+      "laliga_2015_16",
+      "Real Sociedad",
+      42.54999923706055
+    ],
+    [
+      "seriea_2015_16",
+      "Napoli",
+      42.470001220703125
+    ],
+    [
+      "laliga_2015_16",
+      "Athletic Club",
+      42.13999938964844
+    ],
+    [
+      "epl_2015_16",
+      "Manchester City",
+      41.61000061035156
+    ],
+    [
+      "epl_2015_16",
+      "Manchester United",
+      41.470001220703125
+    ]
+  ],
+  "lowest": [
+    [
+      "ligue1_2015_16",
+      "Troyes",
+      33.540000915527344
+    ],
+    [
+      "ligue1_2015_16",
+      "Angers",
+      34.83000183105469
+    ],
+    [
+      "ligue1_2015_16",
+      "Guingamp",
+      35.18000030517578
+    ],
+    [
+      "seriea_2015_16",
+      "Torino",
+      35.20000076293945
+    ],
+    [
+      "ligue1_2015_16",
+      "Lorient",
+      35.2599983215332
+    ]
+  ]
+}

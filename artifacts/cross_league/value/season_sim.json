@@ -1,0 +1,37 @@
+{
+  "n_sim": 10000,
+  "seed": 42,
+  "tie_break": "points, goal difference, goals scored",
+  "check": "mean simulated points within 0.6 of xPts for every team (asserted)",
+  "max_abs_mean_minus_xpts": 0.21960945434570078,
+  "leagues": {
+    "epl_2015_16": {
+      "champion": "Leicester City",
+      "champion_p_title": 0.0932,
+      "most_likely_champion": "Arsenal",
+      "its_p_title": 0.4424,
+      "champion_p_at_least_actual": 0.0164
+    },
+    "laliga_2015_16": {
+      "champion": "Barcelona",
+      "champion_p_title": 0.9112,
+      "most_likely_champion": "Barcelona",
+      "its_p_title": 0.9112,
+      "champion_p_at_least_actual": 0.3763
+    },
+    "ligue1_2015_16": {
+      "champion": "Paris Saint-Germain",
+      "champion_p_title": 0.9491,
+      "most_likely_champion": "Paris Saint-Germain",
+      "its_p_title": 0.9491,
+      "champion_p_at_least_actual": 0.0482
+    },
+    "seriea_2015_16": {
+      "champion": "Juventus",
+      "champion_p_title": 0.5837,
+      "most_likely_champion": "Juventus",
+      "its_p_title": 0.5837,
+      "champion_p_at_least_actual": 0.0332
+    }
+  }
+}

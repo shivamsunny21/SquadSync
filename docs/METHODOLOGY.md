@@ -754,6 +754,19 @@ threat page's charts), both teams' shots on one pitch (home attacking right, awa
 players with most xT added in the match (`player_matches.parquet`; a player's team is taken from the two
 sides of that match).
 
+**Ball regains and set pieces** (`src/features/regains.py`, Opposition report). PROXY: where a team wins
+the ball is read from the first on-ball action (pass, carry, shot) of each open-play possession it starts
+(play pattern Regular Play or From Counter; restarts excluded), 116,950 possession starts in
+all. Per team: starts per match on a 12 × 8 grid, mean height, share in the attacking third, and high starts
+that led to a shot in the same possession. Construct check: teams that press more (lower PPDA) should win
+the ball higher; Pearson r between mean regain height and PPDA over the 80 teams =
+-0.45 [-0.62, -0.24] (2,000 bootstrap
+resamples): the expected sign, moderate size. Set pieces: corners and free kicks taken and faced per match
+and the xG of the possessions they started (play pattern From Corner / From Free Kick; such a possession
+can include a second phase). League-wide means: 5.10 corners per team per match,
+0.035 xG per corner, 0.014 per free kick (most free
+kicks are taken in a team's own half).
+
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
 team, and age, fee, contract and injuries are not in the data.

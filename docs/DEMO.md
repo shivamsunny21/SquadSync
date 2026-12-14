@@ -57,6 +57,10 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
   they dominate anyway. Observational, not causal.
 * Download the one-page report (Markdown).
 
+* Scroll to the regain map: where the opponent wins the ball compared with the league's average team
+  (a labelled proxy: first action of each open-play possession), and the corner / free-kick index.
+  Examiner question "how do you know it measures pressing?" → r with PPDA over 80 teams, on the panel.
+
 ## 4c. Expected points — *Four leagues → Expected points* (1 min)
 * Leicester City won the league with 81 points but their chances were worth about 66: +14.8, third-highest
   of 80 teams (Atlético +15.9, Real Madrid +15.1). Toulouse got 20 points fewer than their chances.

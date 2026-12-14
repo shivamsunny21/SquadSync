@@ -10,8 +10,8 @@ import streamlit as st
 
 import cross_league as cl
 import ui
-from src.viz.pitch import (AQUA, BLUE, GRID, INK, INK2, MUTED, ORANGE, PITCH_BG, YELLOW, rgba, style_figure,
-                           vertical_half_pitch)
+from src.viz.pitch import (AQUA, BLUE, DIVERGING, GRID, INK, INK2, MUTED, ORANGE, PITCH_BG, YELLOW, pitch_figure,
+                           rgba, style_figure, vertical_half_pitch)
 
 ORIGINS = ["Open play", "Corner / free kick", "Counter-attack", "Penalty"]
 ORIGIN_COLOR = dict(zip(ORIGINS, [BLUE, ORANGE, AQUA, YELLOW]))
@@ -158,7 +158,7 @@ def state_profile(gst, league_key, team):
     return out, lg_share
 
 
-def report_md(team, league, tab, m, take, origin_for, gs, keyp):
+def report_md(team, league, tab, m, take, origin_for, gs, keyp, league_key=None):
     r = tab.loc[team]
     lines = [f"# Opposition report: {team} ({league} 2015/16)", "",
              "Source: StatsBomb Open Data (events), SquadSync. Event data only: no off-ball tracking.", "",
@@ -171,6 +171,17 @@ def report_md(team, league, tab, m, take, origin_for, gs, keyp):
         lines.append("* Share of the threat by score state: " + ", ".join(
             f"{s} {gs[s]['share'] * 100:.0f} % ({gs[s]['minutes']} min)" for s in STATES if s in gs) +
             ". Observational, not causal.")
+    _, rt, _ = cl.regains()
+    if rt is not None:
+        me = rt[(rt["team"] == team) & (rt["league_key"] == league_key)]
+        if len(me):
+            me = me.iloc[0]
+            lines.append(f"* Ball regains (proxy: first action of each open-play possession): on average "
+                         f"{me['mean_x'] / 1.2:.0f} % of the way up the pitch, {me['high_share'] * 100:.0f} % in the "
+                         f"attacking third.")
+            lines.append(f"* Set pieces: {me['corners_pm']:.1f} corners per match at {me['corner_xg_per']:.3f} xG each; "
+                         f"they concede {me['corner_xg_per_against']:.3f} xG per corner faced and "
+                         f"{me['free_kick_xg_per_against']:.3f} per free kick faced.")
     lines += [f"* {lab}: {txt}" for lab, txt in take]
     lines += ["", "## Key players (>= 900 minutes)", "", "| Player | Pos | Min | xT/90 | npxG+xA/90 |", "|---|---|---|---|---|"]
     lines += [f"| {p.display_name} | {p.position} | {p.minutes:.0f} | {p.xt_p90:.3f} | {p.end_product_p90:.2f} |"
@@ -240,6 +251,76 @@ def matchup_section(team, league_key, ctx, ts):
                         "</div>", unsafe_allow_html=True)
         else:
             st.caption("Different leagues: they did not meet in 2015/16.")
+
+
+GX, GY = 12, 8
+
+
+def regain_map(diff):
+    fig = pitch_figure(height=400)
+    fig.update_xaxes(constrain="domain")
+    fig.update_yaxes(constrain="domain")
+    lim = float(np.abs(diff).max()) or 1.0
+    fig.add_trace(go.Heatmap(
+        x=(np.arange(GX) + 0.5) * 120 / GX, y=(np.arange(GY) + 0.5) * 80 / GY, z=diff.reshape(GY, GX),
+        colorscale=DIVERGING, zmid=0, zmin=-lim, zmax=lim, xgap=1, ygap=1, opacity=0.9,
+        colorbar=dict(thickness=10, len=0.8, outlinewidth=0, tickfont=dict(color=INK2, size=10)),
+        hovertemplate="%{z:+.2f} regains per match vs the league's average team<extra></extra>"))
+    fig.data = (fig.data[-1],) + fig.data[:-1]
+    fig.update_shapes(layer="above")
+    return fig
+
+
+def set_piece_chart(me, lg):
+    cats = [("corner_xg_per", "xG per corner taken"), ("corner_xg_per_against", "xG per corner faced"),
+            ("free_kick_xg_per", "xG per free kick taken"), ("free_kick_xg_per_against", "xG per free kick faced")]
+    y = [c[1] for c in cats][::-1]
+    vals = [me[c[0]] / lg[c[0]] * 100 for c in cats][::-1]
+    raw = [me[c[0]] for c in cats][::-1]
+    colors = [BLUE if "taken" in lab else rgba(INK2, 0.6) for lab in y]
+    fig = go.Figure(go.Bar(x=vals, y=y, orientation="h", marker_color=colors, marker_line_width=0, width=0.6,
+                           text=[f"{r:.3f}" for r in raw], textposition="outside", cliponaxis=False,
+                           textfont=dict(color=INK2, size=11),
+                           hovertemplate="%{y}: index %{x:.0f} (100 = league average)<extra></extra>"))
+    fig.add_vline(100, line=dict(color=INK, width=1.5, dash="dot"))
+    fig.update_layout(xaxis=dict(title="index, 100 = league average (labels: raw xG)", range=[0, max(200, max(vals) * 1.2)]))
+    return style_figure(fig, 300)
+
+
+def defending_section(team, league_key):
+    z, t, j = cl.regains()
+    if z is None:
+        return
+    me = t[(t["team"] == team) & (t["league_key"] == league_key)]
+    if me.empty:
+        return
+    me = me.iloc[0]
+    lt = t[t["league_key"] == league_key]
+    grid = lambda d: d.groupby("zone")["per_match"].sum().reindex(range(GX * GY), fill_value=0).to_numpy()  # noqa
+    mine = grid(z[(z["team"] == team) & (z["league_key"] == league_key)])
+    lgz = z[z["league_key"] == league_key]
+    lg_avg = np.mean([grid(lgz[lgz["team"] == x]) for x in lt["team"]], axis=0)
+    rank = int((lt["mean_x"] > me["mean_x"]).sum()) + 1
+    cc = j["construct_check"]
+    a, b = st.columns([1.25, 1])
+    with a:
+        with ui.panel(f"They win the ball {me['mean_x'] / 1.2:.0f} % of the way up the pitch on average "
+                      f"({ui.ordinal(rank)} highest of {len(lt)}); {me['high_share'] * 100:.0f} % in the attacking third",
+                      "Where their open-play possessions begin (a proxy for where they win the ball), per match, minus "
+                      "the league's average team; blue = more than average. Attacking left → right. Check: teams that "
+                      f"press more (lower PPDA) win it higher up, r = {cc['mean_regain_height_vs_ppda_r']:.2f} "
+                      f"[{cc['ci95'][0]:.2f}, {cc['ci95'][1]:.2f}] over 80 teams.", key="op_regain"):
+            st.plotly_chart(regain_map(mine - lg_avg), key="op_regain_fig")
+    with b:
+        lg = lt[["corner_xg_per", "corner_xg_per_against", "free_kick_xg_per", "free_kick_xg_per_against"]].mean()
+        crank = int((lt["corner_xg_per"] > me["corner_xg_per"]).sum()) + 1
+        with ui.panel(f"Corners: {me['corner_xg_per']:.3f} xG each ({ui.ordinal(crank)} of {len(lt)}); "
+                      f"{me['corners_pm']:.1f} per match",
+                      "xG of the possessions that started with their corners and free kicks, and with the opponents' "
+                      "(faced), as an index of the league average. Blue = taken, grey = faced (lower is better).",
+                      key="op_setp"):
+            st.plotly_chart(set_piece_chart(me, lg), key="op_setp_fig")
+            st.caption(f"Also: {me['high_shot_pm']:.2f} high regains per match led to a shot in the same possession.")
 
 
 def render(ctx):
@@ -382,6 +463,7 @@ def render(ctx):
                 st.plotly_chart(state_chart(gs, lg_state), key="op_state_fig")
 
     matchup_section(team, league_key, ctx, ts)
+    defending_section(team, league_key)
 
     from views.threat import threat_network
     e, f = st.columns([1.15, 1])
@@ -409,7 +491,7 @@ def render(ctx):
                 "xT/90": st.column_config.ProgressColumn(min_value=0, max_value=float(max(allp["xt_p90"].max(), 1e-6)),
                                                          format="%.3f"),
                 "npxG+xA/90": st.column_config.NumberColumn(format="%.2f")})
-    md = report_md(team, league, tab, m, take_md, origin_for, gs, kp.head(12))
+    md = report_md(team, league, tab, m, take_md, origin_for, gs, kp.head(12), league_key)
     st.download_button("Download this report (Markdown)", md.encode("utf-8"),
                        file_name=f"squadsync_opposition_{team.replace(' ', '_')}.md", mime="text/markdown",
                        icon=":material/download:", key="op_dl")
