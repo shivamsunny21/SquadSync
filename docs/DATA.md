@@ -153,6 +153,12 @@ Refit the match model, the current table and the season simulation after each up
 python -m src.models.match_outcome.dixon_coles
 ```
 
+Club seasons 2015/16 → current (page *Club seasons 2015–2027*; seconds):
+
+```powershell
+python -m src.models.match_outcome.club_seasons
+```
+
 ## 4. Tables
 
 ### Layer B — `data/processed/datasets/epl_2015_16/` (built 2026-12-06)

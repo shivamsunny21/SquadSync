@@ -55,12 +55,13 @@ def is_full_season():
 # ---------------------------------------------------------------------------
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def read_csv(path_str):
+def read_csv(path_str, mtime=None):
+    """mtime is part of the cache key, so a rebuilt file is read again without restarting the server."""
     return pd.read_csv(path_str, low_memory=False)
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def read_json(path_str):
+def read_json(path_str, mtime=None):
     with open(path_str, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -68,7 +69,8 @@ def read_json(path_str):
 def _load(path):
     if not path.exists():
         return None
-    return read_json(str(path)) if path.suffix == ".json" else read_csv(str(path))
+    m = path.stat().st_mtime
+    return read_json(str(path), m) if path.suffix == ".json" else read_csv(str(path), m)
 
 
 def csv(name):
@@ -99,7 +101,13 @@ def other_dataset(name, rel):
 def results():
     """football-data.co.uk Premier League results (local only)."""
     p = RESULTS_DIR / "epl_matches.csv"
-    return read_csv(str(p)) if p.exists() else None
+    return read_csv(str(p), p.stat().st_mtime) if p.exists() else None
+
+
+def team_results():
+    """football-data.co.uk, one row per team per match (local only)."""
+    p = RESULTS_DIR / "epl_team_matches.csv"
+    return read_csv(str(p), p.stat().st_mtime) if p.exists() else None
 
 
 def manifest():

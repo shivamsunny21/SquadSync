@@ -29,6 +29,9 @@ MODULES = [
     ("league", "leaderboard", "Premier League 2026/27",
      "Dixon-Coles team ratings, a rolling forecast scored against bookmaker odds and a season simulation.",
      ("stat", "fd")),
+    ("seasons", "timeline", "Club seasons 2015–2027",
+     "Any club, twelve seasons: points, shot shares, finishing and saves, points vs the market — and what repeats.",
+     ("stat", "fd")),
     ("replication", "science", "Replication study",
      "The same pipeline on Leverkusen 2023/24 and the full Premier League 2015/16: which findings survive?",
      ("sb",)),
@@ -90,6 +93,9 @@ def _headlines(team_count):
     if dc:
         o = dc["test"]["overall"]
         out["league"] = (f"{o['dixon_coles']['rps']:.3f}", f"RPS · market {o['market_average_odds']['rps']:.3f}")
+    cs = da.match_outcome("club_seasons/club_seasons.json")
+    if cs:
+        out["seasons"] = (f"{len(cs['seasons'])}", f"seasons, {cs['seasons'][0]} → {cs['seasons'][-1]}")
     graphs = [da.other_dataset(d, "compatibility/metrics.json") for d in ("leverkusen_2023_24", "epl_2015_16")]
     if all(graphs):
         out["replication"] = (f"{graphs[0]['split']['test']['graphs']} → {graphs[1]['split']['test']['graphs']}",

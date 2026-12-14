@@ -781,3 +781,44 @@ kicks are taken in a team's own half).
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
 team, and age, fee, contract and injuries are not in the data.
+
+
+## 13. Recent Premier League seasons, 2015/16 → 2026/27 (added 2026-12-15)
+
+Why: StatsBomb Open Data has no recent men's Premier League season (checked 2026-12-15 against its
+`competitions.json`: Premier League 2003/04 and 2015/16 only). The official Fantasy Premier League API has
+current player data, but its terms forbid "automated systems to access the Game and extract information"
+(FPL Terms & Conditions §28(d)) and reserve all Game data to the Premier League (§29), so it is not used.
+Recent club-level analysis therefore uses football-data.co.uk (§10's source): match level only, kept local.
+
+`src/models/match_outcome/club_seasons.py` (page *Club seasons 2015–2027*): per club and season, the record,
+points per game, position (points, goal difference, goals), shots and shots on target for/against per
+match, shot share (TSR), shots-on-target share (SoTR), goals per shot on target, save rate (1 − goals
+conceded / shots on target faced; also absorbs blocks and own goals), PDO = 100 × (conversion + save rate),
+and market expected points (3 P(win) + P(draw) from the normalised average pre-match odds).
+220 complete club-seasons (2015/16–2025/26) plus the season in
+progress (results through 2026-12-06).
+
+Checks (each club-season split in date order into its first and last 19 matches; 95 % CIs from
+2,000 bootstrap resamples of club-seasons, somewhat optimistic because seasons of one club are
+not independent):
+
+| Number | Repeats between halves (r) |
+|---|---|
+| shot share (TSR) | 0.84 [0.80, 0.88] |
+| shots-on-target share | 0.81 [0.76, 0.85] |
+| market expected points per game | 0.95 [0.94, 0.96] |
+| points per game | 0.70 [0.63, 0.77] |
+| goals per shot on target | 0.17 [0.03, 0.30] |
+| save rate | 0.11 [-0.02, 0.25] |
+| PDO | 0.20 [0.07, 0.32] |
+
+Shot shares and the market repeat; finishing and save rates barely do, so they are mostly noise over half
+a season. Predicting second-half points per game from the first half: points 0.705;
+shots-on-target share r 0.760, gap to points +0.055 [+0.007, +0.106]; market r 0.769, gap to points +0.064 [+0.017, +0.111]; shot share r 0.726, gap to points +0.021 [-0.038, +0.084]; goal difference
+r 0.720, gap to points +0.015 [-0.016, +0.044]; PDO r 0.287, gap to points -0.417 [-0.516, -0.327]. Shots-on-target share and the market beat the points table; shot share and
+goal difference are not distinguishable from it.
+
+Arsenal from the same table (data, not interpretation): positions
+2015/16 2, 2016/17 5, 2017/18 6, 2018/19 5, 2019/20 8, 2020/21 8, 2021/22 5, 2022/23 2, 2023/24 2, 2024/25 2, 2025/26 1, 2026/27 1 (the last one is the
+standing in the season in progress). No players, passes or locations are in this source.

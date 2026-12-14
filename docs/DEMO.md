@@ -76,6 +76,14 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
   right-sided players — the model found that on its own (checked: mean touch height 28 vs 50 and 15 vs 65).
 * Trustworthiness 0.985, but only 48 % of true neighbours kept — use Scout for exact look-alikes.
 
+## 4e. Club seasons 2015–2027 (45 s) — recent data
+* Arsenal: positions 2015/16 → now in one chart, with the bookmakers' expectation as diamonds.
+* Shots-on-target share chart: the club against the range of all 20 clubs each season.
+* Bottom row: which numbers repeat (shot shares yes, finishing and saves hardly) and what predicts the
+  last 19 games (SoT share beats the table: +0.055 [+0.007, +0.106]).
+* If asked "why no recent player data?": StatsBomb's free data has no recent Premier League season, and
+  the FPL API's terms forbid automated extraction (§28(d)). We checked and did not use it.
+
 ## 5. League DNA (1 min)
 * 80 teams on one style map (two principal components, 53 % + 12 % of variance).
 * Leagues differ most on PPDA (a pressing proxy). xT difference vs points: r = 0.80 — a correlation,

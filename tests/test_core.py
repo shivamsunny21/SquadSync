@@ -670,3 +670,30 @@ def test_season_sim_ranks_by_points_then_goal_difference_and_matches_xpts():
     # mean points = xPts: match 1, A wins 0.48, draws 0.44; match 2, A loses 0.3, draws 0.7
     assert p[teams.index("A")].mean() == pytest.approx(3 * 0.48 + 0.44 + 0.7, abs=0.05)
     assert (f[0] - a[0] == -(f[1] - a[1])).all()
+
+
+def test_club_seasons_aggregates_shares_positions_and_halves():
+    from src.models.match_outcome.club_seasons import aggregate, halves, season_table
+    rows = []
+    for k in range(38):          # A beats B at home, B beats A away... alternating results, fixed shot counts
+        a_win = k % 2 == 0
+        for team, opp, gf, ga in (("A", "B", 2 if a_win else 0, 0 if a_win else 1),
+                                  ("B", "A", 0 if a_win else 1, 2 if a_win else 0)):
+            rows.append({"season": "2020/21", "date": f"2020-{1 + k // 28:02d}-{1 + k % 28:02d}", "match_key": k,
+                         "team": team, "opponent": opp, "goals_for": gf, "goals_against": ga,
+                         "points": 3 if gf > ga else 0 if gf < ga else 1,
+                         "shots_for": 12 if team == "A" else 8, "shots_against": 8 if team == "A" else 12,
+                         "shots_on_target_for": 6 if team == "A" else 2, "shots_on_target_against": 2 if team == "A" else 6,
+                         "corners_for": 5, "corners_against": 5, "yellows_for": 1, "reds_for": 0,
+                         "market_p_win": 0.5, "market_p_draw": 0.25, "xg_for": np.nan, "xg_against": np.nan})
+    tm = pd.DataFrame(rows)
+    t = season_table(tm).set_index("team")
+    assert t.loc["A", "Pts"] == 19 * 3 and t.loc["B", "Pts"] == 19 * 3
+    assert t.loc["A", "pos"] == 1 and t.loc["B", "pos"] == 2       # equal points, A has the better goal difference
+    assert t.loc["A", "tsr"] == pytest.approx(0.6) and t.loc["A", "sotr"] == pytest.approx(0.75)
+    assert t.loc["A", "conversion"] == pytest.approx(38 / (6 * 38))
+    assert t.loc["A", "mkt_xpts"] == pytest.approx(38 * 1.75) and np.isnan(t.loc["A", "xg_for"])
+    assert t.loc["A", "pdo"] + t.loc["B", "pdo"] == pytest.approx(200)   # two-team league: luck sums to average
+    h = halves(tm)
+    assert h[("P", 1)].tolist() == [19, 19] and h[("P", 2)].tolist() == [19, 19]
+    assert aggregate(tm, ["team"])["P"].tolist() == [38, 38]

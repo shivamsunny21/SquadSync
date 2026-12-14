@@ -406,3 +406,20 @@ Walcott 18′, Sánchez 33′ 57′ 81′, Giroud 90+3′). Status: implemented 
 
 Checked with `--dry-run` (both modes) and that every listed module exists; the full rebuild was not re-run
 (all artifacts are current). Status: implemented, dry-run tested.
+
+### Recent Premier League seasons (2026-12-15)
+
+Asked for: recent Arsenal / Premier League data instead of only 2015/16. Sources checked first (§13 of
+METHODOLOGY): StatsBomb Open Data has no recent men's Premier League season; the FPL API's terms forbid
+automated extraction, so it is not used; football-data.co.uk (already used locally) covers every season.
+
+| File | Change |
+|---|---|
+| `src/models/match_outcome/club_seasons.py` *(new)* | Season table per club 2015/16 → current; repeatability and second-half prediction checks |
+| `app/views/club_seasons.py` *(new)* | Page *Club seasons 2015–2027*: points per game with position and market expectation, shot shares with league range, for/against per match, PDO, the two checks, current-season match log, CSV download |
+| `app/data_access.py` | `read_csv` / `read_json` cache keyed by file mtime (rebuilt files show without a restart); `team_results()` |
+| `app/streamlit_app.py` | Section "Premier League · recent" (19 pages) |
+| `tests/test_core.py` | Test of the aggregation, positions, shares, PDO and halves |
+| data refresh | football-data.co.uk current season re-downloaded (results through 2026-12-06); Dixon-Coles refitted |
+
+All outputs stay in `artifacts/match_outcome/` (git-ignored). Status: implemented and tested.
