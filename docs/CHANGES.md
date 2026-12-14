@@ -300,3 +300,12 @@ extremes, last shortlisted candidate, Fan mode); browser check of the new page a
 
 Status: implemented and tested — 39 unit tests; headless run of all 14 pages and 29 widget combinations; Fan-mode
 notes checked to appear in Fan mode and not in Analyst mode; browser check of the form chart.
+
+### Phase A, fifth round (2026-12-14)
+
+| File | Change |
+|---|---|
+| `src/models/scouting/fingerprint.py` | `team_style_test`: exploratory check of the recruitment page's team-style hypothesis on the 19 league movers → `reid.json["team_style_hypothesis"]`: Spearman 0.15, 95 % CI [−0.36, 0.61], inconclusive. Other outputs unchanged |
+| `app/views/recruit.py` | The limitation note reports that check |
+| `app/streamlit_app.py` | Sidebar shows all 14 pages (no "View more" fold) |
+| `tests/test_core.py` | `team_style_test` recovers a perfect monotone relation (40 tests pass) |

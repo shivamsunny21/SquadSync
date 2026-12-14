@@ -105,7 +105,7 @@ pages = {
     "Research": [page(replication.render, "Replication study", ":material/science:", "replication"),
                  page(data_quality.render, "Data quality", ":material/fact_check:", "data-quality")],
 }
-nav = st.navigation(pages, position="sidebar")
+nav = st.navigation(pages, position="sidebar", expanded=True)   # show all 14 pages, none hidden behind "View more"
 ctx["pages"] = {p.url_path: p for section in pages.values() for p in section}
 
 with st.sidebar:

@@ -524,3 +524,28 @@ def test_pair_threat_keeps_only_completed_open_play_passes_with_a_receiver():
               ev(4, period=5)]                                              # shoot-out period
     rows = match_passes(events)
     assert rows == [("A", 1, "P1", 2, "P2", 50.0, 40.0, 80.0, 40.0)]
+
+
+def test_team_style_test_recovers_a_monotone_relation():
+    from src.models.scouting.fingerprint import TEAM_FEATURES, team_style_test
+    rng = np.random.default_rng(1)
+    feats = list(TEAM_FEATURES)
+    base = rng.normal(size=len(feats))
+    teams = pd.DataFrame([{"league_key": "L1", "team": "T0", **dict(zip(feats, base))}] +
+                         [{"league_key": "L2", "team": f"T{k}", **dict(zip(feats, base + k * rng.normal(size=len(feats))))}
+                          for k in range(1, 7)])
+    # player k moves from T0 to Tk; his fingerprint turns further the more different Tk is
+    idx, rows = [], []
+    for k in range(1, 7):
+        idx += [("L1", k), ("L2", k)]
+        rows += [[1.0, 0.0], [np.cos(k / 4), np.sin(k / 4)]]
+    zall = pd.DataFrame(rows, index=pd.MultiIndex.from_tuples(idx, names=["league_key", "player_id"]))
+    team_of = {**{("L1", k): "T0" for k in range(1, 7)}, **{("L2", k): f"T{k}" for k in range(1, 7)}}
+    movers = [(k, "L1", "L2") for k in range(1, 7)]
+    res = team_style_test(movers, zall, teams, team_of, np.random.default_rng(0))
+    assert res["n_players"] == 6
+    dist = [r["team_style_distance"] for r in res["players"]]
+    change = [r["fingerprint_change"] for r in res["players"]]
+    assert change == sorted(change)
+    from scipy.stats import spearmanr
+    assert res["spearman"] == pytest.approx(spearmanr(dist, change)[0])

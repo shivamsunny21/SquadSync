@@ -640,7 +640,10 @@ position group from other teams are ranked by (1 − w) × fingerprint similarit
 (cosine of the 17 League DNA measures between the candidate's current team and the buying team; w = 0.25 by
 default, adjustable 0–0.5). Only the first term is validated (re-identification, §12.3). The second is an
 explicit **hypothesis** — that a player adapts more easily to a team that plays like his old one — and is
-not tested here: the data contain only 38 mid-season moves between these leagues. The page also shows the
+not established: the data contain only 38 mid-season moves between these leagues. An exploratory check
+on the 19 movers with ≥ 300 minutes in both leagues (prediction: the fingerprint changes more when the new
+team's style differs more) gives Spearman 0.15, 95 % CI [−0.36, 0.61] (500 bootstrap resamples) —
+inconclusive. The page also shows the
 percentile gaps between candidate and departing player and their touch-zone maps; shortlists download as CSV.
 
 **Threat network** (`src/features/pair_threat.py` → `pair_threat.parquet`, `player_spots.parquet`): xT added

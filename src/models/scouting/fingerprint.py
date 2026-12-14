@@ -283,6 +283,11 @@ def main():
 
     # ----------------------------------------------------------- teams
     teams = team_style(keys)
+    if movers:
+        reid["team_style_hypothesis"] = team_style_test(movers, zall, teams, team, rng)
+        h = reid["team_style_hypothesis"]
+        print(f"  team-style hypothesis (movers): Spearman {h['spearman']:.2f} {np.round(h['ci95'], 2).tolist()}, "
+              f"n={h['n_players']}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     profiles.to_parquet(OUT_DIR / "profiles.parquet", index=False)
@@ -296,6 +301,37 @@ def main():
     with open(OUT_DIR / "reid.json", "w", encoding="utf-8") as f:
         json.dump(reid, f, indent=2, default=float)
     print(f"Saved {len(profiles)} season fingerprints and {len(teams)} team styles -> {OUT_DIR.relative_to(PROJECT_ROOT)}")
+
+
+def team_style_test(movers, zall, teams, team_of, rng):
+    """Exploratory test of the recruitment page's team-style hypothesis on the players who changed league:
+    does a player's fingerprint change more when his new team plays less like his old one?
+    Prediction: Spearman(team-style distance, fingerprint change) > 0."""
+    from scipy.stats import spearmanr
+    feats = list(TEAM_FEATURES)
+    t = teams.set_index(["league_key", "team"])
+    z = _unit(((t[feats] - t[feats].mean()) / t[feats].std()).to_numpy())
+    pos = {k: i for i, k in enumerate(t.index)}
+    rows = []
+    for pid, src, dst in movers:
+        a, b = _unit(zall.loc[[(src, pid)]].to_numpy())[0], _unit(zall.loc[[(dst, pid)]].to_numpy())[0]
+        ta, tb = team_of.get((src, pid)), team_of.get((dst, pid))
+        if (src, ta) not in pos or (dst, tb) not in pos:
+            continue
+        rows.append({"player_id": int(pid), "from_team": ta, "to_team": tb,
+                     "team_style_distance": float(1 - z[pos[(src, ta)]] @ z[pos[(dst, tb)]]),
+                     "fingerprint_change": float(1 - a @ b)})
+    x = np.array([r["team_style_distance"] for r in rows])
+    y = np.array([r["fingerprint_change"] for r in rows])
+    rho = float(spearmanr(x, y)[0])
+    boots = []
+    for _ in range(N_BOOT):
+        i = rng.integers(0, len(x), len(x))
+        if np.ptp(x[i]) > 0 and np.ptp(y[i]) > 0:
+            boots.append(spearmanr(x[i], y[i])[0])
+    return {"n_players": len(rows), "spearman": rho, "ci95": np.percentile(boots, [2.5, 97.5]).tolist(),
+            "prediction": "positive (a more different new team -> a bigger change in the player's fingerprint)",
+            "players": rows}
 
 
 TEAM_FEATURES = {

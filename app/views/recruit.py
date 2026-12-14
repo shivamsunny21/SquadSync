@@ -162,7 +162,12 @@ def render(ctx):
                 st.markdown(f"<div class='ss-note'><b>{ui.esc(r['display_name'])}</b> ({nm}) · "
                             f"{ui.esc(r['team'])} · {r['minutes']:,.0f} min</div>", unsafe_allow_html=True)
                 st.plotly_chart(zone_map(r, zmax), key=f"rc_zone_{nm}")
+    h = cl.reid().get("team_style_hypothesis")
+    test = (f" An exploratory check on the {h['n_players']} players who changed league mid-season: how much their "
+            f"fingerprint changed barely tracks how different the new team's style was (Spearman {h['spearman']:.2f}, "
+            f"95 % CI [{h['ci95'][0]:.2f}, {h['ci95'][1]:.2f}]) — <b>inconclusive</b>, far too few players."
+            if h else "")
     ui.limitation("Style similarity is validated (the fingerprint re-identifies 39 % of players among 1,198 — see "
                   "Scout); the team-style axis is a <b>hypothesis</b> that players adapt more easily to a team that "
-                  "plays like their old one, and is not tested here (only 38 mid-season moves in the data). Age, fee, "
-                  "wages, contract, injuries and character are not in the data. 2015/16 only.")
+                  f"plays like their old one, and is not established by this data.{test} Age, fee, wages, contract, "
+                  "injuries and character are not in the data. 2015/16 only.")

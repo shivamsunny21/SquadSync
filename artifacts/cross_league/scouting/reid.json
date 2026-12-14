@@ -280,6 +280,150 @@
       }
     ]
   },
+  "team_style_hypothesis": {
+    "n_players": 19,
+    "spearman": 0.15263157894736842,
+    "ci95": [
+      -0.36276625664898887,
+      0.6099693354334929
+    ],
+    "prediction": "positive (a more different new team -> a bigger change in the player's fingerprint)",
+    "players": [
+      {
+        "player_id": 3103,
+        "from_team": "Lyon",
+        "to_team": "Lazio",
+        "team_style_distance": 0.34134887748947773,
+        "fingerprint_change": 0.16712178913103848
+      },
+      {
+        "player_id": 3196,
+        "from_team": "Bordeaux",
+        "to_team": "Sunderland",
+        "team_style_distance": 1.255827820736728,
+        "fingerprint_change": 0.19689069729520947
+      },
+      {
+        "player_id": 3254,
+        "from_team": "Olympique de Marseille",
+        "to_team": "Newcastle United",
+        "team_style_distance": 1.4761765619517444,
+        "fingerprint_change": 0.2665748697689354
+      },
+      {
+        "player_id": 3292,
+        "from_team": "Rennes",
+        "to_team": "Granada",
+        "team_style_distance": 1.069436408787221,
+        "fingerprint_change": 0.6149163229190929
+      },
+      {
+        "player_id": 3302,
+        "from_team": "M\u00e1laga",
+        "to_team": "Watford",
+        "team_style_distance": 0.6896481804925574,
+        "fingerprint_change": 0.2554660233154592
+      },
+      {
+        "player_id": 3951,
+        "from_team": "Olympique de Marseille",
+        "to_team": "Juventus",
+        "team_style_distance": 0.3822586074278884,
+        "fingerprint_change": 0.339352882241582
+      },
+      {
+        "player_id": 6600,
+        "from_team": "Lyon",
+        "to_team": "Celta Vigo",
+        "team_style_distance": 0.7729182878079419,
+        "fingerprint_change": 0.34331833596171
+      },
+      {
+        "player_id": 6743,
+        "from_team": "Udinese",
+        "to_team": "Rayo Vallecano",
+        "team_style_distance": 0.9012152137426253,
+        "fingerprint_change": 0.42281712318304043
+      },
+      {
+        "player_id": 6950,
+        "from_team": "Chievo",
+        "to_team": "Swansea City",
+        "team_style_distance": 0.8087624708489622,
+        "fingerprint_change": 0.09706018297994257
+      },
+      {
+        "player_id": 6979,
+        "from_team": "AS Monaco",
+        "to_team": "AS Roma",
+        "team_style_distance": 0.49109509891099523,
+        "fingerprint_change": 0.1268063002348906
+      },
+      {
+        "player_id": 7141,
+        "from_team": "Fiorentina",
+        "to_team": "Levante UD",
+        "team_style_distance": 1.7039250242371677,
+        "fingerprint_change": 0.19809202310150875
+      },
+      {
+        "player_id": 7788,
+        "from_team": "Sevilla",
+        "to_team": "Torino",
+        "team_style_distance": 0.9810622086008325,
+        "fingerprint_change": 0.23028148920399827
+      },
+      {
+        "player_id": 9554,
+        "from_team": "Sunderland",
+        "to_team": "Olympique de Marseille",
+        "team_style_distance": 1.8468353347512279,
+        "fingerprint_change": 0.13152304007282856
+      },
+      {
+        "player_id": 13286,
+        "from_team": "Lorient",
+        "to_team": "Sunderland",
+        "team_style_distance": 0.7812203753582246,
+        "fingerprint_change": 0.17332401805243647
+      },
+      {
+        "player_id": 15996,
+        "from_team": "Swansea City",
+        "to_team": "Lille",
+        "team_style_distance": 1.0304695152697554,
+        "fingerprint_change": 0.24449896710256325
+      },
+      {
+        "player_id": 23329,
+        "from_team": "Palermo",
+        "to_team": "Stade de Reims",
+        "team_style_distance": 0.8860105722761662,
+        "fingerprint_change": 0.20773498112368038
+      },
+      {
+        "player_id": 23488,
+        "from_team": "Fiorentina",
+        "to_team": "Watford",
+        "team_style_distance": 1.6607285808787466,
+        "fingerprint_change": 0.5665745563495352
+      },
+      {
+        "player_id": 23761,
+        "from_team": "Rayo Vallecano",
+        "to_team": "Stade de Reims",
+        "team_style_distance": 0.9025979646573177,
+        "fingerprint_change": 0.17793303243878078
+      },
+      {
+        "player_id": 27853,
+        "from_team": "West Ham United",
+        "to_team": "Fiorentina",
+        "team_style_distance": 1.1661590140049913,
+        "fingerprint_change": 0.2489447081396471
+      }
+    ]
+  },
   "feature_labels": {
     "passes_p90": "Passes / 90",
     "carries_p90": "Carries / 90",
