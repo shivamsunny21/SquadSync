@@ -1,0 +1,250 @@
+"""Scout: threat-based player ratings and style look-alikes across four leagues (Premier League, La Liga,
+Serie A, Ligue 1 2015/16)."""
+
+import math
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+import cross_league as cl
+import ui
+from src.viz.pitch import BLUE, GRID, INK, INK2, MUTED, ORANGE, pitch_figure, rgba, style_figure
+
+PCT_METRICS = [
+    ("xt_p90_pct", "xt_p90", "xT added (total)"), ("xt_pass_p90_pct", "xt_pass_p90", "xT from passes"),
+    ("xt_carry_p90_pct", "xt_carry_p90", "xT from carries"), ("npxg_p90_pct", "npxg_p90", "Non-penalty xG"),
+    ("xa_p90_pct", "xa_p90", "xA (expected assists)"), ("prog_passes_p90_pct", "prog_passes_p90", "Progressive passes"),
+    ("prog_carries_p90_pct", "prog_carries_p90", "Progressive carries"),
+    ("box_entries_p90_pct", "box_entries_p90", "Entries into the box"),
+    ("pass_completion_pct", "pass_completion_rating", "Pass completion"),
+    ("pressures_p90_pct", "pressures_p90", "Pressures"), ("interceptions_p90_pct", "interceptions_p90", "Interceptions"),
+    ("ball_recoveries_p90_pct", "ball_recoveries_p90", "Ball recoveries"),
+]
+RADAR = [("xt_pass_p90_pct", "Passing threat"), ("xt_carry_p90_pct", "Carrying threat"), ("npxg_p90_pct", "Finishing"),
+         ("xa_p90_pct", "Creating"), ("pass_completion_pct", "Security"), ("pressures_p90_pct", "Pressing"),
+         ("interceptions_p90_pct", "Intercepting")]
+
+
+def _name(r):
+    return ui.esc(r["display_name"])
+
+
+def _who(r):
+    return f"{_name(r)} <span style='color:{INK2}'>· {ui.esc(r['team'])} ({cl.LEAGUE_SHORT[r['league']]})</span>"
+
+
+def landscape(df, me):
+    fig = go.Figure()
+    for lg in cl.LEAGUES:
+        d = df[df["league"] == lg]
+        fig.add_trace(go.Scatter(
+            x=d["xt_p90"], y=d["end_product_p90"], mode="markers", name=lg,
+            marker=dict(color=rgba(cl.LEAGUE_COLOR[lg], 0.72), size=7, line=dict(color="#0e1117", width=0.6)),
+            customdata=np.stack([d["display_name"], d["team"], d["position"], d["minutes"], d["npxg_p90"],
+                                 d["xa_p90"]], axis=1),
+            hovertemplate="<b>%{customdata[0]}</b> · %{customdata[1]} (%{customdata[2]})<br>xT added %{x:.3f} / 90"
+                          "<br>npxG %{customdata[4]:.2f} + xA %{customdata[5]:.2f} / 90<br>%{customdata[3]:.0f} min"
+                          "<extra></extra>"))
+    top = pd.concat([df.nlargest(4, "xt_p90"), df.nlargest(3, "end_product_p90")]).drop_duplicates("label")
+    for _, r in top.iterrows():
+        if r["label"] == me["label"]:
+            continue
+        fig.add_annotation(x=r["xt_p90"], y=r["end_product_p90"], text=ui.esc(r["display_name"].split()[-1]),
+                           showarrow=False, yshift=11, font=dict(size=11, color=INK2))
+    fig.add_trace(go.Scatter(x=[me["xt_p90"]], y=[me["end_product_p90"]], mode="markers+text", showlegend=False,
+                             text=[ui.esc(me["display_name"])], textposition="top center",
+                             textfont=dict(color=INK, size=13),
+                             marker=dict(size=17, color="rgba(0,0,0,0)", line=dict(color=INK, width=2.5)),
+                             hoverinfo="skip"))
+    for v, axis in [(df["xt_p90"].median(), "x"), (df["end_product_p90"].median(), "y")]:
+        (fig.add_vline if axis == "x" else fig.add_hline)(v, line=dict(color=GRID, width=1, dash="dot"))
+    fig.update_layout(xaxis_title="Ball progression: xT added by completed passes and carries, per 90",
+                      yaxis_title="End product: npxG + xA per 90")
+    return style_figure(fig, 470)
+
+
+def action_map(acts, name):
+    fig = pitch_figure(height=430)
+    shown = set()
+    vmax = max(float(acts["xt_added"].max()), 1e-6)
+    for _, a in acts.iterrows():
+        col = BLUE if a["type"] == "pass" else ORANGE
+        w = 1.2 + 4.0 * a["xt_added"] / vmax
+        kind = "Pass" if a["type"] == "pass" else "Carry"
+        fig.add_trace(go.Scatter(
+            x=[a["x"], a["end_x"]], y=[a["y"], a["end_y"]], mode="lines", line=dict(color=rgba(col, 0.85), width=w),
+            name=kind, legendgroup=kind, showlegend=kind not in shown, hoverinfo="skip"))
+        shown.add(kind)
+        ang = math.degrees(math.atan2(a["end_x"] - a["x"], -(a["end_y"] - a["y"])))
+        fig.add_trace(go.Scatter(
+            x=[a["end_x"]], y=[a["end_y"]], mode="markers", showlegend=False, legendgroup=kind,
+            marker=dict(symbol="arrow", angle=ang, size=6 + 6 * a["xt_added"] / vmax, color=col),
+            hovertemplate=f"{kind} · xT +{a['xt_added']:.3f}<br>minute {a['elapsed']:.0f}<extra></extra>"))
+    fig.update_layout(legend=dict(orientation="h", y=1.02, x=1, xanchor="right", yanchor="bottom"),
+                      margin=dict(t=30))
+    return fig
+
+
+def percentile_bars(me):
+    rows = [(lab, me[p], me.get(v, np.nan)) for p, v, lab in PCT_METRICS if p in me and not np.isnan(me[p])]
+    fig = go.Figure(go.Bar(
+        x=[r[1] for r in rows], y=[r[0] for r in rows], orientation="h", marker_line_width=0, width=0.62,
+        marker_color=[BLUE if r[1] >= 50 else MUTED for r in rows],
+        text=[f"{r[1]:.0f}" for r in rows], textposition="outside", textfont=dict(color=INK2, size=11),
+        customdata=[r[2] for r in rows], cliponaxis=False,
+        hovertemplate="%{y}: %{customdata:.3f}<br>%{x:.0f}th percentile<extra></extra>"))
+    fig.add_vline(x=50, line_color=INK2, line_width=1)
+    fig.update_layout(xaxis=dict(range=[0, 110], title="percentile within the position group"),
+                      yaxis=dict(autorange="reversed"), bargap=0.3)
+    return style_figure(fig, 430), sum(r[1] >= 50 for r in rows), len(rows)
+
+
+def radar(me, other):
+    theta = [lab for _, lab in RADAR] + [RADAR[0][1]]
+    fig = go.Figure()
+    for r, col, fill in [(other, ORANGE, 0.10), (me, BLUE, 0.20)]:
+        vals = [float(r.get(k, 0) or 0) for k, _ in RADAR]
+        fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=theta, name=r["display_name"], fill="toself",
+                                      line=dict(color=col, width=2), fillcolor=rgba(col, fill)))
+    fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)",
+                                 radialaxis=dict(range=[0, 100], gridcolor=GRID, showline=False, angle=30, tickangle=30,
+                                                 tickvals=[25, 50, 75], tickfont=dict(color=INK2, size=9)),
+                                 angularaxis=dict(gridcolor=GRID, linecolor=GRID)))
+    return style_figure(fig, 400)
+
+
+def reid_chart(r):
+    sets = [("volume", "Volume only"), ("spatial", "Where on the pitch"), ("full", "Full fingerprint")]
+    fig = go.Figure()
+    for metric, lab, col in [("top1", "Top-1", BLUE), ("top5", "Top-5", ORANGE)]:
+        res = [r["feature_sets"][k]["all_candidates"] for k, _ in sets]
+        fig.add_trace(go.Bar(
+            x=[s[1] for s in sets], y=[x[metric] * 100 for x in res], name=lab, marker_color=col, marker_line_width=0,
+            error_y=dict(type="data", symmetric=False, color=INK2, thickness=1.2,
+                         array=[(x[f"{metric}_ci95"][1] - x[metric]) * 100 for x in res],
+                         arrayminus=[(x[metric] - x[f"{metric}_ci95"][0]) * 100 for x in res]),
+            text=[f"{x[metric] * 100:.0f}%" for x in res], textposition="inside", insidetextanchor="start",
+            textfont=dict(color="#0e1117", size=12)))
+    fig.update_layout(barmode="group", yaxis=dict(title="% of players found again", range=[0, 80]), bargap=0.35)
+    return style_figure(fig, 360)
+
+
+def render(ctx):
+    if not cl.ready():
+        ui.page_header("Scout · four leagues", "Who adds the most threat, and who plays like the player you need?")
+        cl.missing_note()
+        return
+    allp = cl.players()
+    ui.page_header("Scout · four leagues", "Who adds the most threat, and who plays like the player you need?",
+                   context=[cl.CONTEXT, f"<b>{len(allp):,}</b> players with ≥ 900 minutes"],
+                   tag_keys=("sb", "stat", "desc"))
+    with ui.toolbar("scout"):
+        c1, c2, c3 = st.columns([2.2, 1.6, 1.4])
+        leagues = c1.multiselect("Leagues", cl.LEAGUES, default=cl.LEAGUES, key="sc_leagues")
+        group = c2.segmented_control("Position group", ["ATT", "MID", "DEF"], default="ATT", key="sc_group",
+                                     format_func=lambda g: cl.GROUP_LABEL[g].title())
+        min_min = c3.slider("Minimum minutes", 900, 3000, 900, 100, key="sc_min")
+    group = group or "ATT"
+    df = allp[allp["league"].isin(leagues or cl.LEAGUES) & (allp["group"] == group) & (allp["minutes"] >= min_min)]
+    if df.empty:
+        st.info("No players match these filters.")
+        return
+    df = df.reset_index(drop=True)
+    labels = df.sort_values("xt_p90", ascending=False)["label"].tolist()
+    me_label = ui.pick_player(st, labels, labels[0], key=f"sc_player_{group}", label="Player",
+                              help="Ranked by xT added per 90. Type to search any player in the filtered leagues.")
+    me = df[df["label"] == me_label].iloc[0]
+    pool = allp.reset_index(drop=True)
+    pool_idx = int(pool.index[pool["label"] == me_label][0])
+    sims = cl.similar(pool, pool_idx, n=10, same_group=True,
+                      other_leagues=st.session_state.get("sc_other", False))
+    top_x, top_y = df.loc[df["xt_p90"].idxmax()], df.loc[df["end_product_p90"].idxmax()]
+    win = df.loc[df["ball_winning_p90"].idxmax()]
+    rid = cl.reid()["feature_sets"]["full"]["all_candidates"]
+    ui.takeaways([
+        ("Top ball progressor", _who(top_x), f"{top_x['xt_p90']:.3f} xT added per 90"),
+        ("Top end product", _who(top_y), f"{top_y['npxg_p90']:.2f} npxG + {top_y['xa_p90']:.2f} xA per 90"),
+        ("Top ball-winner", _who(win), f"{win['ball_winning_p90']:.1f} interceptions + recoveries per 90"),
+        (f"Plays most like {me['display_name']}", _who(sims.iloc[0]) if len(sims) else "—",
+         f"style similarity {sims.iloc[0]['similarity']:.2f}" if len(sims) else ""),
+    ])
+
+    with ui.panel(f"{_name(top_x)} adds the most threat per 90 among {len(df):,} {cl.GROUP_LABEL[group]}",
+                  "Every dot is a player-season. Right = moves the ball into more dangerous places (xT added by "
+                  "completed open-play passes and carries); up = more shooting and chance quality (npxG + xA). "
+                  "Dotted lines = medians; ringed = selected player.", key="sc_land"):
+        st.plotly_chart(landscape(df, me), key="sc_land_fig")
+
+    left, right = st.columns([1, 1.15])
+    with left:
+        fig, above, n = percentile_bars(me)
+        with ui.panel(f"{_name(me)}: above the median on {above} of {n} measures",
+                      f"Percentiles among {cl.GROUP_LABEL[me['group']]} with ≥ 900 minutes in all four leagues; "
+                      f"{me['minutes']:,.0f} minutes for {ui.esc(me['team'])} as {ui.esc(str(me['position']))}.",
+                      key="sc_pct"):
+            st.plotly_chart(fig, key="sc_pct_fig")
+    with right:
+        acts = cl.top_actions()
+        acts = acts[(acts["player_id"] == me["player_id"]) & (acts["league_key"] == me["league_key"])].head(30)
+        with ui.panel(f"{_name(me)}'s {len(acts)} most dangerous actions",
+                      "Completed open-play passes (blue) and carries (orange) with the largest xT added in the season; "
+                      "thicker = more threat added. Attacking left → right.", key="sc_map"):
+            if len(acts):
+                st.plotly_chart(action_map(acts, me["display_name"]), key="sc_map_fig")
+            else:
+                st.caption("No positively valued actions for this player.")
+
+    a, b = st.columns([1.25, 1])
+    with a:
+        with ui.panel(f"Players most like {_name(me)}",
+                      "Cosine similarity of style fingerprints (volume, pitch zones and style, equally weighted), "
+                      "same position group, other teams. A replacement lens: it says nothing about fit with new "
+                      "team-mates, age, fee or injuries (not in the data).", key="sc_sim"):
+            st.toggle("Only other leagues", key="sc_other")
+            st.dataframe(sims[["display_name", "team", "league", "position", "minutes", "similarity", "xt_p90",
+                               "end_product_p90"]].rename(columns={
+                "display_name": "Player", "team": "Team", "league": "League", "position": "Pos", "minutes": "Min",
+                "similarity": "Similarity", "xt_p90": "xT/90", "end_product_p90": "npxG+xA/90"}),
+                hide_index=True, height=390,
+                column_config={"Similarity": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.2f"),
+                               "Min": st.column_config.NumberColumn(format="%.0f"),
+                               "xT/90": st.column_config.NumberColumn(format="%.3f"),
+                               "npxG+xA/90": st.column_config.NumberColumn(format="%.2f")})
+    with b:
+        if len(sims):
+            twin = sims.iloc[0]
+            with ui.panel(f"{_name(me)} vs closest match {_name(twin)}",
+                          "Percentiles within the position group, four leagues. Blue = selected player, orange = "
+                          "closest match.", key="sc_radar"):
+                st.plotly_chart(radar(me, twin), key="sc_radar_fig")
+
+    r = cl.reid()
+    mv = r.get("cross_league_movers")
+    with ui.panel(f"Why trust the look-alikes: the fingerprint finds the same player again {rid['top1'] * 100:.0f} % "
+                  f"of the time among {rid['n_candidates']:,}",
+                  f"Re-identification test: a player's fingerprint from matches before {r['split_date']} is matched "
+                  f"against every player's fingerprint after it (≥ {r['min_minutes_each_half']} minutes in each half, "
+                  f"{rid['n_players']:,} players). Bars = share found at rank 1 / in the top 5, with 95 % CIs; chance "
+                  f"top-1 = {rid['chance_top1'] * 100:.2f} %.", key="sc_reid"):
+        c1, c2 = st.columns([1.5, 1])
+        with c1:
+            st.plotly_chart(reid_chart(r), key="sc_reid_fig")
+        with c2:
+            g = r["feature_sets"]["full"]["same_position_group"]
+            lines = [f"<b>Full fingerprint:</b> top-1 {rid['top1'] * 100:.1f} % "
+                     f"[{rid['top1_ci95'][0] * 100:.1f}, {rid['top1_ci95'][1] * 100:.1f}], top-5 {rid['top5'] * 100:.1f} %, "
+                     f"median rank {rid['median_rank']:.0f} of {rid['n_candidates']:,}.",
+                     f"<b>Among the same position group only</b> (~{g['n_candidates']:.0f} candidates): top-1 "
+                     f"{g['top1'] * 100:.1f} %, top-5 {g['top5'] * 100:.1f} %.",
+                     "<b>Volume alone</b> (how much a player does) re-identifies far fewer players than volume + "
+                     "where + how: style, not workload, is what makes a player recognisable."]
+            if mv:
+                lines.append(f"<b>Across leagues:</b> {mv['n_players']} players who moved between two of these "
+                             f"leagues mid-season: median rank {mv['median_rank']:.0f} of ~{mv['n_candidates']:.0f} "
+                             f"(top-5 {mv['top5'] * 100:.0f} %). A small sample — read as indicative.")
+            ui.evidence(lines)
+    ui.limitation("Event data only: positions are where a player had the ball or made a defensive action, never "
+                  "off-ball runs. One historical season (2015/16) per league — not today's squads. Similarity "
+                  "describes playing style; it does not predict how a player would fit a new team.")

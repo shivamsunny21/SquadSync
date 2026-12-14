@@ -547,3 +547,86 @@ worse"), every proxy and limitation labelled on the page where it is used. Pages
 missing artifact say which script builds it instead of failing. Verified with headless
 `streamlit.testing` runs of every page on both datasets (all widgets exercised, no exceptions) and
 a visual check in a browser.
+
+## 12. Four leagues, expected threat and style fingerprints (Phase A, added 2026-12-14)
+
+### 12.1 Data
+StatsBomb Open Data 2015/16 full seasons of the Premier League (380 matches), La Liga (380), Serie A
+(380) and Ligue 1 (377 of 380 released): 1,517 matches, 5,321,459 events, 2,176 players, built with
+the unchanged pipeline (`SQUADSYNC_DATASET=<key> python -m src.data.build_event_tables`, then the
+interaction features). `src/data/data_quality.py` reconciles each league against independent records
+(event goals vs the official score, matches listed vs downloaded vs processed, double round-robin
+completeness, ≤ 11 players on the pitch, one spelling per player ID, xG range, …): **78 of 84 checks
+pass**; the 6 failures are explained in `docs/DATA_QUALITY.md` (3 unreleased Ligue 1 fixtures, and a
+StatsBomb lineup quirk where an injured player "returns" at the minute his substitute enters). The
+check found and fixed one real bug: StatsBomb spells two Ligue 1 clubs differently in the events than
+in the match file, so team names are now unified by team ID (`statsbomb_open.canonical_team_names`).
+
+### 12.2 Expected threat (`src/features/actions.py`, `src/models/value/xt.py`)
+Singh's (2018) expected threat on a 16 × 12 grid: for each zone, the share of open-play actions that
+are shots (s) or moves (m), the mean StatsBomb xG of shots from the zone (g) and the transition matrix
+of completed moves (T); xT = s·g + m·T·xT, solved by value iteration. A completed open-play pass or
+carry is worth xT(end) − xT(start); failed moves score 0 (a known simplification). Set pieces and
+penalties are excluded. 2,636,897 actions, 1,614,608 valued moves.
+
+Validation (200 bootstrap resamples, seed 42):
+* **Leave one league out.** xT fitted on three leagues scores one random action per possession of the
+  fourth; target = the possession ends in a shot. AUC 0.738 / 0.748 / 0.732 / 0.728 (ENG / ESP / ITA /
+  FRA) vs distance to goal 0.740 / 0.749 / 0.734 / 0.730. The paired difference is slightly *negative*
+  in all four leagues (CI e.g. ENG [−0.0026, −0.0013]): **as a location score xT does not beat distance
+  to goal**; for "ends in a goal" the two are tied in three leagues and xT is marginally worse in Ligue 1.
+  The model's use is valuing *moves* (start → end), not ranking locations.
+* **Transfer between leagues.** Grids fitted separately per league correlate at r = 0.997–0.999, so one
+  pooled grid is used.
+* **Player reliability.** Split-half (alternate appearances, ≥ 450 minutes in each half, 1,322
+  players): Spearman ρ for xT added per 90 = 0.81 [0.79, 0.83] (Spearman–Brown full season 0.90);
+  positive xT per 90 0.87; progressive actions 0.87; npxG 0.84; passes and carries per 90 0.93.
+
+Player ratings (`player_ratings.csv`, 2,214 player-leagues, 1,366 with ≥ 900 minutes) give per-90 xT
+from passes and carries, npxG, xA, progressive passes and carries, box entries and defensive actions,
+with percentiles inside the coarse position group across all four leagues.
+
+### 12.3 Style fingerprints and the re-identification test (`src/models/scouting/fingerprint.py`)
+A fingerprint has three equally weighted groups of standardised features: **volume** (10 per-90
+counts), **where** (share of actions in 24 pitch zones, mean touch position, mean height of defensive
+actions) and **style** (pass length, forward / long / progressive pass share, completion, carry length
+and progression, dribbles, key passes, through balls, box and progressive receptions, xT, npxG, xA per
+90). Similarity is cosine similarity.
+
+Before it is used for "players like X" it is tested: each player's fingerprint from matches before
+1 January 2016 is ranked against every player's fingerprint from matches after it (≥ 600 minutes in
+each half; 898 players queried against 1,198 candidates in all four leagues; 500 bootstrap resamples
+over players).
+
+| Features | Top-1 | Top-5 | Median rank | Chance top-1 |
+|---|---|---|---|---|
+| Volume only | 10.2 % [8.5, 12.4] | 27.2 % | 19 | 0.08 % |
+| Where on the pitch | 14.4 % [12.1, 16.8] | 33.5 % | 14 | 0.08 % |
+| **Full fingerprint** | **39.2 % [36.3, 42.5]** | **65.7 %** | **2** | 0.08 % |
+| Full, same position group only (~358 candidates) | 40.9 % [37.4, 44.2] | 67.7 % | 2 | 0.28 % |
+
+A player's style is far more recognisable than his workload. 19 players who changed league in
+January give a small cross-league check: median rank 9 of ~447 (top-5 16 %, CI [0, 37]) — better than
+chance but much weaker than within a league, as expected when team and league context change.
+Caveat: most players stay in the same team across the two halves, so part of what makes a fingerprint
+recognisable is the team's system; the test shows the fingerprint is stable, not that it is free of
+team context.
+
+Team style (`team_style.csv`): 17 season-average team measures (possession, pass accuracy, long-pass
+share, crosses, through balls, final-third passes, wide share, high-press share, defensive line height,
+PPDA proxy, shots, xG for and against, counter-attack shots, set-piece xG, xT created and conceded),
+standardised over the 80 teams, PCA to two components (53 % and 12 % of the variance) and the three
+nearest teams by cosine similarity.
+
+### 12.4 Dashboard
+New section *Four leagues · 2015/16*, independent of the event-dataset switch: **Scout** (threat vs
+end-product map of every player, percentile bars, the player's 30 highest-xT actions on a pitch,
+look-alikes with an "only other leagues" switch, radar against the closest match, the re-identification
+evidence), **Expected threat** (xT surface per league, the focus team's zones vs its league average,
+80-team created vs conceded map, leave-one-league-out and reliability charts) and **League DNA**
+(80-team style map, league differences in SD units, xT difference vs points: r = 0.80 over 80 teams —
+a correlation, not a cause). **Data quality** sits under Research.
+
+Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
+non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
+team, and age, fee, contract and injuries are not in the data.

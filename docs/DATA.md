@@ -9,6 +9,7 @@ source is allowed to be used for, how to rebuild it, and what it can **not** mea
 |---|---|---|---|---|---|
 | **A. Event data — default** | [StatsBomb Open Data](https://github.com/statsbomb/open-data) | 1. Bundesliga 2023/24, all 34 Bayer Leverkusen matches (both teams) | every event (passes, shots, carries, pressures…), lineups, 360-style shot freeze-frames | all current models and the dashboard | non-commercial; attribute "Data provided by StatsBomb" |
 | **B. Event data — full league** *(new)* | StatsBomb Open Data | **Premier League 2015/16, all 380 matches, 20 teams** (includes Arsenal) | same as A | dataset switch `epl_2015_16`: every model retrained on it (2026-12-06, `docs/METHODOLOGY.md` §8); **default dataset of the dashboard** | same as A |
+| **B2. Event data — four leagues** *(Phase A, 2026-12-14)* | StatsBomb Open Data | 2015/16 full seasons: Premier League (380), **La Liga (380), Serie A (380), Ligue 1 (377 of 380 — StatsBomb did not release 3)**; 80 teams. Counts and checks: [`DATA_QUALITY.md`](DATA_QUALITY.md) | same as A | dataset switches `laliga_2015_16`, `seriea_2015_16`, `ligue1_2015_16`; cross-league loader `src/data/multi_league.py`. Used by the cross-league value and scouting models (xT, fingerprints, team style; METHODOLOGY §12) and the dashboard's *Four leagues* pages. The per-dataset deep-learning models are **not trained on them yet** (Phases B–C, `docs/ROADMAP.md`), so the sidebar's dataset switch does not list them | same as A |
 | C. xG training pool | StatsBomb Open Data | 11 men's competitions (see `src/config.py`); the selected primary competition is always excluded (for `epl_2015_16`: 10 competitions, 1,485 matches, 36,442 shots). Note: StatsBomb's 1. Bundesliga 2015/16 release is Leverkusen's 34 matches only | shots + freeze-frames | neural xG | same as A |
 | **D. Match results — current** *(new)* | [football-data.co.uk](https://www.football-data.co.uk/englandm.php) | **Premier League 2015/16 → 2026/27**: 4,310 matches, latest **2026-12-03** (130 matches of 2026/27) | one row per match: score, half-time score, referee, shots, shots on target, fouls, corners, cards, betting odds; per-team xG from 2026/27 only | Dixon-Coles match model, current table, season simulation (`docs/METHODOLOGY.md` §10); dashboard page "Premier League 2026/27" | "free" but "All Rights Reserved", no redistribution licence → **keep local, do not commit or republish**; attribute football-data.co.uk |
 
@@ -75,6 +76,34 @@ xG training pool for this dataset, cut from the default dataset's pool (no downl
 
 ```powershell
 python -m src.data.build_event_tables --derive-pool
+```
+
+La Liga, Serie A and Ligue 1 2015/16 (Phase A): the same two commands with another dataset key. The
+first run downloads about 1,140 matches (~2.5 GB of raw JSON, ~10 minutes); later runs read the cache.
+
+```powershell
+foreach ($ds in "laliga_2015_16", "seriea_2015_16", "ligue1_2015_16") { $env:SQUADSYNC_DATASET = $ds; python -m src.data.build_event_tables --xg-pool none --workers 8; python -m src.data.build_event_tables --derive-pool }
+```
+
+Data-quality report for the four leagues (writes `docs/DATA_QUALITY.md` and `artifacts/data_quality/report.json`):
+
+```powershell
+python -m src.data.data_quality
+```
+
+Cross-league actions, expected threat and style fingerprints (about 3 minutes in all; artifacts in
+`artifacts/cross_league/`):
+
+```powershell
+python -m src.features.actions
+```
+
+```powershell
+python -m src.models.value.xt
+```
+
+```powershell
+python -m src.models.scouting.fingerprint
 ```
 
 Go back to the default dataset in the same window:

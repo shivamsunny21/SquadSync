@@ -380,3 +380,111 @@ def test_synergy_shrinks_to_expectation_without_history():
     assert credibility_rate(j=5.0, m=1e9, e=2.0) == pytest.approx(5.0, rel=1e-6)  # long history -> own rate
     assert np.isnan(synergy_lift(np.array([1.0]), np.array([90.0]), np.array([0.0]))[0])
     assert team_scale([(2.0, 1.0, 1.0, 90.0), (2.0, 1.0, 1.0, 90.0)]) == pytest.approx(2.0)
+
+
+# ---------------------------------------------------------------- Phase A: data quality, leagues
+def test_goals_from_events_counts_own_goals_and_skips_shootout():
+    from src.data.data_quality import goals_from_events
+    events = [
+        {"period": 1, "type": {"name": "Shot"}, "team": {"name": "A"}, "shot": {"outcome": {"name": "Goal"}}},
+        {"period": 2, "type": {"name": "Shot"}, "team": {"name": "A"}, "shot": {"outcome": {"name": "Saved"}}},
+        {"period": 2, "type": {"name": "Own Goal For"}, "team": {"name": "B"}},
+        {"period": 2, "type": {"name": "Own Goal Against"}, "team": {"name": "A"}},
+        {"period": 5, "type": {"name": "Shot"}, "team": {"name": "B"}, "shot": {"outcome": {"name": "Goal"}}},
+    ]
+    assert goals_from_events(events) == {"A": 1, "B": 1}
+
+
+def test_max_on_pitch_treats_substitution_as_a_swap():
+    from src.data.data_quality import max_on_pitch
+    starters = [(0.0, 90.0)] * 10 + [(0.0, 60.0)]
+    assert max_on_pitch(starters + [(60.0, 90.0)]) == 11
+    assert max_on_pitch(starters + [(59.0, 90.0)]) == 12
+
+
+def test_missing_fixtures_of_a_double_round_robin():
+    from src.data.data_quality import missing_fixtures
+    m = pd.DataFrame({"home_team": ["A", "B", "A", "C", "B"], "away_team": ["B", "A", "C", "A", "C"]})
+    teams, missing, duplicated = missing_fixtures(m)
+    assert teams == ["A", "B", "C"] and missing == [("C", "B")] and duplicated == []
+
+
+def test_multi_league_loader_keeps_leagues_apart():
+    from src.data.multi_league import built, load
+    if len(built()) < 2:
+        pytest.skip("fewer than two 2015/16 leagues built")
+    m = load("matches.csv")
+    assert m["match_id"].is_unique
+    assert set(m["league_key"]) == set(built())
+    assert (m.groupby("league_key")["home_team"].nunique() == 20).all()
+
+
+# ---------------------------------------------------------------- Phase A: expected threat, fingerprints
+def _toy_actions(rows):
+    cols = ["type", "x", "y", "end_x", "end_y", "success", "set_piece", "penalty", "xg"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def test_xt_value_iteration_on_a_two_cell_pitch():
+    """Left cell always passes right; right cell shoots half the time (xG 0.2), else passes back left."""
+    from src.models.value.xt import fit_xt
+    rows = ([("pass", 10, 40, 100, 40, True, False, False, 0.0)] * 4 +
+            [("shot", 100, 40, np.nan, np.nan, False, False, False, 0.2)] * 2 +
+            [("pass", 100, 40, 10, 40, True, False, False, 0.0)] * 2)
+    g = fit_xt(_toy_actions(rows), nx=2, ny=1, tol=1e-12, max_iter=1000)
+    # right: v = 0.5 * 0.2 + 0.5 * left;  left: v = right  ->  v = 0.2
+    assert g["xt"][1] == pytest.approx(0.2, abs=1e-6)
+    assert g["xt"][0] == pytest.approx(0.2, abs=1e-6)
+    assert g["s"][1] == pytest.approx(0.5) and g["m"][0] == pytest.approx(1.0)
+
+
+def test_xt_ignores_set_pieces_and_penalties_and_values_only_completed_moves():
+    from src.models.value.xt import fit_xt, value_actions
+    rows = [("pass", 10, 40, 100, 40, True, False, False, 0.0),
+            ("shot", 100, 40, np.nan, np.nan, False, False, False, 0.3),
+            ("shot", 100, 40, np.nan, np.nan, False, False, True, 0.76),     # penalty: ignored
+            ("pass", 10, 40, 100, 40, True, True, False, 0.0)]                # corner/free kick: ignored
+    g = fit_xt(_toy_actions(rows), nx=2, ny=1)
+    assert g["n_shot"][1] == 1 and g["n_move"][0] == 1
+    moves = _toy_actions([("pass", 10, 40, 100, 40, True, False, False, 0.0),
+                          ("pass", 10, 40, 100, 40, False, False, False, 0.0),
+                          ("carry", 100, 40, 10, 40, True, False, False, 0.0)])
+    v = np.asarray(value_actions(moves, g["xt"], nx=2, ny=1), float)
+    assert v[0] == pytest.approx(g["xt"][1] - g["xt"][0])
+    assert v[1] == 0 or np.isnan(v[1])            # a failed pass adds nothing
+    assert v[2] == pytest.approx(-v[0])            # moving the ball back loses the same threat
+
+
+def test_reid_ranks_find_the_same_player_and_respect_groups():
+    from src.models.scouting.fingerprint import reid_ranks
+    rng = np.random.default_rng(0)
+    cand = rng.normal(size=(6, 4))
+    query = cand[[2, 4]] + rng.normal(scale=1e-3, size=(2, 4))
+    ranks = reid_ranks(query, cand, ["c", "e"], list("abcdef"))
+    assert list(ranks) == [1, 1]
+    swapped = reid_ranks(cand[[4]], cand, ["c"], list("abcdef"))          # 'c' queried with e's profile
+    assert swapped[0] > 1
+    twin = cand.copy()
+    twin[4] = cand[2] * 1.0 + 1e-2                     # 'e' (group Y) looks almost exactly like 'c' (group X)
+    q = twin[[4]]                                      # so the query lands closest to 'e', then 'c'
+    assert reid_ranks(q, twin, ["c"], list("abcdef"))[0] == 2
+    assert reid_ranks(q, twin, ["c"], list("abcdef"), ["X"], list("XXXYYY"))[0] == 1   # 'e' is not a rival
+
+
+def test_four_league_artifacts_are_consistent():
+    from src.config import PROJECT_ROOT
+    value = PROJECT_ROOT / "artifacts" / "cross_league" / "value"
+    scout = PROJECT_ROOT / "artifacts" / "cross_league" / "scouting"
+    if not (scout / "profiles.parquet").exists():
+        pytest.skip("four-league artifacts not built")
+    import json
+    grids = json.load(open(value / "xt_grids.json", encoding="utf-8"))
+    xt = np.array(grids["pooled"]["xt"])
+    assert xt.shape == (16 * 12,) and (xt >= 0).all() and xt.max() < 1
+    assert xt.reshape(12, 16)[:, -1].mean() > xt.reshape(12, 16)[:, 0].mean()   # danger rises towards goal
+    prof = pd.read_parquet(scout / "profiles.parquet")
+    assert (prof["minutes"] >= 900).all() and not prof.duplicated(["league_key", "player_id"]).any()
+    reid = json.load(open(scout / "reid.json", encoding="utf-8"))
+    full = reid["feature_sets"]["full"]["all_candidates"]
+    assert full["top1_ci95"][0] <= full["top1"] <= full["top1_ci95"][1]
+    assert full["top1"] > full["chance_top1"]

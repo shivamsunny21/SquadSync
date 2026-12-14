@@ -1,0 +1,374 @@
+{
+  "split_date": "2016-01-01",
+  "min_minutes_each_half": 600,
+  "feature_sets": {
+    "volume": {
+      "all_candidates": {
+        "n_players": 898,
+        "n_candidates": 1198,
+        "top1": 0.10244988864142539,
+        "top1_ci95": [
+          0.08516146993318485,
+          0.12366369710467702
+        ],
+        "top5": 0.2717149220489978,
+        "top5_ci95": [
+          0.24498886414253898,
+          0.301837416481069
+        ],
+        "mrr": 0.1922169588734236,
+        "mrr_ci95": [
+          0.17424482996169186,
+          0.21266102717697452
+        ],
+        "median_rank": 19.0,
+        "chance_top1": 0.0008347245409015025,
+        "chance_top5": 0.004173622704507512
+      },
+      "same_position_group": {
+        "n_players": 898,
+        "n_candidates": 358,
+        "top1": 0.11915367483296214,
+        "top1_ci95": [
+          0.09688195991091314,
+          0.13919821826280623
+        ],
+        "top5": 0.3195991091314031,
+        "top5_ci95": [
+          0.2884187082405345,
+          0.3507795100222717
+        ],
+        "mrr": 0.22302106950265727,
+        "mrr_ci95": [
+          0.20158030234177884,
+          0.2431453189054587
+        ],
+        "median_rank": 15.0,
+        "chance_top1": 0.0027860511293124842,
+        "chance_top5": 0.013930255646562422
+      }
+    },
+    "spatial": {
+      "all_candidates": {
+        "n_players": 898,
+        "n_candidates": 1198,
+        "top1": 0.14365256124721604,
+        "top1_ci95": [
+          0.12079621380846325,
+          0.16762249443207125
+        ],
+        "top5": 0.3351893095768374,
+        "top5_ci95": [
+          0.30453786191536747,
+          0.3674832962138085
+        ],
+        "mrr": 0.24536112398880547,
+        "mrr_ci95": [
+          0.22384664241288157,
+          0.2684614112733823
+        ],
+        "median_rank": 14.0,
+        "chance_top1": 0.0008347245409015025,
+        "chance_top5": 0.004173622704507512
+      },
+      "same_position_group": {
+        "n_players": 898,
+        "n_candidates": 358,
+        "top1": 0.155902004454343,
+        "top1_ci95": [
+          0.1358574610244989,
+          0.18040089086859687
+        ],
+        "top5": 0.35523385300668153,
+        "top5_ci95": [
+          0.32516703786191536,
+          0.38641425389755013
+        ],
+        "mrr": 0.261172615694599,
+        "mrr_ci95": [
+          0.23978022290987594,
+          0.28263450014684466
+        ],
+        "median_rank": 12.0,
+        "chance_top1": 0.0027860511293124842,
+        "chance_top5": 0.013930255646562422
+      }
+    },
+    "full": {
+      "all_candidates": {
+        "n_players": 898,
+        "n_candidates": 1198,
+        "top1": 0.39198218262806234,
+        "top1_ci95": [
+          0.36302895322939865,
+          0.42538975501113585
+        ],
+        "top5": 0.6570155902004454,
+        "top5_ci95": [
+          0.625250556792873,
+          0.6859688195991092
+        ],
+        "mrr": 0.5136670640048687,
+        "mrr_ci95": [
+          0.4877015133185545,
+          0.5425141878133268
+        ],
+        "median_rank": 2.0,
+        "chance_top1": 0.0008347245409015025,
+        "chance_top5": 0.004173622704507512
+      },
+      "same_position_group": {
+        "n_players": 898,
+        "n_candidates": 358,
+        "top1": 0.4086859688195991,
+        "top1_ci95": [
+          0.3741648106904232,
+          0.4415645879732739
+        ],
+        "top5": 0.6770601336302895,
+        "top5_ci95": [
+          0.6503340757238307,
+          0.7071269487750557
+        ],
+        "mrr": 0.5319845043029343,
+        "mrr_ci95": [
+          0.5046361356104939,
+          0.5591994377921939
+        ],
+        "median_rank": 2.0,
+        "chance_top1": 0.0027860511293124842,
+        "chance_top5": 0.013930255646562422
+      }
+    }
+  },
+  "cross_league_movers": {
+    "n_players": 19,
+    "n_candidates": 447,
+    "top1": 0.05263157894736842,
+    "top1_ci95": [
+      0.0,
+      0.15789473684210525
+    ],
+    "top5": 0.15789473684210525,
+    "top5_ci95": [
+      0.0,
+      0.3684210526315789
+    ],
+    "mrr": 0.16833919845826176,
+    "mrr_ci95": [
+      0.08737915168867098,
+      0.28516044660104256
+    ],
+    "median_rank": 9.0,
+    "chance_top1": 0.0022324051227822815,
+    "chance_top5": 0.011162025613911409,
+    "min_minutes_each_league": 300,
+    "players": [
+      {
+        "player_id": 3103,
+        "from": "ligue1_2015_16",
+        "to": "seriea_2015_16",
+        "rank": 7
+      },
+      {
+        "player_id": 3196,
+        "from": "ligue1_2015_16",
+        "to": "epl_2015_16",
+        "rank": 7
+      },
+      {
+        "player_id": 3254,
+        "from": "ligue1_2015_16",
+        "to": "epl_2015_16",
+        "rank": 13
+      },
+      {
+        "player_id": 3292,
+        "from": "ligue1_2015_16",
+        "to": "laliga_2015_16",
+        "rank": 90
+      },
+      {
+        "player_id": 3302,
+        "from": "laliga_2015_16",
+        "to": "epl_2015_16",
+        "rank": 14
+      },
+      {
+        "player_id": 3951,
+        "from": "ligue1_2015_16",
+        "to": "seriea_2015_16",
+        "rank": 5
+      },
+      {
+        "player_id": 6600,
+        "from": "ligue1_2015_16",
+        "to": "laliga_2015_16",
+        "rank": 60
+      },
+      {
+        "player_id": 6743,
+        "from": "seriea_2015_16",
+        "to": "laliga_2015_16",
+        "rank": 34
+      },
+      {
+        "player_id": 6950,
+        "from": "seriea_2015_16",
+        "to": "epl_2015_16",
+        "rank": 9
+      },
+      {
+        "player_id": 6979,
+        "from": "ligue1_2015_16",
+        "to": "seriea_2015_16",
+        "rank": 1
+      },
+      {
+        "player_id": 7141,
+        "from": "seriea_2015_16",
+        "to": "laliga_2015_16",
+        "rank": 6
+      },
+      {
+        "player_id": 7788,
+        "from": "laliga_2015_16",
+        "to": "seriea_2015_16",
+        "rank": 10
+      },
+      {
+        "player_id": 9554,
+        "from": "epl_2015_16",
+        "to": "ligue1_2015_16",
+        "rank": 16
+      },
+      {
+        "player_id": 13286,
+        "from": "ligue1_2015_16",
+        "to": "epl_2015_16",
+        "rank": 9
+      },
+      {
+        "player_id": 15996,
+        "from": "epl_2015_16",
+        "to": "ligue1_2015_16",
+        "rank": 7
+      },
+      {
+        "player_id": 23329,
+        "from": "seriea_2015_16",
+        "to": "ligue1_2015_16",
+        "rank": 2
+      },
+      {
+        "player_id": 23488,
+        "from": "seriea_2015_16",
+        "to": "epl_2015_16",
+        "rank": 47
+      },
+      {
+        "player_id": 23761,
+        "from": "laliga_2015_16",
+        "to": "ligue1_2015_16",
+        "rank": 8
+      },
+      {
+        "player_id": 27853,
+        "from": "epl_2015_16",
+        "to": "seriea_2015_16",
+        "rank": 6
+      }
+    ]
+  },
+  "feature_labels": {
+    "passes_p90": "Passes / 90",
+    "carries_p90": "Carries / 90",
+    "shots_p90": "Shots / 90",
+    "receptions_p90": "Receptions / 90",
+    "pressures_p90": "Pressures / 90",
+    "def_actions_p90": "Defensive actions / 90",
+    "interceptions_p90": "Interceptions / 90",
+    "recoveries_p90": "Recoveries / 90",
+    "tackles_p90": "Tackles / 90",
+    "clearances_p90": "Clearances / 90",
+    "touch_x": "Average touch height",
+    "touch_y": "Average touch side",
+    "def_x": "Defensive action height",
+    "pass_length": "Pass length",
+    "forward_share": "Forward pass share",
+    "long_share": "Long pass share",
+    "prog_pass_share": "Progressive pass share",
+    "pass_completion": "Pass completion",
+    "carry_length": "Carry length",
+    "prog_carry_share": "Progressive carry share",
+    "dribbles_p90": "Dribbles / 90",
+    "key_passes_p90": "Key passes / 90",
+    "through_balls_p90": "Through balls / 90",
+    "box_receptions_p90": "Box receptions / 90",
+    "prog_receptions_p90": "Progressive receptions / 90",
+    "xt_p90": "xT added / 90",
+    "npxg_p90": "Non-penalty xG / 90",
+    "xa_p90": "xA / 90"
+  },
+  "feature_groups": {
+    "volume": [
+      "passes_p90",
+      "carries_p90",
+      "shots_p90",
+      "receptions_p90",
+      "pressures_p90",
+      "def_actions_p90",
+      "interceptions_p90",
+      "recoveries_p90",
+      "tackles_p90",
+      "clearances_p90"
+    ],
+    "spatial": [
+      "zone_0",
+      "zone_1",
+      "zone_2",
+      "zone_3",
+      "zone_4",
+      "zone_5",
+      "zone_6",
+      "zone_7",
+      "zone_8",
+      "zone_9",
+      "zone_10",
+      "zone_11",
+      "zone_12",
+      "zone_13",
+      "zone_14",
+      "zone_15",
+      "zone_16",
+      "zone_17",
+      "zone_18",
+      "zone_19",
+      "zone_20",
+      "zone_21",
+      "zone_22",
+      "zone_23",
+      "touch_x",
+      "touch_y",
+      "def_x"
+    ],
+    "style": [
+      "pass_length",
+      "forward_share",
+      "long_share",
+      "prog_pass_share",
+      "pass_completion",
+      "carry_length",
+      "prog_carry_share",
+      "dribbles_p90",
+      "key_passes_p90",
+      "through_balls_p90",
+      "box_receptions_p90",
+      "prog_receptions_p90",
+      "xt_p90",
+      "npxg_p90",
+      "xa_p90"
+    ]
+  },
+  "bootstrap": "500 resamples over players, seed 42"
+}

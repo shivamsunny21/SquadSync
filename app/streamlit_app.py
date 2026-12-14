@@ -56,8 +56,8 @@ if os.environ.get("SQUADSYNC_DATASET") != wanted or getattr(sys.modules.get("src
 
 import data_access as da  # noqa: E402
 import ui  # noqa: E402
-from views import (chemistry, compatibility, current_season, formation, overview, player_profile,  # noqa: E402
-                   replication, team_style, xg)
+from views import (chemistry, compatibility, current_season, data_quality, formation, league_dna,  # noqa: E402
+                   overview, player_profile, replication, scout, team_style, threat, xg)
 
 ui.inject_css()
 ASSETS = ROOT / "app" / "assets"
@@ -95,8 +95,14 @@ pages = {
         page(team_style.render, "Team style comparison", ":material/compare_arrows:", "team-style"),
         page(xg.render, "Expected goals (xG)", ":material/sports_soccer:", "xg"),
     ],
+    "Four leagues · 2015/16": [
+        page(scout.render, "Scout", ":material/person_search:", "scout"),
+        page(threat.render, "Expected threat (xT)", ":material/bolt:", "threat"),
+        page(league_dna.render, "League DNA", ":material/scatter_plot:", "league-dna"),
+    ],
     "League": [page(current_season.render, "Premier League 2026/27", ":material/leaderboard:", "league")],
-    "Research": [page(replication.render, "Replication study", ":material/science:", "replication")],
+    "Research": [page(replication.render, "Replication study", ":material/science:", "replication"),
+                 page(data_quality.render, "Data quality", ":material/fact_check:", "data-quality")],
 }
 nav = st.navigation(pages, position="sidebar")
 ctx["pages"] = {p.url_path: p for section in pages.values() for p in section}
@@ -108,7 +114,7 @@ with st.sidebar:
     else:
         ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
-if missing and nav.url_path not in ("league", "replication"):
+if missing and nav.url_path not in ("league", "replication", "scout", "threat", "league-dna", "data-quality"):
     ui.hero("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
                            "(README → Reproduce), or switch dataset.")
     st.stop()

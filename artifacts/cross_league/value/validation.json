@@ -1,0 +1,269 @@
+{
+  "leave_one_league_out": {
+    "epl_2015_16": {
+      "n_possessions": 80465,
+      "shot": {
+        "positive_rate": 0.09343192692474989,
+        "auc_xt_other_leagues": 0.7375082334008088,
+        "ci_xt_other_leagues": [
+          0.7313054087002124,
+          0.7429561141171039
+        ],
+        "auc_xt_same_league_in_sample": 0.7382511955633001,
+        "ci_xt_same_league_in_sample": [
+          0.7320791964944011,
+          0.7437596849568892
+        ],
+        "auc_distance_to_goal": 0.739498293689873,
+        "ci_distance_to_goal": [
+          0.7332368610004599,
+          0.7449593957715404
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.0026492291113463908,
+          -0.001283595598516818
+        ]
+      },
+      "goal": {
+        "positive_rate": 0.009532094699558815,
+        "auc_xt_other_leagues": 0.7312880979020444,
+        "ci_xt_other_leagues": [
+          0.7137067566121462,
+          0.753829637046346
+        ],
+        "auc_xt_same_league_in_sample": 0.7314390261961199,
+        "ci_xt_same_league_in_sample": [
+          0.7139533779541647,
+          0.7538293069511938
+        ],
+        "auc_distance_to_goal": 0.7310266235482232,
+        "ci_distance_to_goal": [
+          0.7132383522202589,
+          0.7537221170680378
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.001574990156998518,
+          0.0018228875213409325
+        ]
+      }
+    },
+    "laliga_2015_16": {
+      "n_possessions": 84590,
+      "shot": {
+        "positive_rate": 0.08229105095164913,
+        "auc_xt_other_leagues": 0.7477308717357781,
+        "ci_xt_other_leagues": [
+          0.7421852715349666,
+          0.7538016860837659
+        ],
+        "auc_xt_same_league_in_sample": 0.7476544526487379,
+        "ci_xt_same_league_in_sample": [
+          0.7421316310433392,
+          0.7538160643912394
+        ],
+        "auc_distance_to_goal": 0.7490599605660486,
+        "ci_distance_to_goal": [
+          0.7436266413147608,
+          0.7554161976213263
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.002049335229391827,
+          -0.0005195303368927706
+        ]
+      },
+      "goal": {
+        "positive_rate": 0.009350987114316114,
+        "auc_xt_other_leagues": 0.7305875676957364,
+        "ci_xt_other_leagues": [
+          0.7129127896794235,
+          0.7448547553386321
+        ],
+        "auc_xt_same_league_in_sample": 0.7300545361621661,
+        "ci_xt_same_league_in_sample": [
+          0.7122975916404081,
+          0.7442392354484914
+        ],
+        "auc_distance_to_goal": 0.7314588355867916,
+        "ci_distance_to_goal": [
+          0.7129498112169804,
+          0.7459508861641851
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.0024847865222807713,
+          0.0009156185587550937
+        ]
+      }
+    },
+    "seriea_2015_16": {
+      "n_possessions": 83335,
+      "shot": {
+        "positive_rate": 0.09221815563688726,
+        "auc_xt_other_leagues": 0.7322371363171748,
+        "ci_xt_other_leagues": [
+          0.7252165214450192,
+          0.737706091109479
+        ],
+        "auc_xt_same_league_in_sample": 0.7326016131716406,
+        "ci_xt_same_league_in_sample": [
+          0.7257449063356253,
+          0.7380291771051426
+        ],
+        "auc_distance_to_goal": 0.7343165616059646,
+        "ci_distance_to_goal": [
+          0.727497986435779,
+          0.7399597751077336
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.002767374705645559,
+          -0.0012381592839482175
+        ]
+      },
+      "goal": {
+        "positive_rate": 0.008519829603407933,
+        "auc_xt_other_leagues": 0.7091352240523321,
+        "ci_xt_other_leagues": [
+          0.6914582896308806,
+          0.7291101079957455
+        ],
+        "auc_xt_same_league_in_sample": 0.7092388314759968,
+        "ci_xt_same_league_in_sample": [
+          0.6912071984867022,
+          0.7286290703778084
+        ],
+        "auc_distance_to_goal": 0.7109172103726747,
+        "ci_distance_to_goal": [
+          0.6926279364676459,
+          0.7304641075988683
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.0038474058776524376,
+          9.437661924267833e-05
+        ]
+      }
+    },
+    "ligue1_2015_16": {
+      "n_possessions": 82367,
+      "shot": {
+        "positive_rate": 0.08016560030109146,
+        "auc_xt_other_leagues": 0.7279787289212796,
+        "ci_xt_other_leagues": [
+          0.721861600985253,
+          0.7350694594528026
+        ],
+        "auc_xt_same_league_in_sample": 0.7275396617470883,
+        "ci_xt_same_league_in_sample": [
+          0.7214544737169699,
+          0.7346458465642604
+        ],
+        "auc_distance_to_goal": 0.7297250489841787,
+        "ci_distance_to_goal": [
+          0.7233858849951137,
+          0.7371034986051698
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.0024667642144595796,
+          -0.0010246411953108185
+        ]
+      },
+      "goal": {
+        "positive_rate": 0.008474267607172776,
+        "auc_xt_other_leagues": 0.71983761694289,
+        "ci_xt_other_leagues": [
+          0.6999124615441442,
+          0.7385849714253344
+        ],
+        "auc_xt_same_league_in_sample": 0.7198030585477804,
+        "ci_xt_same_league_in_sample": [
+          0.7002609917795177,
+          0.7384319644311299
+        ],
+        "auc_distance_to_goal": 0.7220722382027025,
+        "ci_distance_to_goal": [
+          0.7009603719040399,
+          0.7419050483869291
+        ],
+        "diff_xt_other_vs_distance_ci95": [
+          -0.004159805519545076,
+          -0.00011452669432628286
+        ]
+      }
+    }
+  },
+  "grid_correlation_between_leagues": {
+    "epl_2015_16|laliga_2015_16": 0.9987140529725729,
+    "epl_2015_16|seriea_2015_16": 0.9983001434442779,
+    "epl_2015_16|ligue1_2015_16": 0.9981114789896273,
+    "laliga_2015_16|seriea_2015_16": 0.9978184454664226,
+    "laliga_2015_16|ligue1_2015_16": 0.9987853102975266,
+    "seriea_2015_16|ligue1_2015_16": 0.9966521470677241
+  },
+  "split_half_reliability": {
+    "n_players": 1322,
+    "min_minutes_each_half": 450,
+    "metrics": {
+      "xt": {
+        "label": "xT added / 90",
+        "spearman": 0.8099867245629366,
+        "ci95": [
+          0.7888369534817393,
+          0.8304589608684336
+        ],
+        "spearman_brown_full_season": 0.8950195198349057
+      },
+      "xt_pos": {
+        "label": "positive xT / 90",
+        "spearman": 0.8679026479513597,
+        "ci95": [
+          0.8538592940778221,
+          0.8838102358051485
+        ],
+        "spearman_brown_full_season": 0.929280387179964
+      },
+      "prog": {
+        "label": "progressive actions / 90",
+        "spearman": 0.8657823788607506,
+        "ci95": [
+          0.8433956511723912,
+          0.8824138783493238
+        ],
+        "spearman_brown_full_season": 0.9280636248578985
+      },
+      "passes": {
+        "label": "passes / 90",
+        "spearman": 0.931762054949082,
+        "ci95": [
+          0.9223820850162191,
+          0.9412363894020979
+        ],
+        "spearman_brown_full_season": 0.9646758021382107
+      },
+      "carries": {
+        "label": "carries / 90",
+        "spearman": 0.9315747085666168,
+        "ci95": [
+          0.9217838068180197,
+          0.9414883752330213
+        ],
+        "spearman_brown_full_season": 0.9645753844622659
+      },
+      "npxg": {
+        "label": "non-penalty xG / 90",
+        "spearman": 0.841387773376941,
+        "ci95": [
+          0.821682527249339,
+          0.8580331001412492
+        ],
+        "spearman_brown_full_season": 0.9138626698209371
+      }
+    }
+  },
+  "n_actions": 2636897,
+  "n_valued_moves": 1614608,
+  "leagues": [
+    "epl_2015_16",
+    "laliga_2015_16",
+    "seriea_2015_16",
+    "ligue1_2015_16"
+  ],
+  "bootstrap": "200 resamples (matches for AUC, players for reliability), seed 42"
+}

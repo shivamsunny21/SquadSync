@@ -1,0 +1,868 @@
+{
+  "generated_at_utc": "2026-12-14T11:59:36+00:00",
+  "datasets": [
+    {
+      "dataset": "epl_2015_16",
+      "label": "Premier League 2015/16 - all 380 matches (StatsBomb Open Data)",
+      "summary": {
+        "matches": 380,
+        "teams": 20,
+        "players": 550,
+        "passes": 368619,
+        "pass_completion": 0.766,
+        "shots": 9908,
+        "shot_goals": 988,
+        "first_match": "2015-08-08",
+        "last_match": "2016-05-17",
+        "events": 1313773,
+        "event_goals": 1026
+      },
+      "checks": [
+        {
+          "check": "Matches in StatsBomb's match file vs processed matches.csv",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with downloaded events",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with lineups for both teams",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate event IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with periods other than the two halves",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches without exactly two Starting XI events of 11 players",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches whose event goals differ from the official score",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams",
+          "value": 20,
+          "expected": 20,
+          "status": "pass"
+        },
+        {
+          "check": "Double round-robin fixtures missing",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Fixtures appearing twice",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams without 38 matches",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate match IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without exactly 11 starters",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches with more than 11 players on the pitch at once",
+          "value": 2,
+          "expected": 0,
+          "status": "fail",
+          "detail": [
+            "3754148 Tottenham Hotspur: 12 on the pitch (Ben Davies back on at 30.5', Ryan Mason back on at 87.1')",
+            "3754336 Everton: 12 on the pitch (Muhamed Be\u0161i\u0107 back on at 5.9', S\u00e9amus Coleman back on at 78.5')"
+          ],
+          "detail_count": 2
+        },
+        {
+          "check": "Stints ending after the final whistle",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Players with more minutes than the match lasted",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Player IDs with more than one spelling",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without a starting formation",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-match rows in team_match_stats.csv",
+          "value": 760,
+          "expected": 760,
+          "status": "pass"
+        },
+        {
+          "check": "Completed passes without a recipient",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Shots with StatsBomb xG outside [0, 1]",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "dataset": "laliga_2015_16",
+      "label": "La Liga 2015/16 - all 380 matches (StatsBomb Open Data)",
+      "summary": {
+        "matches": 380,
+        "teams": 20,
+        "players": 539,
+        "passes": 365288,
+        "pass_completion": 0.7577,
+        "shots": 9168,
+        "shot_goals": 1014,
+        "first_match": "2015-08-21",
+        "last_match": "2016-05-15",
+        "events": 1295354,
+        "event_goals": 1043
+      },
+      "checks": [
+        {
+          "check": "Matches in StatsBomb's match file vs processed matches.csv",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with downloaded events",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with lineups for both teams",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate event IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with periods other than the two halves",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches without exactly two Starting XI events of 11 players",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches whose event goals differ from the official score",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams",
+          "value": 20,
+          "expected": 20,
+          "status": "pass"
+        },
+        {
+          "check": "Double round-robin fixtures missing",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Fixtures appearing twice",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams without 38 matches",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate match IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without exactly 11 starters",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches with more than 11 players on the pitch at once",
+          "value": 7,
+          "expected": 0,
+          "status": "fail",
+          "detail": [
+            "3825565 Espanyol: 12 on the pitch (\u00c1lvaro Gonz\u00e1lez Sober\u00f3n back on at 76.8')",
+            "3825667 Villarreal: 12 on the pitch (Eric Bertrand Bailly back on at 33.4')",
+            "3825699 Real Betis: 12 on the pitch (\u00c1lvaro Cejudo Carmona back on at 65.0', Francisco Jos\u00e9 Molinero Calder\u00f3n back on at 84.5')",
+            "3825707 Las Palmas: 12 on the pitch (Hern\u00e1n Daniel Santana Trujillo back on at 26.6', Willian Jos\u00e9 da Silva back on at 32.9', Willian Jos\u00e9 da Silva back on at 37.0')",
+            "3825729 Sporting Gij\u00f3n: 12 on the pitch (Bernardo Jos\u00e9 Espinosa Z\u00fa\u00f1iga back on at 38.8')",
+            "3825739 Real Madrid: 12 on the pitch (Gareth Frank Bale back on at 46.0', Francisco Rom\u00e1n Alarc\u00f3n Su\u00e1rez back on at 55.0')",
+            "3825901 Valencia: 12 on the pitch (Aymen Abdennour back on at 46.0')"
+          ],
+          "detail_count": 7
+        },
+        {
+          "check": "Stints ending after the final whistle",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Players with more minutes than the match lasted",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Player IDs with more than one spelling",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without a starting formation",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-match rows in team_match_stats.csv",
+          "value": 760,
+          "expected": 760,
+          "status": "pass"
+        },
+        {
+          "check": "Completed passes without a recipient",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Shots with StatsBomb xG outside [0, 1]",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "dataset": "seriea_2015_16",
+      "label": "Serie A 2015/16 - all 380 matches (StatsBomb Open Data)",
+      "summary": {
+        "matches": 380,
+        "teams": 20,
+        "players": 551,
+        "passes": 373667,
+        "pass_completion": 0.7742,
+        "shots": 9998,
+        "shot_goals": 951,
+        "first_match": "2015-08-22",
+        "last_match": "2016-05-15",
+        "events": 1353739,
+        "event_goals": 979
+      },
+      "checks": [
+        {
+          "check": "Matches in StatsBomb's match file vs processed matches.csv",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with downloaded events",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with lineups for both teams",
+          "value": 380,
+          "expected": 380,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate event IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with periods other than the two halves",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches without exactly two Starting XI events of 11 players",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches whose event goals differ from the official score",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams",
+          "value": 20,
+          "expected": 20,
+          "status": "pass"
+        },
+        {
+          "check": "Double round-robin fixtures missing",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Fixtures appearing twice",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams without 38 matches",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate match IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without exactly 11 starters",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches with more than 11 players on the pitch at once",
+          "value": 9,
+          "expected": 0,
+          "status": "fail",
+          "detail": [
+            "3878610 Hellas Verona: 12 on the pitch (Rafael M\u00e1rquez \u00c1lvarez back on at 72.3')",
+            "3879547 AS Roma: 12 on the pitch (Edin D\u017eeko back on at 31.3')",
+            "3879639 AS Roma: 12 on the pitch (Gervais Lombe Yao Kouassi back on at 25.0')",
+            "3879690 Fiorentina: 12 on the pitch (Marcos Alonso Mendoza back on at 75.1')",
+            "3879731 Carpi: 12 on the pitch (Lorenzo Pasciuti back on at 12.5')",
+            "3879772 Torino: 12 on the pitch (Kamil Glik back on at 37.5', Giuseppe Vives back on at 87.0', Cristian Molinaro back on at 91.6')",
+            "3879831 Sassuolo: 12 on the pitch (Gregoire Defrel back on at 30.1')",
+            "3879863 Udinese: 12 on the pitch (Zdravko Kuzmanovi\u0107 back on at 34.7')",
+            "3879874 Fiorentina: 12 on the pitch (Marcos Alonso Mendoza back on at 28.4')"
+          ],
+          "detail_count": 9
+        },
+        {
+          "check": "Stints ending after the final whistle",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Players with more minutes than the match lasted",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Player IDs with more than one spelling",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without a starting formation",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-match rows in team_match_stats.csv",
+          "value": 760,
+          "expected": 760,
+          "status": "pass"
+        },
+        {
+          "check": "Completed passes without a recipient",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Shots with StatsBomb xG outside [0, 1]",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "dataset": "ligue1_2015_16",
+      "label": "Ligue 1 2015/16 - 377 of 380 matches released (StatsBomb Open Data)",
+      "summary": {
+        "matches": 377,
+        "teams": 20,
+        "players": 574,
+        "passes": 374239,
+        "pass_completion": 0.7702,
+        "shots": 8814,
+        "shot_goals": 916,
+        "first_match": "2015-08-07",
+        "last_match": "2016-05-14",
+        "events": 1358593,
+        "event_goals": 949
+      },
+      "checks": [
+        {
+          "check": "Matches in StatsBomb's match file vs processed matches.csv",
+          "value": 377,
+          "expected": 377,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with downloaded events",
+          "value": 377,
+          "expected": 377,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with lineups for both teams",
+          "value": 377,
+          "expected": 377,
+          "status": "pass"
+        },
+        {
+          "check": "Duplicate event IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches with periods other than the two halves",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches without exactly two Starting XI events of 11 players",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Matches whose event goals differ from the official score",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams",
+          "value": 20,
+          "expected": 20,
+          "status": "pass"
+        },
+        {
+          "check": "Double round-robin fixtures missing",
+          "value": 3,
+          "expected": 0,
+          "status": "fail",
+          "detail": [
+            "Bastia v Gaz\u00e9lec Ajaccio",
+            "Saint-\u00c9tienne v Paris Saint-Germain",
+            "Troyes v Bordeaux"
+          ],
+          "detail_count": 3
+        },
+        {
+          "check": "Fixtures appearing twice",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Teams without 38 matches",
+          "value": 6,
+          "expected": 0,
+          "status": "fail",
+          "detail": [
+            "Bastia (37)",
+            "Bordeaux (37)",
+            "Gaz\u00e9lec Ajaccio (37)",
+            "Paris Saint-Germain (37)",
+            "Saint-\u00c9tienne (37)",
+            "Troyes (37)"
+          ],
+          "detail_count": 6
+        },
+        {
+          "check": "Duplicate match IDs",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without exactly 11 starters",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches with more than 11 players on the pitch at once",
+          "value": 6,
+          "expected": 0,
+          "status": "fail",
+          "detail": [
+            "3829420 Bordeaux: 12 on the pitch (Gr\u00e9gory Sertic back on at 24.1', Andr\u00e9 Biyogo Poko back on at 55.5')",
+            "3900529 Saint-\u00c9tienne: 12 on the pitch (Rona\u00ebl Pierre-Gabriel back on at 63.8')",
+            "3900539 Rennes: 12 on the pitch (Edson Andr\u00e9 Sitoe back on at 62.9')",
+            "3900588 AS Monaco: 12 on the pitch (J\u00e9r\u00e9my Toulalan back on at 69.9')",
+            "3901163 Troyes: 12 on the pitch (Mouhamadou Dabo back on at 48.5')",
+            "3901259 Troyes: 12 on the pitch (Thiago Xavier Rodrigues Corr\u00eaa back on at 66.4', Matthieu Saunier back on at 78.6')"
+          ],
+          "detail_count": 6
+        },
+        {
+          "check": "Stints ending after the final whistle",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Players with more minutes than the match lasted",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Player IDs with more than one spelling",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-matches without a starting formation",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Team-match rows in team_match_stats.csv",
+          "value": 754,
+          "expected": 754,
+          "status": "pass"
+        },
+        {
+          "check": "Completed passes without a recipient",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        },
+        {
+          "check": "Shots with StatsBomb xG outside [0, 1]",
+          "value": 0,
+          "expected": 0,
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "cross_league": {
+    "datasets": [
+      "epl_2015_16",
+      "laliga_2015_16",
+      "seriea_2015_16",
+      "ligue1_2015_16"
+    ],
+    "matches": 1517,
+    "events": 5321459,
+    "players": 2176,
+    "checks": [
+      {
+        "check": "Match IDs shared by two datasets",
+        "value": 0,
+        "expected": 0,
+        "status": "pass"
+      }
+    ],
+    "players_in_two_leagues": 38,
+    "players_in_two_leagues_examples": [
+      {
+        "player_id": 13286,
+        "player": "Lamine Kon\u00e9",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Sunderland",
+            "minutes": 1412
+          },
+          "ligue1_2015_16": {
+            "team": "Lorient",
+            "minutes": 1648
+          }
+        }
+      },
+      {
+        "player_id": 3196,
+        "player": "Wahbi Khazri",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Sunderland",
+            "minutes": 1135
+          },
+          "ligue1_2015_16": {
+            "team": "Bordeaux",
+            "minutes": 1665
+          }
+        }
+      },
+      {
+        "player_id": 3292,
+        "player": "Abdoulaye Doucour\u00e9",
+        "stints": {
+          "laliga_2015_16": {
+            "team": "Granada",
+            "minutes": 1221
+          },
+          "ligue1_2015_16": {
+            "team": "Rennes",
+            "minutes": 1008
+          }
+        }
+      },
+      {
+        "player_id": 9554,
+        "player": "Steven Fletcher",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Sunderland",
+            "minutes": 1069
+          },
+          "ligue1_2015_16": {
+            "team": "Olympique de Marseille",
+            "minutes": 790
+          }
+        }
+      },
+      {
+        "player_id": 27853,
+        "player": "Mauro Mat\u00edas Z\u00e1rate",
+        "stints": {
+          "epl_2015_16": {
+            "team": "West Ham United",
+            "minutes": 840
+          },
+          "seriea_2015_16": {
+            "team": "Fiorentina",
+            "minutes": 764
+          }
+        }
+      },
+      {
+        "player_id": 6979,
+        "player": "Stephan El Shaarawy",
+        "stints": {
+          "seriea_2015_16": {
+            "team": "AS Roma",
+            "minutes": 1235
+          },
+          "ligue1_2015_16": {
+            "team": "AS Monaco",
+            "minutes": 720
+          }
+        }
+      },
+      {
+        "player_id": 6950,
+        "player": "Alberto Paloschi",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Swansea City",
+            "minutes": 703
+          },
+          "seriea_2015_16": {
+            "team": "Chievo",
+            "minutes": 1753
+          }
+        }
+      },
+      {
+        "player_id": 23329,
+        "player": "Abdelhamid El Kaoutari",
+        "stints": {
+          "seriea_2015_16": {
+            "team": "Palermo",
+            "minutes": 670
+          },
+          "ligue1_2015_16": {
+            "team": "Stade de Reims",
+            "minutes": 680
+          }
+        }
+      },
+      {
+        "player_id": 3302,
+        "player": "Nordin Amrabat",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Watford",
+            "minutes": 548
+          },
+          "laliga_2015_16": {
+            "team": "M\u00e1laga",
+            "minutes": 1046
+          }
+        }
+      },
+      {
+        "player_id": 6600,
+        "player": "Claudio Beauvue",
+        "stints": {
+          "laliga_2015_16": {
+            "team": "Celta Vigo",
+            "minutes": 529
+          },
+          "ligue1_2015_16": {
+            "team": "Lyon",
+            "minutes": 1345
+          }
+        }
+      },
+      {
+        "player_id": 23488,
+        "player": "Mario Su\u00e1rez Mata",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Watford",
+            "minutes": 809
+          },
+          "seriea_2015_16": {
+            "team": "Fiorentina",
+            "minutes": 489
+          }
+        }
+      },
+      {
+        "player_id": 3103,
+        "player": "Milan Bi\u0161evac",
+        "stints": {
+          "seriea_2015_16": {
+            "team": "Lazio",
+            "minutes": 965
+          },
+          "ligue1_2015_16": {
+            "team": "Lyon",
+            "minutes": 485
+          }
+        }
+      },
+      {
+        "player_id": 3254,
+        "player": "Florian Thauvin",
+        "stints": {
+          "epl_2015_16": {
+            "team": "Newcastle United",
+            "minutes": 475
+          },
+          "ligue1_2015_16": {
+            "team": "Olympique de Marseille",
+            "minutes": 1015
+          }
+        }
+      },
+      {
+        "player_id": 23761,
+        "player": "Alhassane Bangoura",
+        "stints": {
+          "laliga_2015_16": {
+            "team": "Rayo Vallecano",
+            "minutes": 846
+          },
+          "ligue1_2015_16": {
+            "team": "Stade de Reims",
+            "minutes": 449
+          }
+        }
+      },
+      {
+        "player_id": 6743,
+        "player": "Manuel Rolando Iturra Urrutia",
+        "stints": {
+          "laliga_2015_16": {
+            "team": "Rayo Vallecano",
+            "minutes": 427
+          },
+          "seriea_2015_16": {
+            "team": "Udinese",
+            "minutes": 1071
+          }
+        }
+      }
+    ]
+  }
+}

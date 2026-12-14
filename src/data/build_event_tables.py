@@ -66,6 +66,7 @@ def process_primary_match(m):
     meta = match_meta_from_json(m)
     events = sbo.get_events(meta["match_id"])
     lineups = sbo.get_lineups(meta["match_id"])
+    sbo.canonical_team_names(m, events, lineups)
     clock = MatchClock(events)
 
     passes = extract_passes(events, meta["match_id"], clock)
@@ -86,6 +87,7 @@ def process_primary_match(m):
 def process_pool_match(m, use_cache):
     meta = match_meta_from_json(m)
     events = sbo.get_events(meta["match_id"], use_cache=use_cache)
+    sbo.canonical_team_names(m, events)
     clock = MatchClock(events)
     shots, _ = extract_shots(events, meta, clock, keep_freeze_frames=False)
     return meta, shots

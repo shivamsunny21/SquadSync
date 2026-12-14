@@ -1,0 +1,138 @@
+"""
+Cached readers for the cross-league artifacts (Premier League, La Liga, Serie A, Ligue 1 2015/16).
+
+These pages do not depend on the sidebar's event-dataset switch: they always use the four leagues.
+Artifacts come from
+    python -m src.features.actions
+    python -m src.models.value.xt
+    python -m src.models.scouting.fingerprint
+    python -m src.data.data_quality
+"""
+
+import json
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+from src.config import PROJECT_ROOT
+from src.viz.pitch import SERIES
+
+VALUE = PROJECT_ROOT / "artifacts" / "cross_league" / "value"
+SCOUT = PROJECT_ROOT / "artifacts" / "cross_league" / "scouting"
+QUALITY = PROJECT_ROOT / "artifacts" / "data_quality" / "report.json"
+
+LEAGUES = ["Premier League", "La Liga", "Serie A", "Ligue 1"]
+LEAGUE_COLOR = dict(zip(LEAGUES, SERIES[:4]))
+LEAGUE_SHORT = {"Premier League": "ENG", "La Liga": "ESP", "Serie A": "ITA", "Ligue 1": "FRA"}
+GROUP_LABEL = {"ATT": "attackers", "MID": "midfielders", "DEF": "defenders", "GK": "goalkeepers"}
+CONTEXT = "Premier League · La Liga · Serie A · Ligue 1 · 2015/16"
+BUILD = ("python -m src.features.actions; python -m src.models.value.xt; "
+         "python -m src.models.scouting.fingerprint; python -m src.data.data_quality")
+
+FILES = [VALUE / "player_ratings.csv", VALUE / "xt_grids.json", VALUE / "validation.json",
+         VALUE / "team_profiles.csv", VALUE / "team_zones.parquet", VALUE / "top_actions.parquet",
+         SCOUT / "profiles.parquet", SCOUT / "reid.json", SCOUT / "team_style.csv", SCOUT / "team_pca.json"]
+
+
+def ready():
+    return all(p.exists() for p in FILES)
+
+
+def missing_note():
+    st.info(f"The four-league artifacts are not built yet. Run, from the project root:\n\n`{BUILD}`",
+            icon=":material/build:")
+
+
+def _json(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@st.cache_data(show_spinner=False)
+def grids():
+    return _json(VALUE / "xt_grids.json")
+
+
+@st.cache_data(show_spinner=False)
+def validation():
+    return _json(VALUE / "validation.json")
+
+
+@st.cache_data(show_spinner=False)
+def reid():
+    return _json(SCOUT / "reid.json")
+
+
+@st.cache_data(show_spinner=False)
+def team_pca():
+    return _json(SCOUT / "team_pca.json")
+
+
+@st.cache_data(show_spinner=False)
+def quality():
+    return _json(QUALITY) if QUALITY.exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def ratings():
+    return pd.read_csv(VALUE / "player_ratings.csv")
+
+
+@st.cache_data(show_spinner=False)
+def team_profiles():
+    return pd.read_csv(VALUE / "team_profiles.csv")
+
+
+@st.cache_data(show_spinner=False)
+def team_zones():
+    return pd.read_parquet(VALUE / "team_zones.parquet")
+
+
+@st.cache_data(show_spinner=False)
+def top_actions():
+    return pd.read_parquet(VALUE / "top_actions.parquet")
+
+
+@st.cache_data(show_spinner=False)
+def team_style():
+    return pd.read_csv(SCOUT / "team_style.csv")
+
+
+@st.cache_data(show_spinner=False)
+def players():
+    """One row per player-league with >= 900 minutes: fingerprint (z_ columns) + value ratings."""
+    prof = pd.read_parquet(SCOUT / "profiles.parquet")
+    rat = ratings()
+    keep = [c for c in rat.columns if c.endswith("_p90") or c.endswith("_pct") or c in ("pass_completion",)]
+    rat = rat[["league_key", "player_id"] + keep].rename(columns={"pass_completion": "pass_completion_rating"})
+    dup = [c for c in keep if c in prof.columns]
+    df = prof.drop(columns=dup).merge(rat, on=["league_key", "player_id"], how="left")
+    df["display_name"] = df["display_name"].fillna(df["player_id"].astype(str))
+    df["label"] = (df["display_name"] + " · " + df["team"].fillna("?") + " (" + df["league"].map(LEAGUE_SHORT) + ")")
+    df["end_product_p90"] = df["npxg_p90"] + df["xa_p90"]
+    df["ball_winning_p90"] = df["interceptions_p90"] + df["recoveries_p90"]
+    return df.reset_index(drop=True)
+
+
+def zcols(df):
+    return [c for c in df.columns if c.startswith("z_")]
+
+
+def similar(df, row_idx, n=10, same_group=True, other_leagues=False, exclude_team=True):
+    """Cosine similarity of fingerprints (each feature group weighted equally)."""
+    z = df[zcols(df)].to_numpy(float)
+    z = z / np.clip(np.linalg.norm(z, axis=1, keepdims=True), 1e-12, None)
+    sim = z @ z[row_idx]
+    me = df.iloc[row_idx]
+    mask = np.ones(len(df), bool)
+    mask[row_idx] = False
+    mask &= (df["player_id"] != me["player_id"]).to_numpy()
+    if same_group:
+        mask &= (df["group"] == me["group"]).to_numpy()
+    if other_leagues:
+        mask &= (df["league"] != me["league"]).to_numpy()
+    if exclude_team:
+        mask &= (df["team"] != me["team"]).to_numpy()
+    out = df[mask].assign(similarity=sim[mask])
+    return out.sort_values("similarity", ascending=False).head(n)

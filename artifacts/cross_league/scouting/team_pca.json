@@ -1,0 +1,65 @@
+{
+  "explained_variance_ratio": [
+    0.5266818734474069,
+    0.11604172373399999
+  ],
+  "loadings": {
+    "pc1": {
+      "pass_share": 0.2938,
+      "pass_accuracy": 0.2586,
+      "long_pass_share": -0.2614,
+      "crosses": 0.1221,
+      "through_balls": 0.2588,
+      "final_third_passes": 0.2757,
+      "wide_final_third_share": -0.0877,
+      "high_press_share": 0.2455,
+      "defensive_line_height": 0.2434,
+      "ppda": -0.0712,
+      "shots": 0.2765,
+      "xg": 0.2958,
+      "xg_against": -0.2494,
+      "counter_shots": 0.1102,
+      "set_piece_xg": 0.2681,
+      "xt_created_pm": 0.309,
+      "xt_conceded_pm": -0.2875
+    },
+    "pc2": {
+      "pass_share": 0.0699,
+      "pass_accuracy": 0.2564,
+      "long_pass_share": -0.1803,
+      "crosses": -0.3876,
+      "through_balls": 0.2764,
+      "final_third_passes": -0.0796,
+      "wide_final_third_share": -0.3976,
+      "high_press_share": -0.2937,
+      "defensive_line_height": -0.367,
+      "ppda": 0.4566,
+      "shots": 0.0389,
+      "xg": 0.0737,
+      "xg_against": 0.0983,
+      "counter_shots": 0.1408,
+      "set_piece_xg": 0.0617,
+      "xt_created_pm": 0.0967,
+      "xt_conceded_pm": 0.1639
+    }
+  },
+  "labels": {
+    "pass_share": "Possession (pass share)",
+    "pass_accuracy": "Pass accuracy",
+    "long_pass_share": "Long-pass share",
+    "crosses": "Crosses",
+    "through_balls": "Through balls",
+    "final_third_passes": "Final-third passes",
+    "wide_final_third_share": "Wide final-third share",
+    "high_press_share": "High-press share",
+    "defensive_line_height": "Defensive line height",
+    "ppda": "PPDA (lower = more pressing)",
+    "shots": "Shots",
+    "xg": "xG for",
+    "xg_against": "xG against",
+    "counter_shots": "Counter-attack shots",
+    "set_piece_xg": "Set-piece xG",
+    "xt_created_pm": "xT created",
+    "xt_conceded_pm": "xT conceded"
+  }
+}

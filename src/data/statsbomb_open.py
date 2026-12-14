@@ -76,5 +76,26 @@ def get_lineups(match_id, use_cache=True):
     )
 
 
+def canonical_team_names(match, events=None, lineups=None):
+    """
+    Rename teams in a match's events and lineups, in place, to the spelling of the competition's
+    match file, using team IDs. StatsBomb is not always consistent: in Ligue 1 2015/16, 20
+    team-matches spell 'Olympique de Marseille' as 'Marseille' and 'Stade Malherbe Caen' as 'Caen'
+    in the events and lineups (found by src.data.data_quality, 2026-12-14). Without this, home/away
+    lookups by name fail for those matches.
+    """
+    names = {match["home_team"]["home_team_id"]: match["home_team"]["home_team_name"],
+             match["away_team"]["away_team_id"]: match["away_team"]["away_team_name"]}
+    for e in events or []:
+        for key in ("team", "possession_team"):
+            t = e.get(key)
+            if isinstance(t, dict) and t.get("id") in names:
+                t["name"] = names[t["id"]]
+    for t in lineups or []:
+        if t.get("team_id") in names:
+            t["team_name"] = names[t["team_id"]]
+    return events, lineups
+
+
 def raw_cache_exists(match_id) -> bool:
     return Path(RAW_DIR / "events" / f"{match_id}.json").exists()

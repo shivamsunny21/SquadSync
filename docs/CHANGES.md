@@ -227,3 +227,30 @@ radio), Fan-mode run of every page, the formation "no full XI" path, and 28 unit
 at 1440 × 900 on the Premier League dataset: every page's default view plus the Synergy, Model evidence
 and League evaluation tabs; automated chart title / legend overlap check on Home, Compatibility, xG and
 Chemistry (0 overlaps). The Leverkusen dataset was checked headlessly only in this round.
+
+## Phase A (2026-12-14): four leagues, data quality, expected threat, scouting
+
+Work on branch `feature/phase-a-big5`. Results and methods: METHODOLOGY §12. No existing model,
+artifact or page was retrained or removed; the per-dataset pipeline is unchanged except for the
+team-name fix below.
+
+| File | Change |
+|---|---|
+| `src/config.py` | Datasets `laliga_2015_16`, `seriea_2015_16`, `ligue1_2015_16`; `BIG_LEAGUES_2015_16` |
+| `src/data/statsbomb_open.py` | `canonical_team_names`: StatsBomb's Ligue 1 events say "Marseille" / "Caen" while the match file says "Olympique de Marseille" / "Stade Malherbe Caen"; names are now unified by team ID. Found by the data-quality check (14 score mismatches, 20 team-matches without starters); the Premier League, La Liga and Serie A tables are unaffected and were not rebuilt |
+| `src/data/build_event_tables.py`, `src/features/interaction_features.py` | Call `canonical_team_names` |
+| `src/data/data_quality.py` *(new)* | 21 checks per league + cross-league checks → `docs/DATA_QUALITY.md`, `artifacts/data_quality/report.json` |
+| `src/data/multi_league.py` *(new)* | Loader that stacks the leagues' tables with `league_key` / `league` and refuses shared match IDs |
+| `src/features/actions.py` *(new)* | One row per pass / carry / shot with start, end, outcome, set-piece flag, xG, xA → `data/processed/datasets/<key>/actions.parquet` (git-ignored) |
+| `src/models/value/xt.py` *(new)* | Expected threat, leave-one-league-out AUC vs distance to goal, split-half reliability, player ratings, team xT tables → `artifacts/cross_league/value/` |
+| `src/models/scouting/fingerprint.py` *(new)* | Style fingerprints, autumn → spring re-identification test, cross-league movers, team style PCA → `artifacts/cross_league/scouting/` |
+| `app/cross_league.py` *(new)* | Cached readers for the four-league artifacts; look-alike search |
+| `app/views/scout.py`, `threat.py`, `league_dna.py`, `data_quality.py` *(new)* | New pages (section *Four leagues · 2015/16*; Data quality under Research). They do not depend on the sidebar dataset switch and are exempt from its missing-artifact guard |
+| `app/streamlit_app.py` | Registers the four pages |
+| `tests/test_core.py` | 8 new tests: goal counting, on-pitch sweep, missing fixtures, cross-league loader, xT value iteration on a 2-cell pitch, xT exclusions and move values, re-identification ranks, artifact consistency (36 pass) |
+| `docs/DATA.md`, `docs/DATA_QUALITY.md` *(new)*, `docs/ROADMAP.md` *(new)*, `docs/METHODOLOGY.md` §12, `README.md`, `CLAUDE.md` *(new)* | Documentation |
+
+Status: implemented and tested — 36 unit tests pass; headless `streamlit.testing` run of all 13 pages
+(0 exceptions); browser check at 1440 × 900 of the four new pages' default views (Premier League
+dataset in the sidebar, Arsenal as focus team). Not yet checked: every widget combination of the new
+pages, and Fan mode on them.

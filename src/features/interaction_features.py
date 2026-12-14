@@ -238,7 +238,8 @@ def build_from_cache():
     matches = sbo.get_matches(*PRIMARY_COMPETITION)
     players, directed, joint = [], [], []
     for m in matches:
-        p, d, j = extract_interactions(sbo.get_events(m["match_id"]), m["match_id"])
+        events, _ = sbo.canonical_team_names(m, sbo.get_events(m["match_id"]))
+        p, d, j = extract_interactions(events, m["match_id"])
         players += p
         directed += d
         joint += j

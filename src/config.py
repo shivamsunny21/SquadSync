@@ -53,7 +53,27 @@ DATASETS = {
         "label": "Arsenal - Premier League 2003/04 (StatsBomb Open Data)",
         "coverage": "single team: all 38 Arsenal matches",
     },
+    # Phase A (2026-12-14): the other 2015/16 full seasons StatsBomb released. "team" is only the
+    # default focus team of the dashboard; every team's matches are included.
+    "laliga_2015_16": {
+        "competition": (11, 27), "team": "Barcelona",
+        "label": "La Liga 2015/16 - all 380 matches (StatsBomb Open Data)",
+        "coverage": "full season: 20 teams x 38 matches",
+    },
+    "seriea_2015_16": {
+        "competition": (12, 27), "team": "Juventus",
+        "label": "Serie A 2015/16 - all 380 matches (StatsBomb Open Data)",
+        "coverage": "full season: 20 teams x 38 matches",
+    },
+    "ligue1_2015_16": {
+        "competition": (7, 27), "team": "Paris Saint-Germain",
+        "label": "Ligue 1 2015/16 - 377 of 380 matches released (StatsBomb Open Data)",
+        "coverage": "full season minus 3 matches StatsBomb did not release",
+    },
 }
+
+# The four 2015/16 full-season leagues, used together for cross-league work (src/data/multi_league.py).
+BIG_LEAGUES_2015_16 = ["epl_2015_16", "laliga_2015_16", "seriea_2015_16", "ligue1_2015_16"]
 
 DATASET = os.environ.get("SQUADSYNC_DATASET", "").strip() or DEFAULT_DATASET
 if DATASET not in DATASETS:
