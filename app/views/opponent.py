@@ -181,6 +181,67 @@ def report_md(team, league, tab, m, take, origin_for, gs, keyp):
     return "\n".join(lines) + "\n"
 
 
+def matchup_chart(rows):
+    fig = go.Figure()
+    y = rows["origin"].tolist()[::-1]
+    r = rows.set_index("origin").loc[y]
+    for col, name, color, dy in (("attack", "your attack: xG created", BLUE, 0.18),
+                                 ("defence", "their defence: xG conceded", rgba(INK2, 0.6), -0.18)):
+        fig.add_trace(go.Bar(
+            y=[i + dy for i in range(len(y))], x=r[col], orientation="h", width=0.34, name=name, marker_color=color,
+            marker_line_width=0, text=[f"{v:.0f}" for v in r[col]], textposition="outside", cliponaxis=False,
+            textfont=dict(color=INK2, size=11), hovertemplate="%{x:.0f} (100 = average of 80 teams)<extra></extra>"))
+    fig.add_vline(100, line=dict(color=INK, width=1.5, dash="dot"))
+    fig.update_layout(yaxis=dict(tickvals=list(range(len(y))), ticktext=y),
+                      xaxis=dict(title="index, 100 = average team (per match)",
+                                 range=[0, max(220, float(r[["attack", "defence"]].max().max()) * 1.18)]), bargap=0.1)
+    return style_figure(fig, 300)
+
+
+def matchup_section(team, league_key, ctx, ts):
+    prof = cl.origin_profile()
+    others = sorted(t for t in ts["team"] if t != team)
+    lg_of = ts.set_index("team")["league"]
+    focus = ctx.get("team")
+    default = focus if focus in others else next((t for t in others if lg_of[t] == lg_of[team]), others[0])
+    with ui.panel("Matchup: where your attack meets their defence",
+                  "Your team's xG created per match by how the possession began, and this opponent's xG conceded the "
+                  "same way, both as an index (100 = average of all 80 teams). A route where both bars are high is "
+                  "where your strength meets their weakness. Season averages, not a match forecast.", key="op_match"):
+        mine = st.selectbox("Your team", others, index=others.index(default), key=f"op_mine_{team}",
+                            format_func=lambda t: f"{t} ({cl.LEAGUE_SHORT[lg_of[t]]})")
+        my_key = ts.set_index("team").loc[mine, "league_key"]
+        avg = prof.groupby("origin")[["xg_for_pm", "xg_against_pm"]].mean()
+        a = prof[(prof["team"] == mine) & (prof["league_key"] == my_key)].set_index("origin")
+        d = prof[(prof["team"] == team) & (prof["league_key"] == league_key)].set_index("origin")
+        rows = pd.DataFrame({"origin": ORIGINS,
+                             "attack": [a.loc[o, "xg_for_pm"] / avg.loc[o, "xg_for_pm"] * 100 for o in ORIGINS],
+                             "defence": [d.loc[o, "xg_against_pm"] / avg.loc[o, "xg_against_pm"] * 100
+                                         for o in ORIGINS]})
+        rows["edge"] = rows["attack"] * rows["defence"] / 100
+        best = rows.loc[rows["edge"].idxmax()]
+        st.markdown(f'<div class="ss-note">Best route for <b>{ui.esc(mine)}</b>: <b>{best["origin"].lower()}</b> — '
+                    f"you create {best['attack']:.0f} and they concede {best['defence']:.0f} (100 = average).</div>",
+                    unsafe_allow_html=True)
+        st.plotly_chart(matchup_chart(rows), key="op_match_fig")
+        meta, ep = cl.timeline("meta"), cl.expected_points_table()
+        h2h = meta[((meta["home_team"] == mine) & (meta["away_team"] == team))
+                   | ((meta["home_team"] == team) & (meta["away_team"] == mine))]
+        if len(h2h):
+            lines = []
+            for r in h2h.itertuples():
+                xg = ""
+                if ep is not None:
+                    e = ep[ep["match_id"] == r.match_id].set_index("team")["xg_for"]
+                    xg = f" · xG {e.get(r.home_team, 0):.2f}–{e.get(r.away_team, 0):.2f}"
+                lines.append(f"{r.match_date}: {ui.esc(r.home_team)} {r.home_score}–{r.away_score} "
+                             f"{ui.esc(r.away_team)}{xg}")
+            st.markdown('<div class="ss-note"><b>Head to head in 2015/16:</b> ' + " &nbsp;|&nbsp; ".join(lines) +
+                        "</div>", unsafe_allow_html=True)
+        else:
+            st.caption("Different leagues: they did not meet in 2015/16.")
+
+
 def render(ctx):
     title, q = "Opposition report", "How does this team play — and where can it be hurt?"
     if not cl.ready() or not cl.timeline_ready():
@@ -195,7 +256,12 @@ def render(ctx):
                   "changes when it is losing or winning, and its most dangerous players.")
     teams = sorted(ts["team"])
     lg_of = ts.set_index("team")["league"]
-    default = ctx.get("team") if ctx.get("team") in teams else "Arsenal"
+    focus = ctx.get("team")
+    if focus in teams:      # open on an opponent: the best-placed other team of the focus team's league
+        lt = league_table(meta, ts.set_index("team").loc[focus, "league_key"])
+        default = next(t for t in lt.index if t != focus)
+    else:
+        default = "Leicester City"
     with ui.toolbar("opponent"):
         c1, c2 = st.columns([1.2, 2])
         team = c1.selectbox("Team", teams, index=teams.index(default), key="op_team",
@@ -314,6 +380,8 @@ def render(ctx):
                                 f"{MIN_STATE} minutes, too few to judge); black line = all teams of the league; pooled "
                                 f"over different opponents.{note}", key="op_state"):
                 st.plotly_chart(state_chart(gs, lg_state), key="op_state_fig")
+
+    matchup_section(team, league_key, ctx, ts)
 
     from views.threat import threat_network
     e, f = st.columns([1.15, 1])

@@ -35,12 +35,18 @@ MODULES = [
     ("scout", "person_search", "Scout · four leagues",
      "Threat-based ratings and style look-alikes for 1,366 players across the Premier League, La Liga, Serie A "
      "and Ligue 1 2015/16.", ("stat", "desc")),
+    ("player-map", "bubble_chart", "Player universe",
+     "All 1,366 style fingerprints on one map, coloured by role, league or threat, with any player's look-alikes.",
+     ("desc",)),
     ("threat", "bolt", "Expected threat (xT)",
      "Where the ball is dangerous, which teams create and concede threat, and the momentum of any match.",
      ("stat",)),
     ("opponent", "assignment", "Opposition report",
      "One page per team: season story, shots for and against, how chances start, behaviour when behind, "
      "threat network and key players.", ("stat",)),
+    ("xpts", "casino", "Expected points",
+     "Points vs the points each team's chances deserved, and whether xG predicts the rest of a season.",
+     ("stat",)),
     ("league-dna", "scatter_plot", "League DNA",
      "80 teams of four leagues on one style map: how the leagues differ and which teams play alike.",
      ("desc",)),

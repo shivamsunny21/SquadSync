@@ -1,0 +1,123 @@
+{
+  "matches": 1517,
+  "team_matches": 3034,
+  "model": "Poisson-binomial over shot xG (StatsBomb), penalties included, own goals ignored",
+  "season_points_vs_xpts_r": 0.8919449272753843,
+  "same_match_rps": 0.17802165627896663,
+  "same_match_rps_base_rate": 0.22644483157048065,
+  "same_match_note": "xG of the match itself is used, so this is a description of the match, not a forecast",
+  "mean_abs_points_minus_xpts": 6.045813997580634,
+  "luckiest": [
+    [
+      "laliga_2015_16",
+      "Atl\u00e9tico Madrid",
+      15.85
+    ],
+    [
+      "laliga_2015_16",
+      "Real Madrid",
+      15.12
+    ],
+    [
+      "epl_2015_16",
+      "Leicester City",
+      14.77
+    ],
+    [
+      "ligue1_2015_16",
+      "Bastia",
+      13.63
+    ],
+    [
+      "laliga_2015_16",
+      "Villarreal",
+      13.52
+    ]
+  ],
+  "unluckiest": [
+    [
+      "ligue1_2015_16",
+      "Toulouse",
+      -20.12
+    ],
+    [
+      "epl_2015_16",
+      "Aston Villa",
+      -14.23
+    ],
+    [
+      "seriea_2015_16",
+      "Hellas Verona",
+      -14.02
+    ],
+    [
+      "seriea_2015_16",
+      "Torino",
+      -13.27
+    ],
+    [
+      "seriea_2015_16",
+      "Udinese",
+      -11.64
+    ]
+  ],
+  "predictive_test": {
+    "n_teams": 80,
+    "target": "points per match in the second half of the team's season",
+    "predictors": {
+      "points": {
+        "label": "points",
+        "r": 0.6250938154554132,
+        "r_ci95": [
+          0.45815626718644553,
+          0.7462645248257516
+        ],
+        "minus_points_r": 0.0,
+        "minus_points_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "goal_diff": {
+        "label": "goal difference",
+        "r": 0.6533755266747596,
+        "r_ci95": [
+          0.4886767332371573,
+          0.7698368547213946
+        ],
+        "minus_points_r": 0.028281711219346417,
+        "minus_points_ci95": [
+          -0.028973699132051105,
+          0.08258705496088006
+        ]
+      },
+      "xg_diff": {
+        "label": "xG difference",
+        "r": 0.6850570426031641,
+        "r_ci95": [
+          0.5391307119015737,
+          0.7824786828750443
+        ],
+        "minus_points_r": 0.05996322714775093,
+        "minus_points_ci95": [
+          -0.03892585941914267,
+          0.16451614911278672
+        ]
+      },
+      "xpts": {
+        "label": "xPts",
+        "r": 0.6888250551140478,
+        "r_ci95": [
+          0.539757708284242,
+          0.7876846549423809
+        ],
+        "minus_points_r": 0.06373123965863459,
+        "minus_points_ci95": [
+          -0.031912608122975125,
+          0.16567643119429185
+        ]
+      }
+    }
+  },
+  "bootstrap": "2000 resamples of teams, seed 42"
+}

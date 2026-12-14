@@ -53,6 +53,17 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
   they dominate anyway. Observational, not causal.
 * Download the one-page report (Markdown).
 
+## 4c. Expected points — *Four leagues → Expected points* (1 min)
+* Leicester City won the league with 81 points but their chances were worth about 66: +14.8, third-highest
+  of 80 teams (Atlético +15.9, Real Madrid +15.1). Toulouse got 20 points fewer than their chances.
+* Honest test: first-half xG difference predicts second-half points slightly better than first-half points
+  (r 0.69 vs 0.63), but the gap's CI includes zero with 80 teams.
+
+## 4d. Player universe (30 s)
+* All 1,366 players on one map; the groups are the roles. Centre-backs and full-backs split into left- and
+  right-sided players — the model found that on its own (checked: mean touch height 28 vs 50 and 15 vs 65).
+* Trustworthiness 0.985, but only 48 % of true neighbours kept — use Scout for exact look-alikes.
+
 ## 5. League DNA (1 min)
 * 80 teams on one style map (two principal components, 53 % + 12 % of variance).
 * Leagues differ most on PPDA (a pressing proxy). xT difference vs points: r = 0.80 — a correlation,

@@ -113,6 +113,8 @@ python -m src.models.scouting.roles
 ```powershell
 python -m src.features.match_timeline
 python -m src.features.game_state
+python -m src.models.value.expected_points
+python -m src.models.scouting.embedding
 ```
 
 ```powershell

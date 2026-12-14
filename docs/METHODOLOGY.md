@@ -708,6 +708,44 @@ Shots now carry location, play pattern and pressure (`shots.parquet`).
 90 vs npxG per shot) against same-group players with ≥ 900 minutes and ≥ 20 non-penalty shots. npxG per
 shot describes the chances a player gets, not his finishing.
 
+### 12.6 Expected points, matchups and the player universe (added 2026-12-15)
+
+**Expected points** (`src/models/value/expected_points.py`): each team's goals in a match are modelled as
+independent Bernoulli trials, one per shot with p = StatsBomb xG (penalties included, own goals ignored);
+the exact Poisson-binomial distributions give P(win / draw / loss) and xPts = 3 P(win) + P(draw).
+Over 80 team-seasons, points vs xPts: r = 0.892; mean |points − xPts|
+= 6.0. Most above: Atlético Madrid +15.9, Real Madrid +15.1, Leicester City
++14.8; most below: Toulouse −20.1, Aston Villa −14.2, Hellas Verona −14.0. (Same-match RPS
+0.178 vs 0.226 for base rates — a description, since the
+match's own xG is used.)
+
+*Does xG predict the rest of the season better than the table?* Each team's matches are split in date order;
+first-half measures vs second-half points per match (Pearson r, 80 teams, 2,000 bootstrap resamples):
+
+| First half | r with second-half points | minus points (paired) |
+|---|---|---|
+| Points per match | 0.625 [0.458, 0.746] | — |
+| Goal difference | 0.653 [0.489, 0.770] | +0.028 [-0.029, +0.083] |
+| xG difference | 0.685 [0.539, 0.782] | +0.060 [-0.039, +0.165] |
+| xPts | 0.689 [0.540, 0.788] | +0.064 [-0.032, +0.166] |
+
+The ordering is the one the analytics literature predicts (xG-based measures ahead of points), but with 80
+teams the gaps are not significant: **suggestive, not established** on these data.
+
+**Matchup** (Opposition report): your team's xG created per match by possession origin and the opponent's
+xG conceded the same way, each as an index (100 = mean of the 80 teams), plus the two teams' 2015/16
+meetings with xG. Season averages; not a forecast.
+
+**Player universe** (`src/models/scouting/embedding.py`, page *Player universe*): t-SNE (cosine,
+perplexity 30, PCA init, seed 42) of the 52-dimensional fingerprints of 1,366
+player-seasons. Trustworthiness (k = 10) 0.985; recall@10 (share of a player's 10
+nearest fingerprints that are among his 10 nearest map points) 0.484 vs chance
+0.0073: the map's neighbours are real, but about half of the true neighbours sit
+elsewhere. Centre-backs and full-backs each form two groups; 2-means on the map gives groups with mean
+touch heights 27.7 vs 50.0 (centre-backs, n = 109 / 153) and
+15.0 vs 65.0 (full-backs, 133 / 121) on an 80-wide pitch: the fingerprint
+separates left- from right-sided defenders.
+
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
 team, and age, fee, contract and injuries are not in the data.

@@ -240,3 +240,50 @@ def _shot_summary(mtime):
     s["in_box"] = (s["x"] >= 102) & s["y"].between(18, 62)
     return s.groupby(["league_key", "player_id"], as_index=False).agg(
         np_shots=("xg", "size"), npxg=("xg", "sum"), np_goals=("goal", "sum"), in_box=("in_box", "mean"))
+
+
+def expected_points():
+    """Summary of src.models.value.expected_points (None if not built)."""
+    p = VALUE / "expected_points.json"
+    return _cached_json(str(p), p.stat().st_mtime) if p.exists() else None
+
+
+def expected_points_table():
+    """Per match and team: points, xG for/against, outcome probabilities and xPts."""
+    p = VALUE / "expected_points.parquet"
+    return _cached_parquet(str(p), p.stat().st_mtime) if p.exists() else None
+
+
+def origin_profile():
+    """xG per match created and conceded by how the possession began, for every team (80)."""
+    return _origin_profile((MATCHES / "shots.parquet").stat().st_mtime)
+
+
+@st.cache_data(show_spinner=False)
+def _origin_profile(mtime):
+    from views.opponent import ORIGINS, origin
+    s, meta = timeline("shots").copy(), timeline("meta").set_index("match_id")
+    s["origin"] = origin(s)
+    s["league_key"] = s["match_id"].map(meta["league_key"])
+    home, away = s["match_id"].map(meta["home_team"]), s["match_id"].map(meta["away_team"])
+    s["conceding"] = np.where(s["team"] == home, away, home)
+    games = pd.concat([meta[["league_key", "home_team"]].set_axis(["league_key", "team"], axis=1),
+                       meta[["league_key", "away_team"]].set_axis(["league_key", "team"], axis=1)]) \
+        .groupby(["league_key", "team"]).size().rename("matches")
+    f = s.groupby(["league_key", "team", "origin"])["xg"].sum().rename("xg_for")
+    a = s.groupby(["league_key", "conceding", "origin"])["xg"].sum().rename("xg_against")
+    a.index = a.index.set_names(["league_key", "team", "origin"])
+    out = pd.concat([f, a], axis=1).fillna(0.0).reset_index()
+    full = games.reset_index().merge(pd.DataFrame({"origin": ORIGINS}), how="cross")
+    out = full.merge(out, on=["league_key", "team", "origin"], how="left").fillna({"xg_for": 0.0, "xg_against": 0.0})
+    out["xg_for_pm"] = out["xg_for"] / out["matches"]
+    out["xg_against_pm"] = out["xg_against"] / out["matches"]
+    return out
+
+
+def player_map():
+    """2-D t-SNE map of the fingerprints (src.models.scouting.embedding): (table, summary) or (None, None)."""
+    p, j = SCOUT / "player_map.parquet", SCOUT / "player_map.json"
+    if not (p.exists() and j.exists()):
+        return None, None
+    return _cached_parquet(str(p), p.stat().st_mtime), _cached_json(str(j), j.stat().st_mtime)

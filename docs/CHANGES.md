@@ -341,3 +341,14 @@ the toggle for every departing Arsenal player, every 5th buying team and an empt
 | `src/viz/pitch.py` | `vertical_half_pitch` uses `constrain="domain"`: Plotly had widened both axis ranges on first render and drawn the half pitch at a third of its size (also affects the xG and Player profile shot maps) |
 | `app/streamlit_app.py`, `app/views/overview.py` | New page in the nav and a Home card |
 | `tests/test_core.py` | Game-state minutes and shot states; league table and shot origin (43 pass) |
+
+### Phase A, ninth round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `src/models/value/expected_points.py` *(new)* | xPts per match (exact Poisson-binomial over shot xG) and the first-half → second-half predictive test → `expected_points.parquet`, `expected_points.json` |
+| `app/views/xpts.py` *(new)* | *Expected points* page: points vs xPts per league, cumulative race, predictive test with CIs, table with CSV export |
+| `app/views/opponent.py` | Matchup panel (your attack vs their defence by possession origin, head to head with xG); the page opens on the focus team's best-placed rival |
+| `src/models/scouting/embedding.py` *(new)*, `app/views/universe.py` *(new)* | *Player universe* page: t-SNE map with trustworthiness and recall@10, look-alike links, colour by role / league / xT; left- vs right-sided defenders found and checked |
+| `app/cross_league.py`, `app/streamlit_app.py`, `app/views/overview.py` | Loaders, nav entries and Home cards |
+| `tests/test_core.py` | xPts goal distribution and outcome probabilities; map recall (45 pass) |

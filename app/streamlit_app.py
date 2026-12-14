@@ -57,7 +57,8 @@ if os.environ.get("SQUADSYNC_DATASET") != wanted or getattr(sys.modules.get("src
 import data_access as da  # noqa: E402
 import ui  # noqa: E402
 from views import (chemistry, compatibility, current_season, data_quality, formation, league_dna,  # noqa: E402
-                   opponent, overview, player_profile, recruit, replication, scout, team_style, threat, xg)
+                   opponent, overview, player_profile, recruit, replication, scout, team_style, threat, universe,
+                   xg, xpts)
 
 ui.inject_css()
 ASSETS = ROOT / "app" / "assets"
@@ -98,15 +99,17 @@ pages = {
     "Four leagues · 2015/16": [
         page(scout.render, "Scout", ":material/person_search:", "scout"),
         page(recruit.render, "Replace a player", ":material/swap_horiz:", "recruit"),
+        page(universe.render, "Player universe", ":material/bubble_chart:", "player-map"),
         page(threat.render, "Expected threat (xT)", ":material/bolt:", "threat"),
         page(opponent.render, "Opposition report", ":material/assignment:", "opponent"),
+        page(xpts.render, "Expected points", ":material/casino:", "xpts"),
         page(league_dna.render, "League DNA", ":material/scatter_plot:", "league-dna"),
     ],
     "League": [page(current_season.render, "Premier League 2026/27", ":material/leaderboard:", "league")],
     "Research": [page(replication.render, "Replication study", ":material/science:", "replication"),
                  page(data_quality.render, "Data quality", ":material/fact_check:", "data-quality")],
 }
-nav = st.navigation(pages, position="sidebar", expanded=True)   # show all 15 pages, none hidden behind "View more"
+nav = st.navigation(pages, position="sidebar", expanded=True)   # show all 17 pages, none hidden behind "View more"
 ctx["pages"] = {p.url_path: p for section in pages.values() for p in section}
 
 with st.sidebar:
@@ -117,7 +120,8 @@ with st.sidebar:
         ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
 # pages that do not read the selected event dataset (results data, or the four-league artifacts)
-INDEPENDENT = {"league", "replication", "scout", "recruit", "threat", "opponent", "league-dna", "data-quality"}
+INDEPENDENT = {"league", "replication", "scout", "recruit", "player-map", "threat", "opponent", "xpts",
+               "league-dna", "data-quality"}
 if missing and nav.url_path not in INDEPENDENT:
     ui.hero("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
                            "(README → Reproduce), or switch dataset.")

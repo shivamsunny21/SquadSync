@@ -615,3 +615,22 @@ def test_opposition_league_table_and_shot_origin():
                       "set_piece": [False, False, False, False, True, True]})
     assert list(origin(s)) == ["Open play", "Corner / free kick", "Counter-attack", "Open play", "Penalty",
                                "Corner / free kick"]
+
+
+def test_expected_points_goal_distribution_and_outcomes():
+    from src.models.value.expected_points import goal_distribution, outcome_probs
+    d = goal_distribution([0.5, 0.5])
+    assert d.tolist() == pytest.approx([0.25, 0.5, 0.25])
+    assert goal_distribution([]).tolist() == [1.0]
+    # one sure goal against nothing: a certain win
+    assert outcome_probs([1.0], []) == pytest.approx((1.0, 0.0, 0.0))
+    w, dr, l = outcome_probs([0.3], [0.3])
+    assert w == pytest.approx(0.3 * 0.7) and l == pytest.approx(0.3 * 0.7) and dr == pytest.approx(0.49 + 0.09)
+    assert w + dr + l == pytest.approx(1.0)
+
+
+def test_map_recall_at_k_is_one_for_an_identical_map():
+    from src.models.scouting.embedding import recall_at_k
+    X = np.random.default_rng(0).normal(size=(40, 2))
+    U = X / np.linalg.norm(X, axis=1, keepdims=True)   # on the unit circle cosine and euclidean neighbours coincide
+    assert recall_at_k(U, U, k=5) == pytest.approx(1.0)
