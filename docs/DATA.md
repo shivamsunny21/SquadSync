@@ -112,6 +112,7 @@ python -m src.models.scouting.roles
 
 ```powershell
 python -m src.features.match_timeline
+python -m src.features.game_state
 ```
 
 ```powershell

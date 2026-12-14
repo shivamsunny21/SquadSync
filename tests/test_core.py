@@ -561,3 +561,57 @@ def test_role_scores_use_the_role_order_of_the_probability_columns():
     s = scores(y, probs)
     assert s["accuracy"] == 1.0 and s["macro_f1"] == pytest.approx(3 / len(ROLES))
     assert s["log_loss"] == pytest.approx(-np.log(0.9), rel=1e-3)
+
+
+def test_game_state_minutes_and_shot_states():
+    from src.features.game_state import build_table, shot_states, team_minutes
+    meta = pd.DataFrame([{"match_id": 1, "league_key": "L", "home_team": "H", "away_team": "A", "total": 90.0,
+                          "half_time": 45.0}])
+    goals = pd.DataFrame([{"match_id": 1, "team": "H", "elapsed": 30.5}, {"match_id": 1, "team": "A", "elapsed": 60.2}])
+    tm = team_minutes(meta, goals)
+    h = tm[tm["team"] == "H"].set_index("minute")["state"]
+    assert h[30] == "level" and h[31] == "leading" and h[60] == "leading" and h[61] == "level"
+    a = tm[tm["team"] == "A"].set_index("minute")["state"]
+    assert a[31] == "trailing" and a[61] == "level"
+    shots = pd.DataFrame([{"match_id": 1, "team": "H", "elapsed": 30.5, "xg": 0.4},    # the goal itself: level
+                          {"match_id": 1, "team": "H", "elapsed": 30.9, "xg": 0.1},    # just after: leading
+                          {"match_id": 1, "team": "A", "elapsed": 50.0, "xg": 0.2}])   # A behind: trailing
+    ss = shot_states(shots, goals, meta).sort_values("elapsed")
+    assert ss["state"].tolist() == ["level", "leading", "trailing"]
+    threat = pd.DataFrame([{"match_id": 1, "team": "H", "minute": 10, "xt_pos": 0.3},
+                           {"match_id": 1, "team": "A", "minute": 40, "xt_pos": 0.2}])
+    t = build_table(meta, goals, threat, shots)
+    assert t.groupby("team")["minutes"].sum().tolist() == [90, 90]
+    assert t["shots_for"].sum() == 3 == t["shots_against"].sum()
+    # A's shot while trailing counts against H while H is leading
+    hl = t[(t["team"] == "H") & (t["state"] == "leading")]
+    assert hl["shots_against"].sum() == 1 and hl["xg_against"].sum() == pytest.approx(0.2)
+    assert t.loc[(t["team"] == "A") & (t["state"] == "trailing"), "xt_for"].sum() == pytest.approx(0.2)
+
+
+def _app_path():
+    """Dashboard modules import each other as top-level modules (as `streamlit run app/...` does)."""
+    import sys
+    from src.config import PROJECT_ROOT
+    app = str(PROJECT_ROOT / "app")
+    if app not in sys.path:
+        sys.path.insert(0, app)
+
+
+def test_opposition_league_table_and_shot_origin():
+    _app_path()
+    from views.opponent import league_table, origin
+    meta = pd.DataFrame([
+        {"match_id": 1, "league_key": "L", "home_team": "A", "away_team": "B", "home_score": 2, "away_score": 0},
+        {"match_id": 2, "league_key": "L", "home_team": "B", "away_team": "C", "home_score": 1, "away_score": 1},
+        {"match_id": 3, "league_key": "L", "home_team": "C", "away_team": "A", "home_score": 3, "away_score": 1},
+        {"match_id": 4, "league_key": "X", "home_team": "A", "away_team": "Z", "home_score": 9, "away_score": 0}])
+    t = league_table(meta, "L")
+    assert t.loc["A", ["played", "w", "l", "pts", "gf", "ga"]].tolist() == [2, 1, 1, 3, 3, 3]
+    assert t.loc["C", "pts"] == 4 and t.loc["C", "pos"] == 1 and t.loc["B", "pos"] == 3
+    s = pd.DataFrame({"play_pattern": ["Regular Play", "From Corner", "From Counter", "From Throw In", "Regular Play",
+                                       "From Free Kick"],
+                      "penalty": [False, False, False, False, True, False],
+                      "set_piece": [False, False, False, False, True, True]})
+    assert list(origin(s)) == ["Open play", "Corner / free kick", "Counter-attack", "Open play", "Penalty",
+                               "Corner / free kick"]

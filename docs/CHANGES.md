@@ -328,3 +328,16 @@ notes checked to appear in Fan mode and not in Analyst mode; browser check of th
 
 Status: implemented and tested — 41 unit tests; headless run of all 14 pages; 32 widget combinations including
 the toggle for every departing Arsenal player, every 5th buying team and an empty result; browser check.
+
+### Phase A, eighth round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `src/features/match_timeline.py` | Shots also store x, y, play pattern, set piece and under-pressure |
+| `src/features/game_state.py` *(new)* | Score state per team and minute; threat share and xG by state; within-team and within-match comparisons with bootstrap CIs → `game_state.parquet`, `game_state.json`. A first version mirrored the state wrongly for shots *against* and failed its own consistency check (shots against ≠ all shots); fixed before saving |
+| `app/views/opponent.py` *(new)* | *Opposition report* page (nav: Four leagues): season story, shot maps for / against, xG by possession origin, game-state chart, threat network, key players, Markdown download |
+| `app/views/scout.py` | Player shot map and shot volume × quality map |
+| `app/cross_league.py` | Loaders for game state and shot summaries; match-timeline and game-state caches keyed by file modification time, so a rebuilt artifact shows without a server restart (the running server had served the old shots table) |
+| `src/viz/pitch.py` | `vertical_half_pitch` uses `constrain="domain"`: Plotly had widened both axis ranges on first render and drawn the half pitch at a third of its size (also affects the xG and Player profile shot maps) |
+| `app/streamlit_app.py`, `app/views/overview.py` | New page in the nav and a Home card |
+| `tests/test_core.py` | Game-state minutes and shot states; league table and shot origin (43 pass) |

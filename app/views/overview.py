@@ -38,6 +38,9 @@ MODULES = [
     ("threat", "bolt", "Expected threat (xT)",
      "Where the ball is dangerous, which teams create and concede threat, and the momentum of any match.",
      ("stat",)),
+    ("opponent", "assignment", "Opposition report",
+     "One page per team: season story, shots for and against, how chances start, behaviour when behind, "
+     "threat network and key players.", ("stat",)),
     ("league-dna", "scatter_plot", "League DNA",
      "80 teams of four leagues on one style map: how the leagues differ and which teams play alike.",
      ("desc",)),

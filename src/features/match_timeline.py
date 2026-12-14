@@ -9,7 +9,10 @@ Writes artifacts/cross_league/matches/
                     completed open-play passes and carries that moved the ball to a more dangerous zone),
                     xt_net (all completed open-play moves, gains minus losses)
     shots.parquet   every shot: match_id, team, player, player_id, display_name (nickname if any), elapsed,
-                    xg (StatsBomb), goal, penalty
+                    xg (StatsBomb), goal, penalty, x, y (StatsBomb pitch, 120 x 80, attacking left to right),
+                    set_piece (direct free kick / penalty / corner shot), play_pattern (how the possession
+                    began: Regular Play, From Counter, From Corner, From Free Kick, From Throw In, ...),
+                    under_pressure
     goals.parquet   every goal including own goals: match_id, team (the team credited), player, player_id,
                     display_name, kind
                     (goal | penalty | own goal), clock label (e.g. 45+2'), elapsed
@@ -93,7 +96,7 @@ def build(keys, workers=6):
                 meta.append({**m, "league_key": key})
         a = pd.read_parquet(dataset_dirs(key)[0] / "actions.parquet",
                             columns=["match_id", "elapsed", "team", "player", "player_id", "type", "x", "y", "end_x", "end_y",
-                                     "success", "set_piece", "penalty", "xg", "goal"])
+                                     "success", "set_piece", "penalty", "xg", "goal", "play_pattern", "under_pressure"])
         a["team"] = a["team"].astype(str)
         a["xt"] = value_actions(a, grid)
         mv = a[a["xt"] != 0].assign(minute=lambda d: np.floor(d["elapsed"]).astype(int),
@@ -101,14 +104,17 @@ def build(keys, workers=6):
         threat.append(mv.groupby(["match_id", "team", "minute"], as_index=False)
                       .agg(xt_pos=("xt_pos", "sum"), xt_net=("xt", "sum")))
         shots.append(a.loc[a["type"] == "shot", ["match_id", "team", "player", "player_id", "elapsed", "xg", "goal",
-                                                 "penalty"]]
-                     .assign(player=lambda d: d["player"].astype(str)))
+                                                 "penalty", "x", "y", "set_piece", "play_pattern", "under_pressure"]]
+                     .assign(player=lambda d: d["player"].astype(str),
+                             play_pattern=lambda d: d["play_pattern"].astype(str),
+                             under_pressure=lambda d: d["under_pressure"].fillna(False).astype(bool)))
         print(f"  {key}: {len(matches)} matches")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     from src.models.scouting.fingerprint import player_names
     names = player_names(keys).set_index("player_id")["display_name"]
     shots = pd.concat(shots, ignore_index=True)
     shots["display_name"] = shots["player_id"].map(names).fillna(shots["player"])
+    shots[["x", "y", "xg"]] = shots[["x", "y", "xg"]].astype("float32")
     goals = pd.DataFrame(goals)
     goals["display_name"] = goals["player_id"].map(names).fillna(goals["player"])
     t = pd.concat(threat, ignore_index=True)

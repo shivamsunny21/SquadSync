@@ -147,9 +147,14 @@ def timeline_ready():
     return all((MATCHES / f).exists() for f in TIMELINE_FILES)
 
 
-@st.cache_data(show_spinner=False)
 def timeline(name):
-    """One of the match-timeline tables (threat, shots, goals, meta) from src.features.match_timeline."""
+    """One of the match-timeline tables (threat, shots, goals, meta) from src.features.match_timeline.
+    Cached by file modification time, so a rebuilt artifact is picked up without restarting the server."""
+    return _timeline(name, (MATCHES / f"{name}.parquet").stat().st_mtime)
+
+
+@st.cache_data(show_spinner=False)
+def _timeline(name, mtime):
     df = pd.read_parquet(MATCHES / f"{name}.parquet")
     if name == "meta":
         from src.data.multi_league import LEAGUE_NAMES
@@ -199,3 +204,39 @@ def roles():
 def role_probs():
     p = SCOUT / "role_probs.parquet"
     return pd.read_parquet(p) if p.exists() else None
+
+
+def game_state():
+    """Score-effects summary from src.features.game_state (None if not built)."""
+    p = MATCHES / "game_state.json"
+    return _cached_json(str(p), p.stat().st_mtime) if p.exists() else None
+
+
+def game_state_table():
+    p = MATCHES / "game_state.parquet"
+    return _cached_parquet(str(p), p.stat().st_mtime) if p.exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def _cached_json(path, mtime):
+    return _json(path)
+
+
+@st.cache_data(show_spinner=False)
+def _cached_parquet(path, mtime):
+    return pd.read_parquet(path)
+
+
+def shot_summary():
+    """Non-penalty shooting per player and league: shots, npxG, goals, share inside the box."""
+    return _shot_summary((MATCHES / "shots.parquet").stat().st_mtime)
+
+
+@st.cache_data(show_spinner=False)
+def _shot_summary(mtime):
+    s = timeline("shots")
+    s = s[~s["penalty"].astype(bool)].copy()
+    s["league_key"] = s["match_id"].map(timeline("meta").set_index("match_id")["league_key"])
+    s["in_box"] = (s["x"] >= 102) & s["y"].between(18, 62)
+    return s.groupby(["league_key", "player_id"], as_index=False).agg(
+        np_shots=("xg", "size"), npxg=("xg", "sum"), np_goals=("goal", "sum"), in_box=("in_box", "mean"))

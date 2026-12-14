@@ -670,6 +670,44 @@ by completed open-play passes (StatsBomb recipient) summed per passer → receiv
 each player's mean passing / receiving location. Descriptive: season totals grow with the minutes two
 players share and are not adjusted for them.
 
+### 12.5 Game state and the opposition report (added 2026-12-15)
+
+**Game state** (`src/features/game_state.py` → `game_state.parquet`, `game_state.json`): each playing
+minute gets each team's score state at its start (own goals included); per team, match and state we sum
+minutes, xT gained by completed open-play moves for and against, and shots and StatsBomb xG for and
+against (a shot's state counts the goals before it, so a scoring shot belongs to the state before its
+goal). Consistency checks: every team-match adds up to the match length; shots and xG for and against both
+add up to all 37,888 shots (unit test on a synthetic match).
+
+| Comparison (threat share = xT for ÷ (for + against)) | Share | xG per 90 for |
+|---|---|---|
+| Within team, trailing − leading, all minutes (80 teams; 78 higher when trailing) | +10.7 pts [9.3, 12.1] | −0.36 [−0.43, −0.30] |
+| Within team, trailing − leading, second halves only (79 teams) | +12.8 pts [11.2, 14.3] | −0.19 [−0.27, −0.12] |
+| **Within match**, trailing − level (1,092 team-matches, 1,030 matches) | **+12.8 pts [11.8, 13.7]** | +0.29 [0.21, 0.37] |
+| Within match, leading − level (the same matches, other side) | −12.8 pts | +0.28 [0.19, 0.38] |
+
+95 % CIs: 1,000 bootstrap resamples of teams (within team) or matches (within match). Reading: in the same
+match against the same opponent, a team that falls behind takes about 13 points more of the threat —
+consistent with the leading side sitting deeper. Chance creation behaves differently: across matches,
+teams create *more* xG per 90 when leading (opponent strength: teams lead most against weak opponents);
+within a match both sides create more xG per 90 after the first goal than while level, which also
+reflects the minute (level minutes come earlier, and games open up late). All of this is observational —
+not the causal effect of a goal.
+
+**Opposition report** (`app/views/opponent.py`): one page per team for any of the 80 teams. League table
+from the official scores (points, goal difference, goals; the official La Liga and Serie A tie-breakers use
+head-to-head results; Ligue 1 has 3 unreleased fixtures). It checks against the real 2015/16 tables
+(Leicester 81, Barcelona 91, Juventus 91; PSG 93 from 37 of 38 matches). Panels: match-by-match xG for and
+against with a 5-match rolling difference, shot maps for and against (size = xG, stars = goals, colour = how
+the possession began: StatsBomb play pattern grouped as open play, corner / free kick, counter-attack,
+penalty), xG per match by origin against the league average, threat share by score state against the
+league, the threat network, key players with their out-of-fold role, and a Markdown report download.
+Shots now carry location, play pattern and pressure (`shots.parquet`).
+
+**Scout** adds every shot of the player on a half pitch and a volume × quality map (non-penalty shots per
+90 vs npxG per shot) against same-group players with ≥ 900 minutes and ≥ 20 non-penalty shots. npxG per
+shot describes the chances a player gets, not his finishing.
+
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
 team, and age, fee, contract and injuries are not in the data.

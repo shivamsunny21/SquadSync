@@ -246,6 +246,81 @@ def role_panel(me):
                                                     sorted(rj["per_role_f1"].items(), key=lambda t: t[1])[:3]) + "."])
 
 
+MIN_SHOTS = 20
+
+
+def shot_quality_chart(peers, me):
+    fig = go.Figure()
+    o = peers[peers["player_id"] != me["player_id"]]
+    fig.add_trace(go.Scatter(
+        x=o["xg_per_shot"], y=o["shots_p90"], mode="markers", name="peers", showlegend=False,
+        marker=dict(size=7, color=rgba(MUTED, 0.55), line=dict(width=0)),
+        customdata=np.stack([o["label"], o["np_shots"], o["np_goals"]], axis=1),
+        hovertemplate="<b>%{customdata[0]}</b><br>%{y:.2f} shots per 90 · %{x:.3f} npxG per shot<br>"
+                      "%{customdata[1]} shots, %{customdata[2]} goals (non-penalty)<extra></extra>"))
+    fig.add_vline(float(peers["xg_per_shot"].median()), line=dict(color=GRID, dash="dot"))
+    fig.add_hline(float(peers["shots_p90"].median()), line=dict(color=GRID, dash="dot"))
+    for _, r in pd.concat([peers.nlargest(3, "shots_p90"), peers.nlargest(2, "xg_per_shot")]).drop_duplicates(
+            "player_id").iterrows():
+        if r["player_id"] != me["player_id"]:
+            fig.add_annotation(x=r["xg_per_shot"], y=r["shots_p90"], text=ui.esc(r["display_name"]), showarrow=False,
+                               yshift=11, font=dict(size=10, color=INK2))
+    m = peers[peers["player_id"] == me["player_id"]]
+    if len(m):
+        fig.add_trace(go.Scatter(x=m["xg_per_shot"], y=m["shots_p90"], mode="markers+text", showlegend=False,
+                                 text=[ui.esc(me["display_name"])], textposition="top center",
+                                 textfont=dict(color=INK, size=12),
+                                 marker=dict(size=15, color=BLUE, line=dict(color=INK, width=2)),
+                                 hovertemplate="%{y:.2f} shots per 90 · %{x:.3f} npxG per shot<extra></extra>"))
+    fig.update_layout(xaxis_title="chance quality: npxG per shot (right = better chances)",
+                      yaxis_title="volume: non-penalty shots per 90")
+    return style_figure(fig, 430)
+
+
+def shot_section(me, allp):
+    if not cl.timeline_ready():
+        return
+    from views.opponent import ORIGINS, origin, shot_map
+    shots, meta = cl.timeline("shots"), cl.timeline("meta")
+    s = shots[(shots["player_id"] == me["player_id"])
+              & shots["match_id"].isin(meta.loc[meta["league_key"] == me["league_key"], "match_id"])].copy()
+    if len(s) < 5:
+        return
+    s["origin"] = origin(s)
+    mt = meta.set_index("match_id")
+    s["match_date"] = s["match_id"].map(mt["match_date"])
+    home = s["match_id"].map(mt["home_team"])
+    s["opp"] = np.where(home == s["team"], s["match_id"].map(mt["away_team"]), home)
+    goals, xg = int(s["goal"].sum()), float(s["xg"].sum())
+    pens = int(s["penalty"].astype(bool).sum())
+    summ = cl.shot_summary()
+    peers = allp[allp["group"] == me["group"]].merge(summ, on=["league_key", "player_id"])
+    peers = peers[peers["np_shots"] >= MIN_SHOTS].copy()
+    peers["shots_p90"] = peers["np_shots"] / peers["minutes"] * 90
+    peers["xg_per_shot"] = peers["npxg"] / peers["np_shots"]
+    left, right = st.columns([1, 1.25])
+    with left:
+        with ui.panel(f"{_name(me)}: {len(s)} shots, {goals} goals from {xg:.1f} xG ({goals - xg:+.1f})",
+                      f"Every shot of the season (penalties included: {pens}); size = StatsBomb xG, stars = goals, "
+                      "colour = how the possession began.", key="sc_shots"):
+            st.plotly_chart(shot_map(s), key="sc_shots_fig")
+    with right:
+        mine = peers[peers["player_id"] == me["player_id"]]
+        if len(mine):
+            r = mine.iloc[0]
+            qv = (peers["xg_per_shot"] < r["xg_per_shot"]).mean() * 100
+            vv = (peers["shots_p90"] < r["shots_p90"]).mean() * 100
+            head = (f"{_name(me)} shoots more than {vv:.0f} % of {cl.GROUP_LABEL[me['group']]} and gets better "
+                    f"chances than {qv:.0f} %")
+        else:
+            head = f"Fewer than {MIN_SHOTS} non-penalty shots: too few to place against peers"
+        with ui.panel(head, f"{cl.GROUP_LABEL[me['group']].capitalize()} of all four leagues with ≥ 900 minutes and "
+                            f"≥ {MIN_SHOTS} non-penalty shots ({len(peers)}). Dotted lines = medians. Chance quality "
+                            "is StatsBomb xG, so it says how good the chances were, not how well they were finished.",
+                      key="sc_shotq"):
+            st.plotly_chart(shot_quality_chart(peers, me), key="sc_shotq_fig")
+
+
 def render(ctx):
     if not cl.ready():
         ui.page_header("Scout · four leagues", "Who adds the most threat, and who plays like the player you need?")
@@ -330,6 +405,7 @@ def render(ctx):
                 st.caption("No positively valued actions for this player.")
 
     form_section(me, allp)
+    shot_section(me, allp)
 
     a, b = st.columns([1.25, 1])
     with a:

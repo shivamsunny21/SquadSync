@@ -45,6 +45,14 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 * Toggle **Same role only** to keep wingers for a winger (not any attacker).
 * Download the shortlist as CSV.
 
+## 4b. Opposition report — *Four leagues → Opposition report* (1 min)
+* Pick a team (e.g. Leicester City): table position from official scores, xG story match by match, where
+  they shoot from and where they let opponents shoot (colour = corner / free kick, counter, open play).
+* **Game state:** in the same match, a team that falls behind takes about 13 points more of the threat
+  (+12.8 [11.8, 13.7]) — the leading side sits deeper. Arsenal barely change (62 % behind vs 64 % level):
+  they dominate anyway. Observational, not causal.
+* Download the one-page report (Markdown).
+
 ## 5. League DNA (1 min)
 * 80 teams on one style map (two principal components, 53 % + 12 % of variance).
 * Leagues differ most on PPDA (a pressing proxy). xT difference vs points: r = 0.80 — a correlation,
@@ -58,6 +66,7 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 | Why 2015/16? | It is the only recent season with full open data for four big leagues (StatsBomb Open Data, non-commercial licence). |
 | How do you know the similarity is not random? | The re-identification test: same player, different matches, found at rank 1 in 39 % of cases among 1,198 (chance 0.08 %), with a bootstrap 95 % CI of [36.3, 42.5]. |
 | How well does the role model work? | 83.5 % accuracy, 8 outfield roles, players held out in cross-validation (5-fold GroupKFold). Location alone gives 81.5 %, so the gain is small (+2.0 points, CI [0.0, 3.9]); macro-F1 improves clearly (+0.08 [0.04, 0.11]). Wide and attacking midfielders are hardest. |
+| Is the game-state effect causal? | No. It is an association in observational data. Comparing the same team in the same match removes opponent strength, but level minutes come earlier in matches, so the minute is still mixed in. |
 | Doesn't team context inflate that? | Partly. Most players stay at one club for both halves, so the team's system is part of the fingerprint. Across leagues (19 players who moved in January) the median rank is 9 of ~447 — far above chance but much weaker. |
 | Why does xT not beat distance to goal? | Because as a pure location score both mostly measure closeness to goal. We report that instead of hiding it; xT is used for valuing moves (end minus start), where distance alone has no notion of "progress". |
 | What does "team style similarity" in recruitment prove? | Nothing yet — it is labelled as a hypothesis. We checked it on the 19 players who changed league in January: Spearman 0.15, 95 % CI [−0.36, 0.61] — inconclusive. A real test needs many observed transfers. |

@@ -190,8 +190,12 @@ def vertical_half_pitch(height=520, title=None):
                                  hoverinfo="skip", showlegend=False))
     fig.add_trace(go.Scatter(x=[40], y=[108], mode="markers", marker=dict(color=LINE, size=4),
                              hoverinfo="skip", showlegend=False))
-    fig.update_xaxes(range=[-2, 82], visible=False, fixedrange=True)
-    fig.update_yaxes(range=[58, 123], visible=False, fixedrange=True, scaleanchor="x", scaleratio=1)
+    # constrain="domain": keep the pitch's ranges and shrink the drawing area to the 1:1 aspect. With the default
+    # ("range") Plotly widened both ranges when the chart first rendered in a narrow container (2026-12-15), which
+    # drew the half pitch at a third of its size.
+    fig.update_xaxes(range=[-2, 82], visible=False, fixedrange=True, constrain="domain")
+    fig.update_yaxes(range=[58, 123], visible=False, fixedrange=True, scaleanchor="x", scaleratio=1,
+                     constrain="domain")
     fig.update_layout(
         height=height, plot_bgcolor=PITCH_BG, paper_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=8, r=8, t=44 if title else 8, b=8), font=dict(family=FONT, color=INK),

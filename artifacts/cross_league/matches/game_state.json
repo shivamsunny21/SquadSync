@@ -1,0 +1,170 @@
+{
+  "matches": 1517,
+  "states": [
+    "trailing",
+    "level",
+    "leading"
+  ],
+  "min_state_minutes": 90,
+  "bootstrap": "1000 resamples of teams, seed 42",
+  "pooled": {
+    "trailing": {
+      "minutes": 37383,
+      "share": 0.5304175019264221,
+      "xg_for_p90": 1.0853833442763297,
+      "shots_for_p90": 12.404702672337695
+    },
+    "level": {
+      "minutes": 70511,
+      "share": 0.5,
+      "xg_for_p90": 0.9712770394978265,
+      "shots_for_p90": 11.220164229694658
+    },
+    "leading": {
+      "minutes": 37383,
+      "share": 0.4695824384689331,
+      "xg_for_p90": 1.592900758569863,
+      "shots_for_p90": 12.039964689832278
+    }
+  },
+  "pooled_second_half": {
+    "trailing": {
+      "minutes": 25444,
+      "share": 0.5396818518638611,
+      "xg_for_p90": 1.1515351052428449,
+      "shots_for_p90": 13.083770559452928
+    },
+    "level": {
+      "minutes": 24496,
+      "share": 0.5,
+      "xg_for_p90": 1.1153415976436523,
+      "shots_for_p90": 12.48448726322665
+    },
+    "leading": {
+      "minutes": 25444,
+      "share": 0.4603181779384613,
+      "xg_for_p90": 1.5050988876755658,
+      "shots_for_p90": 11.670695042150562
+    }
+  },
+  "within_team_all_minutes": {
+    "trailing_vs_leading": {
+      "n_teams": 80,
+      "share_diff": 0.10732825100421906,
+      "share_diff_ci95": [
+        0.09293664172291756,
+        0.12137461081147194
+      ],
+      "teams_with_higher_share": 78,
+      "xg_for_p90_diff": -0.36263447975220847,
+      "xg_for_p90_diff_ci95": [
+        -0.4292997719971002,
+        -0.29816104646832037
+      ]
+    },
+    "trailing_vs_level": {
+      "n_teams": 80,
+      "share_diff": 0.04519427940249443,
+      "share_diff_ci95": [
+        0.03251262884587049,
+        0.058290459215641015
+      ],
+      "teams_with_higher_share": 63,
+      "xg_for_p90_diff": 0.15564919600816918,
+      "xg_for_p90_diff_ci95": [
+        0.11310088479867425,
+        0.2067720865533709
+      ]
+    },
+    "level_vs_leading": {
+      "n_teams": 80,
+      "share_diff": 0.06213395670056343,
+      "share_diff_ci95": [
+        0.05217835810035467,
+        0.07212777193635701
+      ],
+      "teams_with_higher_share": 72,
+      "xg_for_p90_diff": -0.5182836757603777,
+      "xg_for_p90_diff_ci95": [
+        -0.5833402975522902,
+        -0.4496780170002627
+      ]
+    }
+  },
+  "within_team_second_half": {
+    "trailing_vs_leading": {
+      "n_teams": 79,
+      "share_diff": 0.12759660184383392,
+      "share_diff_ci95": [
+        0.11229901667684317,
+        0.14293405823409558
+      ],
+      "teams_with_higher_share": 76,
+      "xg_for_p90_diff": -0.19093555969656223,
+      "xg_for_p90_diff_ci95": [
+        -0.2649466840644261,
+        -0.11734522915942741
+      ]
+    },
+    "trailing_vs_level": {
+      "n_teams": 79,
+      "share_diff": 0.05369754508137703,
+      "share_diff_ci95": [
+        0.03761155409738422,
+        0.07028470244258642
+      ],
+      "teams_with_higher_share": 58,
+      "xg_for_p90_diff": 0.07845710042166214,
+      "xg_for_p90_diff_ci95": [
+        0.006532066956456463,
+        0.1445755280693067
+      ]
+    },
+    "level_vs_leading": {
+      "n_teams": 80,
+      "share_diff": 0.0738820806145668,
+      "share_diff_ci95": [
+        0.0611691165715456,
+        0.0863641306757927
+      ],
+      "teams_with_higher_share": 73,
+      "xg_for_p90_diff": -0.2776079311455383,
+      "xg_for_p90_diff_ci95": [
+        -0.36508655326181444,
+        -0.19506354441532536
+      ]
+    }
+  },
+  "within_match": {
+    "trailing_vs_level": {
+      "n_team_matches": 1092,
+      "n_matches": 1030,
+      "min_minutes_each": 15,
+      "share_diff": 0.1280444860458374,
+      "share_diff_ci95": [
+        0.11820370745156306,
+        0.13720843950153666
+      ],
+      "xg_for_p90_diff": 0.2905542938825342,
+      "xg_for_p90_diff_ci95": [
+        0.21167479961556607,
+        0.36756911818544075
+      ]
+    },
+    "leading_vs_level": {
+      "n_team_matches": 1092,
+      "n_matches": 1030,
+      "min_minutes_each": 15,
+      "share_diff": -0.1280444711446762,
+      "share_diff_ci95": [
+        -0.1372122530814365,
+        -0.11841811616420725
+      ],
+      "xg_for_p90_diff": 0.2829616086369164,
+      "xg_for_p90_diff_ci95": [
+        0.18905543437399344,
+        0.3764214040182619
+      ]
+    }
+  }
+}

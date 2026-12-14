@@ -186,6 +186,8 @@ Demo script and likely viva questions: [`docs/DEMO.md`](docs/DEMO.md).
 | **Replace a player** — shortlist for a departing player across four leagues: player style similarity (validated) + team-style similarity (an explicit hypothesis; an exploratory check on 19 league movers is inconclusive: Spearman 0.15 [−0.36, 0.61]), percentile gaps, touch maps, CSV export | implemented and tested (team-style term: experimental) | e.g. Alexis Sánchez (Arsenal) → Neymar, Coutinho, Insigne, Pedro … |
 | **Threat network** — xT of completed open-play passes per passer → receiver pair, 80 teams | implemented and tested (descriptive) | 1.02 M passes, 43,871 pairs; strongest: Insigne → Higuaín, Deeney → Ighalo, Messi → Suárez, Özil → Giroud |
 | **Role classifier** — 8 outfield roles from the style fingerprint, players held out (GroupKFold) | implemented and tested | Accuracy 83.5 % vs location-only 81.5 % (+2.0 [0.0, 3.9], borderline) and majority 19.1 %; macro-F1 0.72 vs 0.63 (+0.081 [0.043, 0.114], reliably better). Wide / attacking midfielders are the hard roles |
+| **Game state (score effects)** — threat share and xG by leading / level / trailing, within team and within match | implemented and tested (observational) | Same match, same opponent: a team that falls behind takes +12.8 points more of the threat [11.8, 13.7]; within team +10.7 [9.3, 12.1], 78 of 80 teams. xG per 90 depends on opponent strength and the minute — reported, not interpreted as causal |
+| **Opposition report** — one page per team (80): season xG story, shot maps for / against by possession origin, game-state profile, threat network, key players, Markdown export | implemented and tested (descriptive) | League tables match the real 2015/16 tables (Leicester 81, Barcelona 91, Juventus 91; PSG 93 from 37 matches — 3 Ligue 1 fixtures unreleased) |
 | **Team style map (League DNA)** — PCA of 17 team measures, 80 teams | implemented and tested (descriptive) | Main axis 53 % of variance; xT difference vs points r = 0.80 (correlation only) |
 | **Dashboard** — new *Four leagues* section: Scout (with head-to-head and touch-zone maps) · Expected threat (with a match story: xT momentum and xG race for any of 1,517 matches) · League DNA, plus Data quality; four new Home cards | implemented and tested | Headless run of all 13 pages and 22 widget combinations; browser check at 1440 × 900; match goals reconcile with all 1,517 official scores |
 
@@ -390,6 +392,7 @@ python -m src.models.scouting.fingerprint   # style fingerprints, re-ID test, te
 python -m src.models.scouting.roles   # role classifier, player-holdout CV
 python -m src.features.match_timeline   # per-match momentum, shots and goals
 python -m src.features.pair_threat      # passer -> receiver threat network
+python -m src.features.game_state       # score effects (after match_timeline)
 python -m src.data.data_quality         # data-quality report
 python -m pytest -q tests
 ```
