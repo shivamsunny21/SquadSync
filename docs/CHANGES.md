@@ -387,3 +387,12 @@ Result: regain height vs PPDA r = -0.451 [-0.622, -0.236]
 | `app/views/overview.py` | Home: second findings strip, "What the four-league analysis found" (xT vs distance, fingerprint re-identification, score effects, season replays), read from the artifacts |
 
 Result: actual champions' share of replayed titles — Leicester City 9.3 %; Barcelona 91.1 %; Paris Saint-Germain 94.9 %; Juventus 58.4 %. Status: implemented and tested.
+
+### Phase A, thirteenth round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `app/views/match.py` | Match centre: "Download match report (Markdown)" — score, xG, result probabilities from the shots, minutes in front, goals, top 10 players by xT, every shot with how the possession began |
+
+Checked on Leicester 2–5 Arsenal (26 Sep 2015): scorers and minutes as in the event data (Vardy 13′ and 89′,
+Walcott 18′, Sánchez 33′ 57′ 81′, Giroud 90+3′). Status: implemented and tested.

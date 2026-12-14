@@ -75,6 +75,33 @@ def player_bars(pp, home):
     return style_figure(fig, 380)
 
 
+def match_md(m, xg_h, xg_a, probs, g, s, pp, lead):
+    """Plain Markdown match report (no HTML), built from the same numbers as the page."""
+    home, away = m["home_team"], m["away_team"]
+    lines = [f"# {home} {int(m['home_score'])}-{int(m['away_score'])} {away}", "",
+             f"{m['league']} 2015/16 · {m['match_date']} · source: StatsBomb Open Data (events), SquadSync.", "",
+             f"* xG: {home} {xg_h:.2f}, {away} {xg_a:.2f} (StatsBomb xG, penalties included).",
+             f"* Shots: {home} {int((s['team'] == home).sum())}, {away} {int((s['team'] == away).sum())}."]
+    if probs[0] is not None:
+        lines.append(f"* With these chances (each shot an independent chance = its xG): {home} win {probs[0] * 100:.0f} %, "
+                     f"draw {probs[1] * 100:.0f} %, {away} win {probs[2] * 100:.0f} %. A description, not a forecast.")
+    if lead:
+        lines.append(f"* Playing minutes in front: {home} {lead[home]}, {away} {lead[away]}.")
+    if len(g):
+        lines += ["", "## Goals", "", "| Minute | Team | Scorer | Type |", "|---|---|---|---|"]
+        lines += [f"| {x.clock} | {x.team} | {x.display_name} | {x.kind} |" for x in g.itertuples()]
+    if len(pp):
+        lines += ["", "## Most threat added (xT, completed open-play passes and carries)", "",
+                  "| Player | Team | Min | xT | npxG | xA |", "|---|---|---|---|---|---|"]
+        lines += [f"| {x.display_name} | {x.team} | {x.minutes:.0f} | {x.xt:.2f} | {x.npxg:.2f} | {x.xa:.2f} |"
+                  for x in pp.nlargest(10, "xt").itertuples()]
+    lines += ["", "## Shots", "", "| Playing minute | Team | Player | xG | Goal | Possession began |",
+              "|---|---|---|---|---|---|"]
+    lines += [f"| {x.elapsed:.0f} | {x.team} | {x.display_name} | {x.xg:.2f} | {'yes' if x.goal else ''} | {x.origin} |"
+              for x in s.sort_values("elapsed").itertuples()]
+    return "\n".join(lines) + "\n"
+
+
 def render(ctx):
     title, q = "Match centre", "What really happened in this match?"
     if not cl.timeline_ready():
@@ -193,6 +220,10 @@ def render(ctx):
                      .rename(columns={"team": "Team", "display_name": "Player", "xg": "xG", "goal": "Goal",
                                       "origin": "Possession began", "under_pressure": "Under pressure"}),
                      hide_index=True, column_config={"xG": st.column_config.NumberColumn(format="%.2f")})
+    st.download_button("Download match report (Markdown)",
+                       match_md(m, xg_h, xg_a, probs, g, s, pp, lead).encode("utf-8"),
+                       file_name=f"squadsync_match_{mid}.md", mime="text/markdown", icon=":material/download:",
+                       key="mc_dl")
     ui.limitation("Event data: StatsBomb xG for shots, xT for completed open-play passes and carries. The result "
                   "probabilities treat each shot as an independent chance with probability = its xG and describe "
                   "this match's chances; they are not a pre-match forecast. Time axis = playing time with stoppage "

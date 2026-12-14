@@ -763,7 +763,7 @@ not a pre-match forecast), takeaways (share of xG, how likely the actual result 
 added by a player, minutes in front from the game-state table), xT momentum and xG race (the Expected
 threat page's charts), both teams' shots on one pitch (home attacking right, away mirrored), and the 10
 players with most xT added in the match (`player_matches.parquet`; a player's team is taken from the two
-sides of that match).
+sides of that match). The page offers the same numbers as a Markdown match report.
 
 **Ball regains and set pieces** (`src/features/regains.py`, Opposition report). PROXY: where a team wins
 the ball is read from the first on-ball action (pass, carry, shot) of each open-play possession it starts
