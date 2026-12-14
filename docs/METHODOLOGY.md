@@ -635,6 +635,20 @@ are not shots). Their goals reconcile with the official score in all 1,517 match
 axis is playing time with stoppage time included, so second-half minutes run a few minutes ahead of the
 match clock; goal labels use the clock minute (e.g. 45+2').
 
+**Replace a player** (`app/views/recruit.py`): for a departing outfield player, candidates of the same
+position group from other teams are ranked by (1 − w) × fingerprint similarity + w × team-style similarity
+(cosine of the 17 League DNA measures between the candidate's current team and the buying team; w = 0.25 by
+default, adjustable 0–0.5). Only the first term is validated (re-identification, §12.3). The second is an
+explicit **hypothesis** — that a player adapts more easily to a team that plays like his old one — and is
+not tested here: the data contain only 38 mid-season moves between these leagues. The page also shows the
+percentile gaps between candidate and departing player and their touch-zone maps; shortlists download as CSV.
+
+**Threat network** (`src/features/pair_threat.py` → `pair_threat.parquet`, `player_spots.parquet`): xT added
+by completed open-play passes (StatsBomb recipient) summed per passer → receiver pair; 1,021,195 passes,
+43,871 pairs. Shown for the selected team as the 14 strongest pairs among its 12 most-used players, at
+each player's mean passing / receiving location. Descriptive: season totals grow with the minutes two
+players share and are not adjusted for them.
+
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new
 team, and age, fee, contract and injuries are not in the data.

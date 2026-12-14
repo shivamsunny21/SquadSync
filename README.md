@@ -181,6 +181,8 @@ Results reproduce within ±0.007 AUC across machines (not bit-for-bit). The audi
 | **Four full 2015/16 leagues** — Premier League, La Liga, Serie A, Ligue 1 (StatsBomb Open Data): 1,517 matches, 5.3 M events, 2,176 players, with a reconciliation report | implemented and tested | 78 of 84 data checks pass; every failure explained (3 unreleased Ligue 1 fixtures, a StatsBomb lineup quirk); one real team-name bug found and fixed |
 | **Expected threat (xT)** — 16 × 12 value-iteration grid, every completed open-play pass and carry valued | implemented and tested | Leave-one-league-out: as a *location* score xT does **not** beat distance to goal (AUC 0.728–0.748 vs 0.730–0.749, paired CI slightly negative); grids transfer between leagues (r ≥ 0.997); player xT per 90 is a stable trait (split-half ρ 0.81) |
 | **Style fingerprints + look-alikes** across four leagues | implemented and tested | Re-identification autumn → spring among 1,198 players: top-1 39.2 % [36.3, 42.5], top-5 65.7 % (chance 0.08 %); volume alone 10.2 %. Players who changed league: median rank 9 of ~447 (small sample) |
+| **Replace a player** — shortlist for a departing player across four leagues: player style similarity (validated) + team-style similarity (an explicit, untested hypothesis), percentile gaps, touch maps, CSV export | implemented and tested (team-style term: experimental) | e.g. Alexis Sánchez (Arsenal) → Neymar, Coutinho, Insigne, Pedro … |
+| **Threat network** — xT of completed open-play passes per passer → receiver pair, 80 teams | implemented and tested (descriptive) | 1.02 M passes, 43,871 pairs; strongest: Insigne → Higuaín, Deeney → Ighalo, Messi → Suárez, Özil → Giroud |
 | **Team style map (League DNA)** — PCA of 17 team measures, 80 teams | implemented and tested (descriptive) | Main axis 53 % of variance; xT difference vs points r = 0.80 (correlation only) |
 | **Dashboard** — new *Four leagues* section: Scout (with head-to-head and touch-zone maps) · Expected threat (with a match story: xT momentum and xG race for any of 1,517 matches) · League DNA, plus Data quality; four new Home cards | implemented and tested | Headless run of all 13 pages and 22 widget combinations; browser check at 1440 × 900; match goals reconcile with all 1,517 official scores |
 
@@ -383,6 +385,7 @@ python -m src.features.actions          # four-league actions (Phase A)
 python -m src.models.value.xt           # expected threat + player ratings
 python -m src.models.scouting.fingerprint   # style fingerprints, re-ID test, team style
 python -m src.features.match_timeline   # per-match momentum, shots and goals
+python -m src.features.pair_threat      # passer -> receiver threat network
 python -m src.data.data_quality         # data-quality report
 python -m pytest -q tests
 ```

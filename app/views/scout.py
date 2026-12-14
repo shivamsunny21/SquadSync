@@ -196,6 +196,21 @@ def render(ctx):
                   "completed open-play passes and carries); up = more shooting and chance quality (npxG + xA). "
                   "Dotted lines = medians; ringed = selected player.", key="sc_land"):
         st.plotly_chart(landscape(df, me), key="sc_land_fig")
+        with ui.details(f"Full ranking of the {len(df):,} filtered {cl.GROUP_LABEL[group]} (sortable, CSV download)"):
+            rank = df.sort_values("xt_p90", ascending=False)[[
+                "display_name", "team", "league", "position", "country", "minutes", "xt_p90", "xt_pass_p90",
+                "xt_carry_p90", "npxg_p90", "xa_p90", "prog_passes_p90", "prog_carries_p90", "box_entries_p90",
+                "pressures_p90", "interceptions_p90"]].rename(columns={
+                    "display_name": "Player", "team": "Team", "league": "League", "position": "Position",
+                    "country": "Country", "minutes": "Minutes", "xt_p90": "xT/90", "xt_pass_p90": "xT pass/90",
+                    "xt_carry_p90": "xT carry/90", "npxg_p90": "npxG/90", "xa_p90": "xA/90",
+                    "prog_passes_p90": "Prog passes/90", "prog_carries_p90": "Prog carries/90",
+                    "box_entries_p90": "Box entries/90", "pressures_p90": "Pressures/90",
+                    "interceptions_p90": "Interceptions/90"})
+            st.dataframe(rank.round(3), hide_index=True, height=360)
+            st.download_button("Download CSV", rank.round(4).to_csv(index=False).encode("utf-8"),
+                               file_name=f"squadsync_scout_{group.lower()}_2015_16.csv", mime="text/csv",
+                               icon=":material/download:", key="sc_dl")
 
     left, right = st.columns([1, 1.15])
     with left:

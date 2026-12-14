@@ -202,6 +202,58 @@ def match_story(team):
         st.plotly_chart(xg_race(s, g, m, home, away), key="xt_race_fig")
 
 
+N_NODES, N_EDGES = 12, 14
+
+
+def threat_network(team, league_key):
+    pt, sp = cl.pair_threat(), cl.player_spots()
+    nodes = sp[(sp["team"] == team) & (sp["league_key"] == league_key)].nlargest(N_NODES, "minutes")
+    ids = set(nodes["player_id"])
+    pos = nodes.set_index("player_id")
+    e = pt[(pt["team"] == team) & (pt["league_key"] == league_key) & pt["passer_id"].isin(ids)
+           & pt["receiver_id"].isin(ids)].nlargest(N_EDGES, "xt")
+    fig = pitch_figure(height=470)
+    if e.empty:
+        return fig, e, pos
+    wmax = float(e["xt"].max())
+    for r in e.itertuples():
+        a, b = pos.loc[r.passer_id], pos.loc[r.receiver_id]
+        dx, dy = b["x"] - a["x"], b["y"] - a["y"]
+        n = max(np.hypot(dx, dy), 1e-6)
+        ox, oy = -dy / n * 1.1, dx / n * 1.1          # offset so A->B and B->A do not overlap
+        x0, y0, x1, y1 = a["x"] + ox, a["y"] + oy, b["x"] + ox - dx / n * 3.2, b["y"] + oy - dy / n * 3.2
+        w = 1.5 + 7 * r.xt / wmax
+        fig.add_trace(go.Scatter(x=[x0, x1], y=[y0, y1], mode="lines", line=dict(color=rgba(BLUE, 0.35 + 0.5 * r.xt / wmax),
+                                 width=w), hoverinfo="skip", showlegend=False))
+        ang = float(np.degrees(np.arctan2(dx, -dy)))
+        fig.add_trace(go.Scatter(
+            x=[x1], y=[y1], mode="markers", showlegend=False,
+            marker=dict(symbol="arrow", angle=ang, size=7 + 6 * r.xt / wmax, color=rgba(BLUE, 0.9)),
+            hovertemplate=f"{ui.esc(a['display_name'])} → {ui.esc(b['display_name'])}<br>{r.xt:.2f} xT from "
+                          f"{r.passes} passes<extra></extra>"))
+    smax = max(float(nodes["xt"].max()), 1e-6)
+    fig.add_trace(go.Scatter(
+        x=nodes["x"], y=nodes["y"], mode="markers", showlegend=False,
+        marker=dict(size=14 + 22 * nodes["xt"].clip(lower=0) / smax, color=ORANGE,
+                    line=dict(color="#0e1117", width=2)),
+        customdata=np.stack([nodes["display_name"], nodes["xt"], nodes["minutes"]], axis=1),
+        hovertemplate="<b>%{customdata[0]}</b><br>xT added %{customdata[1]:.2f} (season)<br>%{customdata[2]:.0f} "
+                      "min<extra></extra>"))
+    # labels: try below, above, right, left of each dot; skip a label that would overlap one already placed
+    placed = []
+    for n in nodes.sort_values("xt", ascending=False).itertuples():
+        for ox, oy, xa, ya in [(0, 4.6, "center", "top"), (0, -4.6, "center", "bottom"), (3.2, 0, "left", "middle"),
+                               (-3.2, 0, "right", "middle")]:
+            lx, ly = n.x + ox, n.y + oy
+            cx = lx + (5.5 if xa == "left" else -5.5 if xa == "right" else 0)
+            if all(abs(cx - px) > 10 or abs(ly - py) > 3.6 for px, py in placed):
+                placed.append((cx, ly))
+                fig.add_annotation(x=lx, y=ly, text=ui.esc(n.display_name.split()[-1]), showarrow=False, xanchor=xa,
+                                   yanchor=ya, font=dict(color=INK, size=11))
+                break
+    return fig, e, pos
+
+
 def render(ctx):
     title, q = "Expected threat (xT)", "Where is the ball dangerous — and who moves it there?"
     if not cl.ready():
@@ -281,6 +333,30 @@ def render(ctx):
                   "All 80 teams. Right = create more threat per match, up = concede less. Dotted lines = averages.",
                   key="xt_teams"):
         st.plotly_chart(teams_scatter(prof, team), key="xt_teams_fig")
+
+    if cl.pair_threat() is not None:
+        fig, e, pos = threat_network(team, me["league_key"])
+        if len(e):
+            top_e = e.iloc[0]
+            p_a, p_b = pos.loc[top_e["passer_id"], "display_name"], pos.loc[top_e["receiver_id"], "display_name"]
+            n1, n2 = st.columns([1.6, 1])
+            with n1:
+                with ui.panel(f"{ui.esc(team)}'s most dangerous connection: {ui.esc(p_a)} → {ui.esc(p_b)}",
+                              f"Threat network: the {len(e)} passer → receiver pairs whose completed open-play passes "
+                              f"added the most xT over the season, among the {N_NODES} players with the most minutes. "
+                              "Dots at each player's average passing / receiving spot; size = his own xT added. "
+                              "Attacking left → right.", key="xt_net"):
+                    st.plotly_chart(fig, key="xt_net_fig")
+            with n2:
+                with ui.panel("Top connections", "Season totals: they grow with the minutes two players share.",
+                              key="xt_net_tbl"):
+                    tbl = e.assign(Passer=e["passer_id"].map(pos["display_name"]),
+                                   Receiver=e["receiver_id"].map(pos["display_name"]),
+                                   per=e["xt"] / e["passes"])[["Passer", "Receiver", "passes", "xt", "per"]]
+                    st.dataframe(tbl.rename(columns={"passes": "Passes", "xt": "xT", "per": "xT / pass"}),
+                                 hide_index=True, height=470, column_config={
+                                     "xT": st.column_config.NumberColumn(format="%.2f"),
+                                     "xT / pass": st.column_config.NumberColumn(format="%.3f")})
 
     a, b = st.columns(2)
     with a:

@@ -270,3 +270,20 @@ Status: implemented and tested — 38 unit tests; headless run of all 13 pages a
 of the new pages (league / group / minutes filters, other-leagues toggle, every grid source, every 9th
 team, every 6th match of a team, every 7th team on League DNA, Fan mode); browser check of the new
 sections at 1440 × 900.
+
+### Phase A, third round (2026-12-14)
+
+| File | Change |
+|---|---|
+| `app/views/recruit.py` *(new)* | *Replace a player*: shortlist, fit map (player similarity vs team-style similarity), percentile gaps, touch-zone maps, CSV download |
+| `src/features/pair_threat.py` *(new)* | xT per passer → receiver pair and mean player locations → `artifacts/cross_league/value/pair_threat.parquet`, `player_spots.parquet` (0.7 MB) |
+| `app/views/threat.py` | Threat network of the selected team with a top-connections table; labels placed without overlap |
+| `app/views/scout.py` | Full ranking table of the filtered players with CSV download |
+| `app/cross_league.py` | `team_similarity`, readers for the pair tables |
+| `app/streamlit_app.py` | Registers *Replace a player*; the dataset-independent pages are listed in one set |
+| `tests/test_core.py` | Pair-threat pass filter (39 tests pass) |
+
+Status: implemented and tested — 39 unit tests; headless run of all 14 pages and 29 widget combinations
+(adds: every 8th buying team, every departing Arsenal player, single-league search, minutes and weight
+extremes, last shortlisted candidate, Fan mode); browser check of the new page and the threat network at
+1440 × 900.

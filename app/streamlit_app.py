@@ -57,7 +57,7 @@ if os.environ.get("SQUADSYNC_DATASET") != wanted or getattr(sys.modules.get("src
 import data_access as da  # noqa: E402
 import ui  # noqa: E402
 from views import (chemistry, compatibility, current_season, data_quality, formation, league_dna,  # noqa: E402
-                   overview, player_profile, replication, scout, team_style, threat, xg)
+                   overview, player_profile, recruit, replication, scout, team_style, threat, xg)
 
 ui.inject_css()
 ASSETS = ROOT / "app" / "assets"
@@ -97,6 +97,7 @@ pages = {
     ],
     "Four leagues · 2015/16": [
         page(scout.render, "Scout", ":material/person_search:", "scout"),
+        page(recruit.render, "Replace a player", ":material/swap_horiz:", "recruit"),
         page(threat.render, "Expected threat (xT)", ":material/bolt:", "threat"),
         page(league_dna.render, "League DNA", ":material/scatter_plot:", "league-dna"),
     ],
@@ -114,7 +115,9 @@ with st.sidebar:
     else:
         ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
-if missing and nav.url_path not in ("league", "replication", "scout", "threat", "league-dna", "data-quality"):
+# pages that do not read the selected event dataset (results data, or the four-league artifacts)
+INDEPENDENT = {"league", "replication", "scout", "recruit", "threat", "league-dna", "data-quality"}
+if missing and nav.url_path not in INDEPENDENT:
     ui.hero("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
                            "(README → Reproduce), or switch dataset.")
     st.stop()

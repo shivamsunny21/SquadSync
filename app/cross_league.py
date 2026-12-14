@@ -156,3 +156,28 @@ def timeline(name):
         df["league"] = df["league_key"].map(LEAGUE_NAMES)
         df = df.sort_values("match_date").reset_index(drop=True)
     return df
+
+
+@st.cache_data(show_spinner=False)
+def team_similarity(league_key, team):
+    """Cosine similarity of every team's season style (the 17 League DNA measures) to one team."""
+    ts = team_style()
+    feats = list(team_pca()["labels"])
+    z = ((ts[feats] - ts[feats].mean()) / ts[feats].std()).to_numpy(float)
+    z = z / np.clip(np.linalg.norm(z, axis=1, keepdims=True), 1e-12, None)
+    me = np.flatnonzero(((ts["league_key"] == league_key) & (ts["team"] == team)).to_numpy())
+    if not len(me):
+        return pd.DataFrame(columns=["league_key", "team", "team_sim"])
+    return ts[["league_key", "team"]].assign(team_sim=z @ z[me[0]])
+
+
+@st.cache_data(show_spinner=False)
+def pair_threat():
+    p = VALUE / "pair_threat.parquet"
+    return pd.read_parquet(p) if p.exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def player_spots():
+    p = VALUE / "player_spots.parquet"
+    return pd.read_parquet(p) if p.exists() else None

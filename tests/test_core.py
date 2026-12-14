@@ -507,3 +507,20 @@ def test_match_timeline_goals_reconcile_with_official_scores():
     away = [n.get((m, t), 0) for m, t in zip(meta["match_id"], meta["away_team"])]
     assert home == meta["home_score"].tolist() and away == meta["away_score"].tolist()
     assert (meta["half_time"] > 40).all() and (meta["total"] > meta["half_time"] + 40).all()
+
+
+def test_pair_threat_keeps_only_completed_open_play_passes_with_a_receiver():
+    from src.features.pair_threat import match_passes
+
+    def ev(i, **kw):
+        base = {"type": {"name": "Pass"}, "period": 1, "location": [50.0, 40.0], "team": {"name": "A"},
+                "player": {"id": 1, "name": "P1"}}
+        base["pass"] = {"recipient": {"id": 2, "name": "P2"}, "end_location": [80.0, 40.0], **kw.pop("p", {})}
+        return {**base, **kw}
+    events = [ev(0),                                                        # kept
+              ev(1, p={"outcome": {"name": "Incomplete"}}),                 # failed
+              ev(2, p={"type": {"name": "Corner"}}),                        # set piece
+              ev(3, p={"recipient": None}),                                 # no receiver
+              ev(4, period=5)]                                              # shoot-out period
+    rows = match_passes(events)
+    assert rows == [("A", 1, "P1", 2, "P2", 50.0, 40.0, 80.0, 40.0)]

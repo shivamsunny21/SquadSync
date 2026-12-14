@@ -110,6 +110,10 @@ python -m src.models.scouting.fingerprint
 python -m src.features.match_timeline
 ```
 
+```powershell
+python -m src.features.pair_threat
+```
+
 Go back to the default dataset in the same window:
 
 ```powershell
