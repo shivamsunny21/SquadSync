@@ -318,3 +318,13 @@ notes checked to appear in Fan mode and not in Analyst mode; browser check of th
 | `app/views/scout.py` | Role panel next to the form chart: out-of-fold role probabilities and the model evidence |
 | `docs/METHODOLOGY.md` §12.3, `README.md`, `docs/DATA.md`, `docs/ROADMAP.md` | Role results and commands |
 | `tests/test_core.py` | Role metric test (41 pass) |
+
+### Phase A, seventh round (2026-12-14)
+
+| File | Change |
+|---|---|
+| `app/views/recruit.py` | *Same role only* toggle: keep candidates listed in the departing player's role (wing-backs = full-backs), not just the same position group |
+| `docs/DEMO.md` | Role classifier results and the new toggle in the click path and the examiner questions |
+
+Status: implemented and tested — 41 unit tests; headless run of all 14 pages; 32 widget combinations including
+the toggle for every departing Arsenal player, every 5th buying team and an empty result; browser check.

@@ -33,12 +33,16 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 * Pick a player; show percentile bars, his 30 most dangerous actions on the pitch, the form chart.
 * **Why trust the look-alikes:** the fingerprint from autumn finds the same player in spring 39 % of the
   time at rank 1 among 1,198 players (chance: 0.08 %), 66 % in the top 5. Volume alone manages 10 %.
+* Next to the form chart: **role probabilities** (Neymar: winger 99 %). A model that never saw the player reads
+  his role from the fingerprint: 83.5 % accuracy over 8 roles, vs 81.5 % from location alone — most of a role
+  is *where* you are; the fingerprint helps mainly on the small roles (macro-F1 0.72 vs 0.63).
 * Compare with any player: radar, biggest gaps, and where each has the ball (zone maps with overlap).
 
 ## 4. Recruitment — *Four leagues → Replace a player* (1.5 min)
 * Arsenal, Alexis Sánchez leaving → Neymar, Coutinho, Insigne, Pedro …
 * Explain the slider: player style similarity is validated; "comes from a team that plays like ours" is
   an explicit hypothesis (tag *Hypothetical*), not tested — only 38 mid-season moves in the data.
+* Toggle **Same role only** to keep wingers for a winger (not any attacker).
 * Download the shortlist as CSV.
 
 ## 5. League DNA (1 min)
@@ -53,6 +57,7 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 | Is this tracking data? | No. StatsBomb event data: where the ball was and what happened. No off-ball runs; positions on our maps are where a player had the ball. |
 | Why 2015/16? | It is the only recent season with full open data for four big leagues (StatsBomb Open Data, non-commercial licence). |
 | How do you know the similarity is not random? | The re-identification test: same player, different matches, found at rank 1 in 39 % of cases among 1,198 (chance 0.08 %), with a bootstrap 95 % CI of [36.3, 42.5]. |
+| How well does the role model work? | 83.5 % accuracy, 8 outfield roles, players held out in cross-validation (5-fold GroupKFold). Location alone gives 81.5 %, so the gain is small (+2.0 points, CI [0.0, 3.9]); macro-F1 improves clearly (+0.08 [0.04, 0.11]). Wide and attacking midfielders are hardest. |
 | Doesn't team context inflate that? | Partly. Most players stay at one club for both halves, so the team's system is part of the fingerprint. Across leagues (19 players who moved in January) the median rank is 9 of ~447 — far above chance but much weaker. |
 | Why does xT not beat distance to goal? | Because as a pure location score both mostly measure closeness to goal. We report that instead of hiding it; xT is used for valuing moves (end minus start), where distance alone has no notion of "progress". |
 | What does "team style similarity" in recruitment prove? | Nothing yet — it is labelled as a hypothesis. We checked it on the 19 players who changed league in January: Spearman 0.15, 95 % CI [−0.36, 0.61] — inconclusive. A real test needs many observed transfers. |

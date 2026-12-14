@@ -51,6 +51,11 @@ def gap_bars(cand, leaving):
     return style_figure(fig, 420), sum(r[1] > 0 for r in rows), len(rows)
 
 
+
+def _role(position):
+    """Listed position as a role of the role classifier (wing-backs merged into full-backs)."""
+    return "FB" if position == "WB" else position
+
 def render(ctx):
     title, q = "Replace a player", "Who could replace a departing player — and who comes from a team that plays like yours?"
     if not cl.ready():
@@ -78,18 +83,26 @@ def render(ctx):
         names = squad["label"].tolist()
         leaving_label = c2.selectbox("Player leaving", names, key=f"rc_leaving_{team}",
                                      help="Outfield players with ≥ 900 minutes, ranked by xT added per 90.")
-        c3, c4, c5 = st.columns([2.2, 1.2, 1.2])
+        c3, c4, c5, c6 = st.columns([2.0, 1.1, 1.1, 0.9])
         leagues = c3.multiselect("Search in", cl.LEAGUES, default=cl.LEAGUES, key="rc_leagues")
         min_min = c4.slider("Minimum minutes", 900, 3000, 1200, 100, key="rc_min")
         weight = c5.slider("Weight on team style", 0.0, 0.5, 0.25, 0.05, key="rc_w",
                            help="0 = rank purely by player similarity. Team style is a hypothesis about easier "
                                 "adaptation, not a tested predictor.")
+        same_role = c6.toggle("Same role only", key="rc_role",
+                              help="Only players listed in the same role as the departing player (e.g. defensive "
+                                   "midfielder rather than any midfielder). Wing-backs count as full-backs.")
     leaving = allp[allp["label"] == leaving_label].iloc[0]
     idx = int(allp.index[allp["label"] == leaving_label][0])
     sims = cl.similar(allp, idx, n=len(allp), same_group=True, exclude_team=True)
     tsim = cl.team_similarity(leaving["league_key"], team)
     c = sims.merge(tsim, on=["league_key", "team"], how="left")
     c = c[c["league"].isin(leagues or cl.LEAGUES) & (c["minutes"] >= min_min)]
+    role = _role(leaving["position"])
+    rj = cl.roles()
+    role_name = rj["role_labels"].get(role, role) if rj else role
+    if same_role:
+        c = c[c["position"].map(_role) == role]
     if c.empty:
         st.info("No candidates match these filters.")
         return
@@ -119,7 +132,8 @@ def render(ctx):
     with a:
         with ui.panel(f"Shortlist to replace {ui.esc(leaving['display_name'])}",
                       f"Ranked by {1 - weight:.2f} × player similarity + {weight:.2f} × team-style similarity "
-                      f"(same position group, other teams, ≥ {min_min:,} minutes).", key="rc_list"):
+                      f"({'same role: ' + role_name if same_role else 'same position group'}, other teams, "
+                      f"≥ {min_min:,} minutes).", key="rc_list"):
             view = short[["display_name", "team", "league", "position", "minutes", "similarity", "team_sim",
                           "xt_p90", "end_product_p90"]].rename(columns={
                 "display_name": "Player", "team": "Team", "league": "League", "position": "Pos", "minutes": "Min",
