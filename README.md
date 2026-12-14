@@ -407,6 +407,12 @@ python -m src.data.data_quality         # data-quality report
 python -m pytest -q tests
 ```
 
+The Phase A part in one command (after the four league datasets exist; `--dry-run` only prints the steps):
+
+```powershell
+python run_pipeline.py --four-leagues
+```
+
 Premier League 2015/16 (Windows PowerShell; build its tables first as in [`docs/DATA.md`](docs/DATA.md) §3, then retrain on it):
 
 ```powershell

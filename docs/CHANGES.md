@@ -396,3 +396,13 @@ Result: actual champions' share of replayed titles — Leicester City 9.3 %; Bar
 
 Checked on Leicester 2–5 Arsenal (26 Sep 2015): scorers and minutes as in the event data (Vardy 13′ and 89′,
 Walcott 18′, Sánchez 33′ 57′ 81′, Giroud 90+3′). Status: implemented and tested.
+
+### Phase A, fourteenth round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `run_pipeline.py` | `--four-leagues` runs the twelve Phase A analysis steps in dependency order, then the tests; `--dry-run` prints the steps without running them |
+| `README.md`, `docs/DATA.md` | The one-command rebuild |
+
+Checked with `--dry-run` (both modes) and that every listed module exists; the full rebuild was not re-run
+(all artifacts are current). Status: implemented, dry-run tested.

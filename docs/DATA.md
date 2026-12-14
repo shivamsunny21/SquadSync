@@ -119,6 +119,12 @@ python -m src.features.regains
 python -m src.models.value.season_sim
 ```
 
+All of the above (data quality to season replays, then the tests) in dependency order:
+
+```powershell
+python run_pipeline.py --four-leagues
+```
+
 ```powershell
 python -m src.features.pair_threat
 ```
