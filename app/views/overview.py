@@ -169,6 +169,40 @@ def _model_findings():
     return items
 
 
+def _league_findings():
+    """'What the four-league analysis found', computed from the cross-league artifacts."""
+    if not cl.ready():
+        return []
+    items = []
+    loo = cl.validation().get("leave_one_league_out", {})
+    cis = [v["shot"]["diff_xt_other_vs_distance_ci95"] for v in loo.values() if "shot" in v]
+    if cis:
+        better = sum(lo > 0 for lo, hi in cis)
+        aucs = [v["shot"]["auc_xt_other_leagues"] for v in loo.values()]
+        dist = [v["shot"]["auc_distance_to_goal"] for v in loo.values()]
+        items.append(("Expected threat (xT)", "No better than distance to goal" if better == 0 else
+                      f"Beats distance to goal in {better} of {len(cis)} leagues",
+                      f"Ranking whether a possession produces a shot (grid fitted on the other three leagues): AUC "
+                      f"{min(aucs):.3f}–{max(aucs):.3f} vs {min(dist):.3f}–{max(dist):.3f} for distance alone."))
+    rid = cl.reid()["feature_sets"]["full"]["all_candidates"]
+    items.append(("Style fingerprints", f"{rid['top1'] * 100:.0f} % re-identified",
+                  f"A player's first half of the season finds his own second half among {rid['n_candidates']:,} "
+                  f"candidates (chance {rid['chance_top1'] * 100:.2f} %)."))
+    gs = cl.game_state()
+    if gs:
+        w = gs["within_match"]["trailing_vs_level"]
+        items.append(("Score effects", f"Trailing teams: {w['share_diff'] * 100:+.1f} pts of threat share",
+                      f"Same team, same match, behind vs level [{w['share_diff_ci95'][0] * 100:.1f}, "
+                      f"{w['share_diff_ci95'][1] * 100:.1f}]; observational, not causal."))
+    _, tt, sj = cl.season_sim()
+    if sj:
+        e = sj["leagues"]["epl_2015_16"]
+        items.append(("Season replays", f"{ui.esc(e['champion'])} win {e['champion_p_title'] * 100:.0f} % of titles",
+                      f"Premier League replayed {sj['n_sim']:,} times from its shots' xG; "
+                      f"{ui.esc(e['most_likely_champion'])} {e['its_p_title'] * 100:.0f} %. Chances, not a forecast."))
+    return items
+
+
 def _module_card(ctx, url, icon, title, text, tag_keys, headline):
     with st.container(border=True, key=f"mod_{url.replace('-', '_')}", height="stretch"):
         st.markdown(f":material/{icon}: **{title}**")
@@ -238,6 +272,7 @@ def render(ctx):
                       f"{ui.esc(da.PRIMARY_TEAM)}.")
 
     ui.takeaways(_model_findings(), title="What the models found")
+    ui.takeaways(_league_findings(), title="What the four-league analysis found")
 
     ui.section("Explore the modules")
     heads = _headlines(n_teams)

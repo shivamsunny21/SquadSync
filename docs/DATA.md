@@ -116,6 +116,7 @@ python -m src.features.game_state
 python -m src.models.value.expected_points
 python -m src.models.scouting.embedding
 python -m src.features.regains
+python -m src.models.value.season_sim
 ```
 
 ```powershell

@@ -746,6 +746,17 @@ touch heights 27.7 vs 50.0 (centre-backs, n = 109 / 153) and
 15.0 vs 65.0 (full-backs, 133 / 121) on an 80-wide pitch: the fingerprint
 separates left- from right-sided defenders.
 
+**Season replays** (`src/models/value/season_sim.py`, Expected points page): every match of each league is
+replayed 10,000 times, each team's goals drawn from the exact distribution of its shots (the xPts
+model), and each replayed season is ranked by points, goal difference, goals scored (the Premier League and
+Ligue 1 rule; La Liga and Serie A use head-to-head first, so their positions are a simplification). Check:
+mean simulated points equal xPts for every team within 0.22 points (asserted).
+Share of replays won by the actual champion: Leicester City 9.3 %; Barcelona 91.1 %; Paris Saint-Germain 94.9 %; Juventus 58.4 %. Leicester reached their 81 points in
+1.6 % of replays (mean 66.2, 90 % between
+55 and 77); Arsenal won the most replayed titles
+(44.2 %). This describes the chances created and conceded; it is not a
+forecast, and finishing or goalkeeping skill (which would make the gap real) is not separated from luck.
+
 **Match centre** (`app/views/match.py`): any of the 1,517 matches — score with each side's xG, the
 probability of each result given the match's own shots (the xPts model above: a description of the chances,
 not a pre-match forecast), takeaways (share of xG, how likely the actual result was, biggest chance, most xT

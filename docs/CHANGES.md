@@ -376,3 +376,14 @@ new page (every league, all teams, every 40th Premier League match, a small team
 
 Result: regain height vs PPDA r = -0.451 [-0.622, -0.236]
 (80 teams). Status: implemented and tested (proxy, labelled as such on the page).
+
+### Phase A, twelfth round (2026-12-15)
+
+| File | Change |
+|---|---|
+| `src/models/value/season_sim.py` *(new, module in round 11)* | 10,000 replays per league from the shots' xG; position probabilities, title / top-four / bottom-three shares, points interval |
+| `app/views/xpts.py` | Replay heatmap (team × final position, actual finish marked) and a per-team caption |
+| `app/cross_league.py` | `season_sim()` loader |
+| `app/views/overview.py` | Home: second findings strip, "What the four-league analysis found" (xT vs distance, fingerprint re-identification, score effects, season replays), read from the artifacts |
+
+Result: actual champions' share of replayed titles — Leicester City 9.3 %; Barcelona 91.1 %; Paris Saint-Germain 94.9 %; Juventus 58.4 %. Status: implemented and tested.

@@ -301,3 +301,12 @@ def regains():
 @st.cache_data(show_spinner=False)
 def _cached_csv(path, mtime):
     return pd.read_csv(path)
+
+
+def season_sim():
+    """(position probabilities, per-team summary, json) from src.models.value.season_sim, or Nones."""
+    z, t, j = VALUE / "season_sim.parquet", VALUE / "season_sim_teams.csv", VALUE / "season_sim.json"
+    if not (z.exists() and t.exists() and j.exists()):
+        return None, None, None
+    return (_cached_parquet(str(z), z.stat().st_mtime), _cached_csv(str(t), t.stat().st_mtime),
+            _cached_json(str(j), j.stat().st_mtime))

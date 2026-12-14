@@ -9,7 +9,7 @@ import streamlit as st
 import cross_league as cl
 import ui
 from src.data.multi_league import LEAGUE_NAMES
-from src.viz.pitch import BLUE, GRID, INK, INK2, MUTED, ORANGE, rgba, style_figure
+from src.viz.pitch import BLUE, GRID, INK, INK2, MUTED, ORANGE, SEQ, rgba, style_figure
 
 KEY = {v: k for k, v in LEAGUE_NAMES.items()}
 
@@ -80,6 +80,54 @@ def predictive_chart(pt):
     return style_figure(fig, 300)
 
 
+def replay_heatmap(pos, tt, team):
+    """Teams (rows, actual table order) x final position (columns): share of the replays."""
+    order = tt.sort_values("actual_pos")["team"].tolist()
+    n = len(order)
+    z = pos.pivot(index="team", columns="position", values="prob").reindex(order)
+    zt = z.to_numpy() * 100
+    text = np.where(zt >= 9.5, np.char.mod("%.0f", zt), "")
+    ylab = [f"<b>{ui.esc(t)}</b>" if t == team else ui.esc(t) for t in order]
+    fig = go.Figure(go.Heatmap(
+        z=zt, x=list(range(1, n + 1)), y=ylab, colorscale=SEQ, zmin=0, zmax=max(60.0, float(zt.max())),
+        xgap=2, ygap=2, text=text, texttemplate="%{text}", textfont=dict(size=10, color=INK),
+        colorbar=dict(title=dict(text="% of replays", font=dict(color=INK2, size=11)), thickness=10, outlinewidth=0,
+                      tickfont=dict(color=INK2, size=10)),
+        hovertemplate="%{y}: finished %{x} in %{z:.1f} % of replays<extra></extra>"))
+    act = tt.set_index("team").loc[order, "actual_pos"].to_numpy()
+    fig.add_trace(go.Scatter(x=act, y=ylab, mode="markers", name="actual finish", hoverinfo="skip",
+                             marker=dict(symbol="square-open", size=17, color=ORANGE, line=dict(width=2.5))))
+    fig.update_layout(xaxis=dict(title="final position in the replayed season", dtick=1, side="top", showgrid=False,
+                                 range=[0.5, n + 0.5]),
+                      yaxis=dict(autorange="reversed", showgrid=False),
+                      legend=dict(orientation="h", y=-0.04, x=1, xanchor="right"))
+    return style_figure(fig, 34 + 24 * n + 80)
+
+
+def replay_section(league, lk, team):
+    pos, tt, j = cl.season_sim()
+    if pos is None:
+        return
+    pos, tt = pos[pos["league_key"] == lk], tt[tt["league_key"] == lk]
+    lj = j["leagues"][lk]
+    champ = tt.set_index("team").loc[lj["champion"]]
+    me = tt.set_index("team").loc[team]
+    with ui.panel(f"Replaying the {league} {j['n_sim']:,} times from its chances: {ui.esc(lj['champion'])} "
+                  f"win the title in {champ['p_title'] * 100:.1f} %"
+                  + ("" if lj["most_likely_champion"] == lj["champion"] else
+                     f", {ui.esc(lj['most_likely_champion'])} in {lj['its_p_title'] * 100:.0f} %"),
+                  "Every match replayed with each shot scoring at the rate of its xG; cells = share of replays in "
+                  "which the team (row) finished in that position (numbers shown from 10 %). Orange square = where "
+                  "they actually finished. Ties: points, goal difference, goals scored. A description of the chances, "
+                  "not a forecast.", key="xp_sim"):
+        st.plotly_chart(replay_heatmap(pos, tt, team), key="xp_sim_fig")
+        st.caption(f"{team}: {me['actual_points']} points; in the replays {me['sim_mean']:.1f} on average "
+                   f"(90 % of replays between {me['sim_p05']:.0f} and {me['sim_p95']:.0f}); at least "
+                   f"{me['actual_points']} points in {me['p_at_least_actual'] * 100:.1f} % of replays. Title "
+                   f"{me['p_title'] * 100:.1f} % · top four {me['p_top4'] * 100:.0f} % · bottom three "
+                   f"{me['p_bottom3'] * 100:.1f} %.")
+
+
 def render(ctx):
     title, q = "Expected points", "Who got more points than their chances deserved?"
     ep, pm = cl.expected_points(), cl.expected_points_table()
@@ -146,6 +194,7 @@ def render(ctx):
                       f"{pt['xpts']['minus_points_r']:+.3f} [{pt['xpts']['minus_points_ci95'][0]:+.3f}, "
                       f"{pt['xpts']['minus_points_ci95'][1]:+.3f}] for xPts.", key="xp_pred"):
             st.plotly_chart(predictive_chart(ep["predictive_test"]), key="xp_pred_fig")
+    replay_section(league, lk, team)
     with ui.details(f"{league} table with expected points"):
         view = t[["Pos", "team", "P", "Pts", "xPts", "Pts − xPts", "xPos", "GF", "GA", "xGF", "xGA"]].rename(
             columns={"team": "Team"})

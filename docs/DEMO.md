@@ -67,6 +67,10 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 * Honest test: first-half xG difference predicts second-half points slightly better than first-half points
   (r 0.69 vs 0.63), but the gap's CI includes zero with 80 teams.
 
+* Scroll to the replay heatmap: replaying the Premier League 10,000 times from its chances,
+  Leicester win 9 % of titles and Arsenal 44 %.
+  Say clearly: this describes chances, not quality — finishing and goalkeeping are not separated from luck.
+
 ## 4d. Player universe (30 s)
 * All 1,366 players on one map; the groups are the roles. Centre-backs and full-backs split into left- and
   right-sided players — the model found that on its own (checked: mean touch height 28 vs 50 and 15 vs 65).
