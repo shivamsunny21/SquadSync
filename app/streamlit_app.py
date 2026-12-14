@@ -22,7 +22,7 @@ for p in (str(ROOT), str(ROOT / "app")):
 import streamlit as st  # noqa: E402
 
 st.set_page_config(page_title="SquadSync · Football Tactical Intelligence", page_icon=":material/sports_soccer:",
-                   layout="wide", initial_sidebar_state="expanded")
+                   layout="wide", initial_sidebar_state="auto")   # open on desktop, closed on phones
 
 PROJECT_MODULES = ("src", "data_access", "views")
 
@@ -57,31 +57,58 @@ if os.environ.get("SQUADSYNC_DATASET") != wanted or getattr(sys.modules.get("src
 import data_access as da  # noqa: E402
 import ui  # noqa: E402
 from views import (chemistry, compatibility, current_season, data_quality, formation, league_dna,  # noqa: E402
-                   club_seasons, match, opponent, overview, player_profile, recruit, replication, scout, team_style,
-                   threat, universe, xg, xpts)
+                   club_seasons, learn, match, opponent, overview, player_profile, recruit, replication, scout,
+                   team_style, threat, universe, xg, xpts)
 
 ui.inject_css()
 ASSETS = ROOT / "app" / "assets"
 st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "logo_mark.svg"), size="large")
 
+# Fan: the main pages in plain language. Analyst: every page, model and method. A link with ?mode=analyst opens
+# straight in Analyst mode; otherwise a new visitor starts as a fan.
+if "mode" not in st.session_state:
+    st.session_state["mode"] = "Analyst" if str(st.query_params.get("mode", "")).lower() == "analyst" else "Fan"
 with st.sidebar:
-    ui.side_label("Workspace")
-    st.selectbox("Event dataset", AVAILABLE, key="dataset", format_func=lambda d: da.SHORT_LABEL.get(d, d),
-                 help="StatsBomb open event data used by the squad, player and model pages. The League page always "
-                      "uses football-data.co.uk Premier League results.")
+    st.segmented_control("View", ["Fan", "Analyst"], key="mode",
+                         help="Fan: the main pages, explained in plain language. Analyst: every page, model and "
+                              "method, without the explanations.")
+    MODE = st.session_state.get("mode") or "Fan"
+    FAN = MODE == "Fan"
+    if not FAN:
+        ui.side_label("Workspace")
+        st.selectbox("Event dataset", AVAILABLE, key="dataset", format_func=lambda d: da.SHORT_LABEL.get(d, d),
+                     help="StatsBomb open event data used by the squad, player and model pages. The League pages "
+                          "always use football-data.co.uk Premier League results.")
     TEAMS = da.teams()
-    team = st.selectbox("Focus team", TEAMS, key=f"team_{da.DATASET}",
-                        help="Every page analyses this team; pick it once here. Pages that compare two teams ask "
+    team = st.selectbox("Your team" if FAN else "Focus team", TEAMS, key=f"team_{da.DATASET}",
+                        help="Pages start with this team; pick it once here. Pages that compare two teams ask "
                              "for the second one.")
-    mode = st.segmented_control("View mode", ["Fan", "Analyst"], default="Analyst", key="mode",
-                                help="Fan mode adds plain-language explanations.")
-    ctx = {"coach": mode != "Fan", "dataset": da.DATASET, "team": team}
+    ctx = {"coach": not FAN, "dataset": da.DATASET, "team": team}
 
 missing = da.missing_artifacts()
 
 
 def page(fn, title, icon, url, default=False):
     return st.Page(lambda: fn(ctx), title=title, icon=icon, url_path=url, default=default)
+
+
+def fan_pages():
+    """A short menu for fans: what is happening now, the matches and players to explore, and the glossary."""
+    return {
+        "Start": [page(overview.render, "Home", ":material/space_dashboard:", "home", default=True)],
+        "Premier League now": [
+            page(current_season.render, "Table & title race 2026/27", ":material/leaderboard:", "league"),
+            page(club_seasons.render, "Club history 2015–2027", ":material/timeline:", "seasons"),
+        ],
+        "Relive 2015/16": [
+            page(match.render, "Match centre", ":material/stadium:", "match"),
+            page(scout.render, "Find a player", ":material/person_search:", "scout"),
+            page(recruit.render, "Replace a player", ":material/swap_horiz:", "recruit"),
+            page(universe.render, "Player universe", ":material/bubble_chart:", "player-map"),
+            page(xpts.render, "Lucky or good?", ":material/casino:", "xpts"),
+        ],
+        "Learn": [page(learn.render, "Learn the numbers", ":material/school:", "learn")],
+    }
 
 
 pages = {
@@ -113,21 +140,24 @@ pages = {
         page(club_seasons.render, "Club seasons 2015–2027", ":material/timeline:", "seasons"),
     ],
     "Research": [page(replication.render, "Replication study", ":material/science:", "replication"),
-                 page(data_quality.render, "Data quality", ":material/fact_check:", "data-quality")],
+                 page(data_quality.render, "Data quality", ":material/fact_check:", "data-quality"),
+                 page(learn.render, "Learn the numbers", ":material/school:", "learn")],
 }
-nav = st.navigation(pages, position="sidebar", expanded=True)   # show all 19 pages, none hidden behind "View more"
+if FAN:
+    pages = fan_pages()
+nav = st.navigation(pages, position="sidebar", expanded=True)   # show every page of the mode, none behind "View more"
 ctx["pages"] = {p.url_path: p for section in pages.values() for p in section}
 
 with st.sidebar:
     st.divider()
-    if missing:
+    if missing and not FAN:
         st.error("Missing artifacts:\n\n" + "\n".join(f"- **{k}**: `{v}`" for k, v in missing.items()))
-    else:
+    elif not FAN:
         ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
 # pages that do not read the selected event dataset (results data, or the four-league artifacts)
-INDEPENDENT = {"league", "seasons", "replication", "scout", "recruit", "player-map", "threat", "match", "opponent", "xpts",
-               "league-dna", "data-quality"}
+INDEPENDENT = {"league", "seasons", "learn", "replication", "scout", "recruit", "player-map", "threat", "match",
+               "opponent", "xpts", "league-dna", "data-quality"}
 if missing and nav.url_path not in INDEPENDENT:
     ui.hero("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "
                            "(README → Reproduce), or switch dataset.")

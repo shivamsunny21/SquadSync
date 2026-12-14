@@ -423,3 +423,24 @@ automated extraction, so it is not used; football-data.co.uk (already used local
 | data refresh | football-data.co.uk current season re-downloaded (results through 2026-12-06); Dixon-Coles refitted |
 
 All outputs stay in `artifacts/match_outcome/` (git-ignored). Status: implemented and tested.
+
+### Fan and analyst views, Learn page, five leagues (2026-12-15)
+
+Asked for: an app a normal fan can enjoy without being overwhelmed, that still teaches an analyst what they
+need, with better data where possible.
+
+| File | Change |
+|---|---|
+| `app/streamlit_app.py` | Fan / Analyst switch (Fan by default; `?mode=analyst`); a nine-page fan menu in plain language; dataset selector and build status only in the Analyst view; sidebar collapses on phones |
+| `app/views/overview.py` | Fan Home: this season for any of 96 clubs in the five leagues (position, points, record, last five; title and top-four chances for the Premier League), seven question cards, five "Did you know?" facts from the artifacts, a jump straight to the club's history |
+| `app/views/learn.py` *(new)* | *Learn the numbers*: 22 terms, each with a plain line, the method, a validation sentence built from the artifacts, a caveat and page links; search and topic filter |
+| `src/data/football_data_uk.py` | `--league` and `--all-leagues` (E0, SP1, I1, D1, F1); one request per second; abbreviated club names spelled out; Premier League files unchanged |
+| `src/models/match_outcome/club_seasons.py` | Every league on disk; season length 2 × (clubs − 1); curtailed seasons (Ligue 1 2019/20) flagged and ranked on points per game; gaps in the source left out of ratios; per-league and pooled checks |
+| `app/views/club_seasons.py` | League pills, club defaults to the league's current leader, tests on the league or on all five, † for stopped seasons, robust match log, deductions and tie-breaker caveats |
+| `app/data_access.py` | `team_results(league)` |
+| `tests/test_core.py` | Test for 18-club seasons and curtailed ranking (49 tests) |
+
+Checked: 49 tests pass; every page runs headless in both views with no exceptions; 54 widget cases including
+all 167 clubs of the five leagues on Club seasons; browser check at 1440 px and 375 px. Computed champions of
+every completed season match the real ones in all five leagues. Data stay local. Status: implemented and tested.
+

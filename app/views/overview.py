@@ -30,7 +30,8 @@ MODULES = [
      "Dixon-Coles team ratings, a rolling forecast scored against bookmaker odds and a season simulation.",
      ("stat", "fd")),
     ("seasons", "timeline", "Club seasons 2015–2027",
-     "Any club, twelve seasons: points, shot shares, finishing and saves, points vs the market — and what repeats.",
+     "Any club of the big five leagues, twelve seasons: points, shot shares, finishing and saves, points vs the "
+     "market — and what repeats.",
      ("stat", "fd")),
     ("replication", "science", "Replication study",
      "The same pipeline on Leverkusen 2023/24 and the full Premier League 2015/16: which findings survive?",
@@ -95,7 +96,9 @@ def _headlines(team_count):
         out["league"] = (f"{o['dixon_coles']['rps']:.3f}", f"RPS · market {o['market_average_odds']['rps']:.3f}")
     cs = da.match_outcome("club_seasons/club_seasons.json")
     if cs:
-        out["seasons"] = (f"{len(cs['seasons'])}", f"seasons, {cs['seasons'][0]} → {cs['seasons'][-1]}")
+        n_lg = len(cs.get("leagues") or {"epl": 1})
+        out["seasons"] = (f"{len(cs['seasons'])}", f"seasons × {n_lg} league{'s' if n_lg > 1 else ''}, "
+                                                   f"{cs['seasons'][0]} → {cs['seasons'][-1]}")
     graphs = [da.other_dataset(d, "compatibility/metrics.json") for d in ("leverkusen_2023_24", "epl_2015_16")]
     if all(graphs):
         out["replication"] = (f"{graphs[0]['split']['test']['graphs']} → {graphs[1]['split']['test']['graphs']}",
@@ -250,7 +253,183 @@ def _kpis(ts, team, full):
     return t
 
 
+# ---------------------------------------------------------------------------
+# Fan home: what is happening now, where to start, and a few true surprises
+# ---------------------------------------------------------------------------
+
+FAN_START = [
+    # url, icon, question, what you get
+    ("league", "leaderboard", "How is the season going?",
+     "The 2026/27 table, each team's chance of the title, top four or relegation, and any matchup."),
+    ("seasons", "timeline", "How has my club changed?",
+     "Twelve seasons of any club in the big five leagues: points, how much of the game it had, and whether it beat "
+     "expectations."),
+    ("match", "stadium", "What really happened in that match?",
+     "Pick any of 1,517 matches: who had the better chances, the momentum, every shot."),
+    ("scout", "person_search", "Who plays like him?",
+     "Find any of 1,366 players of 2015/16 and the players with the most similar style."),
+    ("recruit", "swap_horiz", "Who could replace him?",
+     "A shortlist from four leagues for a player who leaves."),
+    ("xpts", "casino", "Lucky or good?",
+     "Which teams got more points than their chances deserved — Leicester 2015/16 included."),
+    ("learn", "school", "What do xG and xT mean?",
+     "Every number in the app in one sentence, plus how far you can trust it."),
+]
+
+
+def _form_html(tr, team, season, n=5):
+    m = tr[(tr["team"] == team) & (tr["season"] == season)].sort_values("date").tail(n)
+    col = {"W": "#0aac23", "D": "#8a93a3", "L": "#e24d4d"}
+    chips = "".join(
+        f'<span title="{ui.esc(r.opponent)} ({r.venue}) {int(r.goals_for)}–{int(r.goals_against)}" '
+        f'style="display:inline-block;min-width:1.7rem;text-align:center;padding:.15rem .3rem;margin-right:.25rem;'
+        f'border-radius:5px;background:{col[r.result]};color:#0e1117;font-weight:700;font-size:.8rem">{r.result}</span>'
+        for r in m.itertuples())
+    detail = " · ".join(f"{ui.esc(r.opponent)} {int(r.goals_for)}–{int(r.goals_against)}" for r in m.itertuples())
+    return chips, detail
+
+
+LEAGUE_NAMES = {"epl": "Premier League", "laliga": "La Liga", "seriea": "Serie A", "bundesliga": "Bundesliga",
+                "ligue1": "Ligue 1"}
+
+
+def _open_club_history(ctx, league, team):
+    """Open Club seasons on this league and club (the page reads these widget keys)."""
+    page = ctx.get("pages", {}).get("seasons")
+    if page is not None:
+        st.session_state["cs_league"] = league
+        st.session_state[f"cs_team_{league}"] = team
+        st.switch_page(page)
+
+
+def _season_now(ctx):
+    """This season for any club of the five leagues: standing and form from football-data.co.uk results; title and
+    top-four chances only where the season simulation exists (the Premier League)."""
+    cs, res = da.match_outcome("club_seasons/season_table.csv"), da.match_outcome("club_seasons/club_seasons.json")
+    table, sim, met = (da.match_outcome(f) for f in ("current_table.csv", "season_simulation.csv", "metrics.json"))
+    if cs is None or res is None:
+        return
+    if "league" not in cs:
+        cs = cs.assign(league="epl")
+    season = cs["season"].max()
+    now = cs[cs["season"] == season]
+    options = [(lg, t) for lg in LEAGUE_NAMES for t in sorted(now[now["league"] == lg]["team"])]
+    want = ctx.get("team")
+    default = next((o for o in options if o[1] == want), None) or next((o for o in options if o[1] == "Arsenal"),
+                                                                       options[0])
+    head_l, head_r = st.columns([2, 1.2])
+    with head_r:
+        lg, team = st.selectbox("Club", options, index=options.index(default), key="fh_club",
+                                format_func=lambda o: f"{o[1]} · {LEAGUE_NAMES[o[0]]}", label_visibility="collapsed",
+                                help="Any club in the big five leagues this season.")
+    latest = (res.get("leagues") or {}).get(lg, res).get("latest_match_date", res["latest_match_date"])
+    with head_l:
+        ui.section(f"This season · {LEAGUE_NAMES[lg]} {season}", f"results through {latest}")
+    r = now[(now["league"] == lg) & (now["team"] == team)].iloc[0]
+    n_clubs = int((now["league"] == lg).sum())
+    cards = [
+        dict(label="Position", value=ui.ordinal(int(r["pos"])), help=f"of {n_clubs}; points, then goal difference, "
+                                                                    "then goals"),
+        dict(label="Points", value=f"{int(r['Pts'])}", help=f"from {int(r['P'])} matches"),
+        dict(label="Won-drawn-lost", value=f"{int(r['W'])}-{int(r['D'])}-{int(r['L'])}",
+             help=f"goals {int(r['GF'])}–{int(r['GA'])}"),
+    ]
+    in_sim = lg == "epl" and sim is not None and team in set(sim["team"])
+    if in_sim:
+        sm = sim.set_index("team").loc[team]
+        cards += [dict(label="Title chance", value=f"{sm['p_title'] * 100:.0f} %",
+                       help="Share of simulated finishes of the season in which the team ends first (Dixon-Coles "
+                            "ratings)."),
+                  dict(label="Top-four chance", value=f"{sm['p_top4'] * 100:.0f} %",
+                       help="Share of simulated finishes in the top four.")]
+    else:
+        cards.append(dict(label="Shots-on-target share", value=f"{r['sotr'] * 100:.0f} %",
+                          help="Share of the shots on target in this club's matches so far; 50 % = even. It repeats "
+                               "within a season, so it says more about the team than a few results."))
+    ui.kpis(cards)
+    tr = da.team_results(lg)
+    if tr is not None:
+        chips, detail = _form_html(tr, team, season)
+        st.markdown(f'<div style="margin:.4rem 0 .2rem 0"><span style="color:var(--ss-ink-2);font-size:.8rem;'
+                    f'margin-right:.5rem">Last five (oldest → newest)</span>{chips}<span style="color:var(--ss-ink-3);'
+                    f'font-size:.78rem;margin-left:.4rem">{detail}</span></div>', unsafe_allow_html=True)
+    a, b = st.columns(2)
+    with a:
+        if lg == "epl":
+            ui.page_link(ctx, "league", "Full table and title race")
+        else:
+            st.caption("Title-race simulation: Premier League only for now.")
+    with b:
+        if st.button(f"{team}, season by season", icon=":material/timeline:", key="fh_hist", type="tertiary"):
+            _open_club_history(ctx, lg, team)
+
+
+def _did_you_know():
+    items = []
+    try:
+        _, _, j = cl.season_sim()
+        e = j["leagues"]["epl_2015_16"]
+        items.append(("Leicester 2015/16", f"Won the title in {e['champion_p_title'] * 100:.0f} % of replays",
+                      f"Play that season {j['n_sim']:,} times with the same chances: {ui.esc(e['most_likely_champion'])} "
+                      f"win it {e['its_p_title'] * 100:.0f} % of the time."))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        s = cl.timeline("shots")
+        pen = s[s["penalty"].astype(bool)]["xg"].mean()
+        far = s[(~s["penalty"].astype(bool)) & (s["x"] < 102)]["xg"].median()
+        items.append(("A penalty vs a long shot", f"{pen:.2f} vs {far:.2f} goals",
+                      f"Average xG of a penalty and of the typical shot from outside the box ({len(s):,} shots, four "
+                      "leagues)."))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        j = da.match_outcome("club_seasons/club_seasons.json")
+        j = j.get("pooled") or j
+        items.append(("Hot finishing fades", f"r {j['repeatability']['conversion']['r']:.2f}",
+                      "Goals per shot on target in the first half of a club's season barely predicts the second half; "
+                      f"the share of shots on target does (r {j['repeatability']['sotr']['r']:.2f}; "
+                      f"{j['n_club_seasons_in_halves_test']:,} club-seasons, five leagues)."))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        w = cl.game_state()["within_match"]["trailing_vs_level"]
+        items.append(("Falling behind", f"{w['share_diff'] * 100:+.0f} points of threat share",
+                      "In the same match, a team that is losing takes more of the attacking threat than when level."))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        r = cl.reid()["feature_sets"]["full"]["all_candidates"]
+        items.append(("Style is personal", f"{r['top1'] * 100:.0f} % recognised",
+                      f"From half a season of play, a player's style picks out his own other half among "
+                      f"{r['n_candidates']:,} players."))
+    except Exception:  # noqa: BLE001
+        pass
+    return items
+
+
+def fan_home(ctx):
+    met = da.match_outcome("metrics.json")
+    meta = ([f"Premier League results to {met['data']['last']}"] if met else []) + [
+        "1,517 matches with every pass and shot (2015/16)", "Real data only — nothing invented"]
+    ui.hero("Football, explained with real data",
+            "See how your team is doing right now, relive any of 1,517 matches pass by pass, find players who play "
+            "alike — and learn what xG and the other numbers really mean.", eyebrow="SquadSync", meta=meta)
+    _season_now(ctx)
+    ui.section("Start here", "pick a question")
+    for start in range(0, len(FAN_START), 4):
+        row = FAN_START[start:start + 4]
+        for col, (url, icon, title, text) in zip(st.columns(4), row):
+            with col:
+                _module_card(ctx, url, icon, title, text, (), None)
+    ui.takeaways(_did_you_know(), title="Did you know?")
+    st.caption("Want the models, methods and validation behind every number? Switch the sidebar to Analyst view. "
+               "Data: StatsBomb Open Data (2015/16 events) and football-data.co.uk (results, local use).")
+
+
 def render(ctx):
+    if not ctx.get("coach"):
+        return fan_home(ctx)
     full = da.is_full_season()
     team = ui.focus_team(ctx)
     label = da.SHORT_LABEL.get(da.DATASET, da.DATASET)

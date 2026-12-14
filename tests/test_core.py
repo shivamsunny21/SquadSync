@@ -673,7 +673,7 @@ def test_season_sim_ranks_by_points_then_goal_difference_and_matches_xpts():
 
 
 def test_club_seasons_aggregates_shares_positions_and_halves():
-    from src.models.match_outcome.club_seasons import aggregate, halves, season_table
+    from src.models.match_outcome.club_seasons import aggregate, games_per_season, halves, season_table
     rows = []
     for k in range(38):          # A beats B at home, B beats A away... alternating results, fixed shot counts
         a_win = k % 2 == 0
@@ -687,13 +687,43 @@ def test_club_seasons_aggregates_shares_positions_and_halves():
                          "corners_for": 5, "corners_against": 5, "yellows_for": 1, "reds_for": 0,
                          "market_p_win": 0.5, "market_p_draw": 0.25, "xg_for": np.nan, "xg_against": np.nan})
     tm = pd.DataFrame(rows)
-    t = season_table(tm).set_index("team")
+    assert games_per_season(tm).tolist() == [2]                     # two clubs: a full season is 2 games
+    t = season_table(tm, full=38).set_index("team")
     assert t.loc["A", "Pts"] == 19 * 3 and t.loc["B", "Pts"] == 19 * 3
     assert t.loc["A", "pos"] == 1 and t.loc["B", "pos"] == 2       # equal points, A has the better goal difference
     assert t.loc["A", "tsr"] == pytest.approx(0.6) and t.loc["A", "sotr"] == pytest.approx(0.75)
     assert t.loc["A", "conversion"] == pytest.approx(38 / (6 * 38))
     assert t.loc["A", "mkt_xpts"] == pytest.approx(38 * 1.75) and np.isnan(t.loc["A", "xg_for"])
     assert t.loc["A", "pdo"] + t.loc["B", "pdo"] == pytest.approx(200)   # two-team league: luck sums to average
-    h = halves(tm)
+    assert t["complete"].all() and not t["curtailed"].any()
+    h = halves(tm, full=38)
     assert h[("P", 1)].tolist() == [19, 19] and h[("P", 2)].tolist() == [19, 19]
     assert aggregate(tm, ["team"])["P"].tolist() == [38, 38]
+
+
+def test_club_seasons_full_season_length_and_curtailed_ranking():
+    """18 clubs -> 34 games; a past season nobody finished is flagged curtailed and ranked on points per game."""
+    from src.models.match_outcome.club_seasons import games_per_season, season_table
+    clubs = [f"C{i}" for i in range(18)]
+    tm = pd.DataFrame({"season": ["2019/20"] * 18 + ["2020/21"] * 18, "team": clubs * 2,
+                       "date": "2020-01-01", "match_key": range(36), "opponent": "x", "points": 0,
+                       "goals_for": 0, "goals_against": 0, "shots_for": 1, "shots_against": 1,
+                       "shots_on_target_for": 1, "shots_on_target_against": 1, "corners_for": 0,
+                       "corners_against": 0, "yellows_for": 0, "reds_for": 0, "market_p_win": 0.3,
+                       "market_p_draw": 0.3, "xg_for": np.nan, "xg_against": np.nan})
+    assert games_per_season(tm).tolist() == [34, 34]
+    # 2019/20 stopped early: C0 ends on 12 pts from 4 games (3.0 per game), C1 on 13 pts from 5 (2.6 per game)
+    extra = []
+    for team, n, pts in (("C0", 3, 3), ("C1", 4, 3)):
+        for k in range(n):
+            extra.append({**tm.iloc[0].to_dict(), "team": team, "match_key": 100 + len(extra), "points": pts,
+                          "goals_for": 1})
+    tm = pd.concat([tm, pd.DataFrame(extra)], ignore_index=True)
+    tm.loc[(tm["season"] == "2019/20") & tm["team"].isin(["C0", "C1"]), "points"] = 3
+    tm.loc[(tm["season"] == "2019/20") & (tm["team"] == "C1") & (tm["match_key"] == 1), "points"] = 1
+    st = season_table(tm)
+    old = st[st["season"] == "2019/20"].set_index("team")
+    assert old["curtailed"].all() and not st[st["season"] == "2020/21"]["curtailed"].any()  # latest = in progress
+    assert old.loc["C0", "ppg"] > old.loc["C1", "ppg"] and old.loc["C0", "Pts"] < old.loc["C1", "Pts"]
+    assert old.loc["C0", "pos"] == 1 and old.loc["C1", "pos"] == 2       # ranked on points per game, not points
+

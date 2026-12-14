@@ -1,5 +1,5 @@
-"""Club seasons: any Premier League club from 2015/16 to the current season (football-data.co.uk, match level),
-and which of its numbers are skill and which are noise."""
+"""Club seasons: any club of the big five leagues from 2015/16 to the current season (football-data.co.uk, match
+level), and which of its numbers are skill and which are noise."""
 
 import numpy as np
 import pandas as pd
@@ -11,6 +11,8 @@ import ui
 from src.viz.pitch import AXIS, BLUE, GRID, INK, INK2, MUTED, ORANGE, rgba, style_figure
 
 DIR = "club_seasons/"
+LEAGUE_NAMES = {"epl": "Premier League", "laliga": "La Liga", "seriea": "Serie A", "bundesliga": "Bundesliga",
+                "ligue1": "Ligue 1"}
 
 
 def _short(season):
@@ -20,6 +22,8 @@ def _short(season):
 def season_chart(me, mkt_ok=True):
     x = [_short(s) for s in me["season"]]
     cur = ~me["complete"].to_numpy()
+    stopped = me["curtailed"].to_numpy(bool) if "curtailed" in me else np.zeros(len(me), bool)
+    mark = ["†" if s else "*" if c else "" for c, s in zip(cur, stopped)]
     fig = go.Figure(go.Bar(
         x=x, y=me["ppg"], name="points per game", marker_line_width=0, width=0.62,
         marker_color=[rgba(BLUE, 0.45) if c else BLUE for c in cur],
@@ -27,14 +31,15 @@ def season_chart(me, mkt_ok=True):
         hovertemplate="%{customdata[0]}: %{customdata[1]} pts from %{customdata[2]} (%{customdata[3]}-"
                       "%{customdata[4]}-%{customdata[5]}), %{customdata[6]}. place<br>%{y:.2f} per game<extra></extra>"))
     fig.add_trace(go.Scatter(x=x, y=[3.12] * len(x), mode="text", showlegend=False, hoverinfo="skip",
-                             text=[f"{ui.ordinal(p)}{'*' if c else ''}" for p, c in zip(me["pos"], cur)],
+                             text=[f"{ui.ordinal(p)}{m}" for p, m in zip(me["pos"], mark)],
                              textfont=dict(color=INK, size=11)))
     if mkt_ok:
         fig.add_trace(go.Scatter(x=x, y=me["mkt_ppg"], mode="markers", name="market expectation",
                                  marker=dict(symbol="diamond", size=10, color=ORANGE, line=dict(color=INK, width=1)),
                                  hovertemplate="market expected %{y:.2f} points per game<extra></extra>"))
     fig.update_layout(yaxis=dict(title="points per game", range=[0, 3.3], tickvals=[0, 0.5, 1, 1.5, 2, 2.5, 3]),
-                      xaxis_title="season (top row: final position; * = in progress)",
+                      xaxis_title="season (top row: final position; * = in progress"
+                                  + ("; † = stopped early)" if stopped.any() else ")"),
                       legend=dict(orientation="h", y=1.1, x=1, xanchor="right"), bargap=0.3)
     return style_figure(fig, 340)
 
@@ -45,7 +50,7 @@ def share_chart(me, league):
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=x + x[::-1], y=list(band["max"] * 100) + list(band["min"][::-1] * 100),
                              fill="toself", fillcolor=rgba(INK2, 0.10), line=dict(width=0), hoverinfo="skip",
-                             name="range of the 20 clubs (SoT share)"))
+                             name="range of all clubs (SoT share)"))
     fig.add_hline(50, line=dict(color=AXIS, width=1, dash="dot"))
     fig.add_trace(go.Scatter(x=x, y=me["tsr"] * 100, mode="lines+markers", name="shot share",
                              line=dict(color=rgba(BLUE, 0.55), width=2, dash="dot"), marker=dict(size=6),
@@ -109,50 +114,71 @@ def checks_chart(res, kind):
     return style_figure(fig, 320)
 
 
+def _pair(a, b, fmt="{:.0f}"):
+    """'12–8' per row; '–' where the source has no value."""
+    return [f"{fmt.format(x)}–{fmt.format(y)}" if pd.notna(x) and pd.notna(y) else "–" for x, y in zip(a, b)]
+
+
 def match_log(tr, team, season):
     m = tr[(tr["team"] == team) & (tr["season"] == season)].sort_values("date")
+    xg = (_pair(m["xg_for"], m["xg_against"], "{:.2f}") if "xg_for" in m else ["–"] * len(m))
     return pd.DataFrame({
         "Date": m["date"], "Opponent": m["opponent"], "Venue": m["venue"],
-        "Score": m["goals_for"].astype(int).astype(str) + "–" + m["goals_against"].astype(int).astype(str),
-        "Pts": m["points"].astype(int), "Shots": m["shots_for"].astype(int).astype(str) + "–" +
-        m["shots_against"].astype(int).astype(str),
-        "On target": m["shots_on_target_for"].astype(int).astype(str) + "–" +
-        m["shots_on_target_against"].astype(int).astype(str),
-        "xG (site)": m["xg_for"].round(2).astype(str) + "–" + m["xg_against"].round(2).astype(str),
-        "Market win %": (m["market_p_win"] * 100).round(0)})
+        "Score": _pair(m["goals_for"], m["goals_against"]), "Pts": m["points"].astype(int),
+        "Shots": _pair(m["shots_for"], m["shots_against"]),
+        "On target": _pair(m["shots_on_target_for"], m["shots_on_target_against"]),
+        "xG (site)": xg, "Market win %": (m["market_p_win"] * 100).round(0)})
 
 
 def render(ctx):
     title, q = "Club seasons", "How has a club changed since 2015/16 — and which of its numbers can you trust?"
-    st_tab, res, tr = da.match_outcome(DIR + "season_table.csv"), da.match_outcome(DIR + "club_seasons.json"), \
-        da.team_results()
-    if st_tab is None or res is None or tr is None:
+    st_all, res_all = da.match_outcome(DIR + "season_table.csv"), da.match_outcome(DIR + "club_seasons.json")
+    if st_all is not None and "league" not in st_all:          # artifact built before the other leagues
+        st_all = st_all.assign(league="epl", curtailed=False)
+    if st_all is None or res_all is None:
         ui.page_header(title, q)
         st.info("Build the inputs first (football-data.co.uk, kept local): `python -m src.data.football_data_uk`, then "
                 "`python -m src.models.match_outcome.club_seasons`.", icon=":material/build:")
         return
-    seasons, cur_season = res["seasons"], res["current_season"]
+    by_league = res_all.get("leagues") or {"epl": {"name": "Premier League", **res_all}}
+    keys = [k for k in LEAGUE_NAMES if k in by_league]
+    seasons_all = res_all["seasons"]
     ui.page_header(title, q, context=["football-data.co.uk results · local use only",
-                                      f"<b>{len(seasons)}</b> seasons, {seasons[0]} → {seasons[-1]}",
-                                      f"results through {res['latest_match_date']}"], tag_keys=("fd", "stat"))
-    ui.plain(ctx, "Every Premier League match since 2015/16: results, shots, shots on target and the bookmakers' "
-                  "pre-match odds. For any club you see each season's points, how much of the shooting it did, how "
-                  "well it finished and saved, and whether it beat what the market expected. The two charts at the "
-                  "bottom test which numbers are skill (they repeat) and which are mostly luck.")
-    teams = sorted(st_tab["team"].unique())
+                                      f"<b>{len(keys)}</b> league{'s' if len(keys) > 1 else ''}, "
+                                      f"{len(seasons_all)} seasons, {seasons_all[0]} → {seasons_all[-1]}",
+                                      f"results through {res_all['latest_match_date']}"], tag_keys=("fd", "stat"))
+    ui.plain(ctx, "Every match of the big five leagues since 2015/16: results, shots, shots on target and the "
+                  "bookmakers' pre-match odds. For any club you see each season's points, how much of the shooting it "
+                  "did, how well it finished and saved, and whether it beat what the market expected. The two charts "
+                  "at the bottom test which numbers are skill (they repeat) and which are mostly luck.")
     focus = ctx.get("team")
-    default = focus if focus in teams else "Arsenal" if "Arsenal" in teams else teams[0]
+    home = next((k for k in keys if focus in set(st_all[st_all["league"] == k]["team"])), "epl")
     with ui.toolbar("seasons"):
-        c1, c2 = st.columns([1.2, 2])
-        team = c1.selectbox("Club", teams, index=teams.index(default), key="cs_team",
-                            help="Every club that played a Premier League season since 2015/16.")
+        if st.session_state.get("cs_league") not in keys:            # first visit, or a stale value
+            st.session_state["cs_league"] = home
+        league = st.pills("League", keys, format_func=LEAGUE_NAMES.get, key="cs_league") or home
+        c1, c2 = st.columns([1.1, 2])
+        st_tab = st_all[st_all["league"] == league]
+        teams = sorted(st_tab["team"].unique())
+        latest = st_tab[st_tab["season"] == st_tab["season"].max()]
+        leader = latest.loc[latest["pos"].idxmin(), "team"]          # this season's leader as a sensible default
+        default = focus if focus in teams else leader
+        if st.session_state.get(f"cs_team_{league}") not in teams:  # set here, not via index=, so a jump from Home
+            st.session_state[f"cs_team_{league}"] = default         # (which presets the key) raises no warning
+        team = c1.selectbox("Club", teams, key=f"cs_team_{league}",
+                            help=f"Every club that played a {LEAGUE_NAMES[league]} season since 2015/16. Names as "
+                                 "published by football-data.co.uk (abbreviations spelled out).")
         c2.markdown('<p class="ss-side-label">Match-level data only</p>Results, shots, shots on target, odds. No '
                     'players, passes or locations; xG only for the current season, from an unnamed provider.',
                     unsafe_allow_html=True)
+    res = by_league[league]
+    tr = da.team_results(league)
+    seasons, cur_season = res["seasons"], res["current_season"]
+    lname = LEAGUE_NAMES[league]
     me = st_tab[st_tab["team"] == team].sort_values("season").reset_index(drop=True)
     full = me[me["complete"]]
-    league_full = st_tab[st_tab["complete"]]
     rep, pred = res["repeatability"], res["predict_second_half_ppg"]
+    pooled = res_all.get("pooled")
 
     items = []
     now = me[me["season"] == cur_season]
@@ -162,20 +188,23 @@ def render(ctx):
                       f"{n['ppg']:.2f} per game; xG {n['xg_for_pm']:.2f}–{n['xg_against_pm']:.2f} per match (site's "
                       "figure)" if pd.notna(n["xg_for_pm"]) else f"{n['ppg']:.2f} per game"))
     if len(full):
-        b = full.loc[full["Pts"].idxmax()]
-        items.append((f"Best of {len(full)} full seasons", f"{b['season']} · {b['Pts']} pts",
-                      f"{ui.ordinal(b['pos'])} place; top four in {int((full['pos'] <= 4).sum())} of {len(full)} "
-                      f"seasons"))
+        nf = len(full)
+        sn = "season" if nf == 1 else "seasons"
+        b = full.loc[full["ppg"].idxmax()]          # per game: season lengths differ (Ligue 1 went to 18 clubs)
+        items.append((f"Best of {nf} full {sn}", f"{b['season']} · {b['Pts']} pts",
+                      f"{ui.ordinal(b['pos'])} place, {b['ppg']:.2f} per game; top four in "
+                      f"{int((full['pos'] <= 4).sum())} of {nf} {sn}"))
         s0, s1 = me.iloc[0], me.iloc[-1]
-        items.append(("Shots-on-target share", f"{s0['sotr'] * 100:.0f} % → {s1['sotr'] * 100:.0f} %",
-                      f"{s0['season']} → {s1['season']}; repeats within a season (r {rep['sotr']['r']:.2f}), so it "
-                      "measures the team, not luck"))
+        span = (f"{s0['sotr'] * 100:.0f} % → {s1['sotr'] * 100:.0f} %" if len(me) > 1 else f"{s0['sotr'] * 100:.0f} %")
+        items.append(("Shots-on-target share", span,
+                      (f"{s0['season']} → {s1['season']}; " if len(me) > 1 else f"{s0['season']}; ") +
+                      f"repeats within a season (r {rep['sotr']['r']:.2f}), so it measures the team, not luck"))
         tot = full["pts_minus_market"].sum()
-        items.append(("Versus the bookmakers", f"{tot:+.0f} pts over {len(full)} seasons",
+        items.append(("Versus the bookmakers", f"{tot:+.0f} pts over {nf} {sn}",
                       f"above the market's pre-match expectation in {int((full['pts_minus_market'] > 0).sum())} of "
-                      f"{len(full)} seasons"))
+                      f"{nf} {sn}"))
     items.append(("What predicts the run-in", f"SoT share r {pred['sotr']['r']:.2f} vs points {pred['ppg']['r']:.2f}",
-                  f"all clubs, first 19 games → last 19: gap {pred['sotr']['minus_ppg_r']:+.3f} "
+                  f"all {lname} clubs, first half of the season → second half: gap {pred['sotr']['minus_ppg_r']:+.3f} "
                   f"[{pred['sotr']['minus_ppg_ci95'][0]:+.3f}, {pred['sotr']['minus_ppg_ci95'][1]:+.3f}]"))
     ui.takeaways(items)
 
@@ -185,13 +214,15 @@ def render(ctx):
         with ui.panel(f"{ui.esc(team)}: points per game by season, best {best['season']} ({best['ppg']:.2f})",
                       "Bars = points per game, label = final position (the season in progress: position now, "
                       "lighter bar). Orange diamonds = the market's expectation: 3 × P(win) + P(draw) from the "
-                      "average pre-match odds, per game.", key="cs_season"):
+                      "average pre-match odds, per game." +
+                      (" † = season stopped early (COVID-19), ranked on points per game as the league did."
+                       if me["curtailed"].any() else ""), key="cs_season"):
             st.plotly_chart(season_chart(me), key="cs_season_fig")
     with b:
         with ui.panel(f"Share of the shots on target: {me.iloc[0]['sotr'] * 100:.0f} % in {me.iloc[0]['season']}, "
                       f"{me.iloc[-1]['sotr'] * 100:.0f} % in {me.iloc[-1]['season']}",
                       "Share of all shots (dotted) and of shots on target (solid) in the club's matches; grey band = "
-                      "range of the 20 clubs that season; 50 % = even.", key="cs_share"):
+                      f"range of the {lname} clubs that season; 50 % = even.", key="cs_share"):
             st.plotly_chart(share_chart(me, st_tab), key="cs_share_fig")
     c, d = st.columns(2)
     with c:
@@ -203,31 +234,42 @@ def render(ctx):
     with d:
         with ui.panel("Finishing and goalkeeping (PDO): the noisy part",
                       f"PDO = goals per shot on target + share of shots on target faced that were kept out, × 100 "
-                      f"(league average 100). Across all clubs it barely repeats from one half of a season to the "
+                      f"(league average 100). Across all {lname} clubs it barely repeats from one half of a season to the "
                       f"next (r {rep['pdo']['r']:.2f}), so a high PDO is weak evidence of skill. Hover for both parts.",
                       key="cs_pdo"):
             st.plotly_chart(pdo_chart(me), key="cs_pdo_fig")
 
+    scope_opts = [league] + (["pooled"] if pooled else [])
+    scope = st.segmented_control(
+        "Skill-or-luck tests on", scope_opts, default=league, key="cs_scope",
+        format_func=lambda k: (f"all five leagues ({pooled['n_club_seasons_in_halves_test']:,} club-seasons)"
+                               if k == "pooled" else f"{lname} only ({res['n_club_seasons_in_halves_test']} "
+                                                     "club-seasons)")) or league
+    test = pooled if scope == "pooled" else res
+    sample = "all five leagues" if scope == "pooled" else lname
+    rep_t, pred = test["repeatability"], test["predict_second_half_ppg"]
     e, f = st.columns(2)
     with e:
         with ui.panel("Which numbers repeat? Shot shares yes, finishing and saves hardly",
-                      f"All {res['n_club_seasons_in_halves_test']} complete club-seasons: each number in a club's "
-                      "first 19 matches vs its last 19. Orange = finishing / goalkeeping proxies. 95 % CIs from "
-                      f"{res['n_boot']:,} bootstrap resamples of club-seasons.", key="cs_rep"):
-            st.plotly_chart(checks_chart(res, "rep"), key="cs_rep_fig")
+                      f"{sample}, all {test['n_club_seasons_in_halves_test']:,} complete club-seasons: each number "
+                      "in a club's first half of the season vs its second half (19 + 19 games with 20 clubs, 17 + 17 "
+                      "with 18). Orange = finishing / goalkeeping proxies. 95 % CIs from "
+                      f"{res_all['n_boot']:,} bootstrap resamples of club-seasons.", key="cs_rep"):
+            st.plotly_chart(checks_chart(test, "rep"), key="cs_rep_fig")
     with f:
         sig = [k for k, v in pred.items() if k != "ppg" and v["minus_ppg_ci95"][0] > 0]
         names = " and ".join(pred[k]["label"] for k in sig) if sig else "nothing"
-        with ui.panel(f"Predicting the last 19 games: {names} beat{'s' if len(sig) == 1 else ''} the points table",
+        with ui.panel(f"Predicting the second half: {names} beat{'s' if len(sig) == 1 else ''} the points table",
                       "First-half numbers vs second-half points per game; dotted line = first-half points. A gap "
                       "counts only if its paired 95 % CI excludes 0: " + ", ".join(
                           f"{pred[k]['label']} {pred[k]['minus_ppg_r']:+.3f} [{pred[k]['minus_ppg_ci95'][0]:+.3f}, "
                           f"{pred[k]['minus_ppg_ci95'][1]:+.3f}]" for k in pred if k != "ppg") + ".", key="cs_pred"):
-            st.plotly_chart(checks_chart(res, "pred"), key="cs_pred_fig")
+            st.plotly_chart(checks_chart(test, "pred"), key="cs_pred_fig")
 
-    with ui.details(f"{team} in {cur_season}: match by match"):
-        st.dataframe(match_log(tr, team, cur_season), hide_index=True,
-                     column_config={"Market win %": st.column_config.NumberColumn(format="%.0f")})
+    if tr is not None and cur_season and len(now):
+        with ui.details(f"{team} in {cur_season}: match by match"):
+            st.dataframe(match_log(tr, team, cur_season), hide_index=True,
+                         column_config={"Market win %": st.column_config.NumberColumn(format="%.0f")})
     with ui.details(f"{team}: all seasons"):
         view = me[["season", "P", "W", "D", "L", "Pts", "GF", "GA", "GD", "pos", "mkt_xpts", "pts_minus_market",
                    "tsr", "sotr", "conversion", "save", "pdo"]].rename(columns={
@@ -238,11 +280,16 @@ def render(ctx):
                                                                       "SoT share", "Goals / SoT", "Save rate")} |
             {"PDO": st.column_config.NumberColumn(format="%.1f")})
         st.download_button("Download (CSV, for local use)", view.round(4).to_csv(index=False).encode("utf-8"),
-                           file_name=f"squadsync_seasons_{team.replace(' ', '_')}.csv", mime="text/csv",
+                           file_name=f"squadsync_seasons_{league}_{team.replace(' ', '_')}.csv", mime="text/csv",
                            icon=":material/download:", key="cs_dl")
     ui.limitation("football-data.co.uk, match level: results, shots, shots on target, corners, cards and average "
                   "pre-match odds. No players, passes or locations, so nothing here is about tactics or individuals. "
-                  "Positions: points, then goal difference, then goals. The save rate also absorbs blocks and own "
+                  "Positions: points, then goal difference, then goals (the leagues' real tie-breakers differ, e.g. "
+                  "head-to-head in La Liga and Serie A, so a tied position can differ from the official table). "
+                  "Points come from results only: deductions imposed by a league (for example Everton and "
+                  "Nottingham Forest in 2023/24, Juventus in 2022/23) are not applied. "
+                  "Ligue 1 2019/20 was stopped after 27–28 games and is ranked on points per game, as the league "
+                  "did; it is left out of the tests. The save rate also absorbs blocks and own "
                   "goals. The current season's xG comes from the site, provider not stated; it is not comparable "
                   "with StatsBomb xG. The source is 'All Rights Reserved': data and derived tables stay on this "
                   "computer and are not committed.")

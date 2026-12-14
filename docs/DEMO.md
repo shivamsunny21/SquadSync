@@ -78,11 +78,19 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 
 ## 4e. Club seasons 2015–2027 (45 s) — recent data
 * Arsenal: positions 2015/16 → now in one chart, with the bookmakers' expectation as diamonds.
-* Shots-on-target share chart: the club against the range of all 20 clubs each season.
+* Switch the league pills (La Liga, Serie A, Bundesliga, Ligue 1): every club of the big five leagues; Ligue 1
+  2019/20 carries † (stopped early, ranked on points per game).
+* Shots-on-target share chart: the club against the range of all clubs in its league each season.
 * Bottom row: which numbers repeat (shot shares yes, finishing and saves hardly) and what predicts the
   last 19 games (SoT share beats the table: +0.055 [+0.007, +0.106]).
 * If asked "why no recent player data?": StatsBomb's free data has no recent Premier League season, and
   the FPL API's terms forbid automated extraction (§28(d)). We checked and did not use it.
+
+## 4f. Fan view and Learn (45 s)
+* The app opens in the Fan view: Home shows "this season" for any club of the five leagues and seven
+  question cards; "Learn the numbers" explains xG, xT, PDO and the rest, each with a validation sentence
+  read from the saved results.
+* Switch the sidebar to Analyst for all 20 pages (or open the app with `?mode=analyst`).
 
 ## 5. League DNA (1 min)
 * 80 teams on one style map (two principal components, 53 % + 12 % of variance).

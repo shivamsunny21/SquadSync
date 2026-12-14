@@ -11,6 +11,7 @@ source is allowed to be used for, how to rebuild it, and what it can **not** mea
 | **B. Event data — full league** *(new)* | StatsBomb Open Data | **Premier League 2015/16, all 380 matches, 20 teams** (includes Arsenal) | same as A | dataset switch `epl_2015_16`: every model retrained on it (2026-12-06, `docs/METHODOLOGY.md` §8); **default dataset of the dashboard** | same as A |
 | **B2. Event data — four leagues** *(Phase A, 2026-12-14)* | StatsBomb Open Data | 2015/16 full seasons: Premier League (380), **La Liga (380), Serie A (380), Ligue 1 (377 of 380 — StatsBomb did not release 3)**; 80 teams. Counts and checks: [`DATA_QUALITY.md`](DATA_QUALITY.md) | same as A | dataset switches `laliga_2015_16`, `seriea_2015_16`, `ligue1_2015_16`; cross-league loader `src/data/multi_league.py`. Used by the cross-league value and scouting models (xT, fingerprints, team style; METHODOLOGY §12) and the dashboard's *Four leagues* pages. The per-dataset deep-learning models are **not trained on them yet** (Phases B–C, `docs/ROADMAP.md`), so the sidebar's dataset switch does not list them | same as A |
 | C. xG training pool | StatsBomb Open Data | 11 men's competitions (see `src/config.py`); the selected primary competition is always excluded (for `epl_2015_16`: 10 competitions, 1,485 matches, 36,442 shots). Note: StatsBomb's 1. Bundesliga 2015/16 release is Leverkusen's 34 matches only | shots + freeze-frames | neural xG | same as A |
+| **D2. Match results — other leagues** *(new 2026-12-15)* | [football-data.co.uk](https://www.football-data.co.uk/data.php) | **La Liga, Serie A, Bundesliga, Ligue 1, 2015/16 → 2026/27**: 4,332 / 4,320 / 3,474 / 3,974 matches, results through 2026-12-06/07 | same columns as D (one Bundesliga and one Ligue 1 match without shot counts, one Serie A match without odds) | Club seasons page (`docs/METHODOLOGY.md` §13.1) | same terms as D → **keep local** |
 | **D. Match results — current** *(new)* | [football-data.co.uk](https://www.football-data.co.uk/englandm.php) | **Premier League 2015/16 → 2026/27**: 4,310 matches, latest **2026-12-03** (130 matches of 2026/27) | one row per match: score, half-time score, referee, shots, shots on target, fouls, corners, cards, betting odds; per-team xG from 2026/27 only | Dixon-Coles match model, current table, season simulation (`docs/METHODOLOGY.md` §10); dashboard page "Premier League 2026/27" | "free" but "All Rights Reserved", no redistribution licence → **keep local, do not commit or republish**; attribute football-data.co.uk |
 
 ### Which season is used for what, and why
@@ -139,6 +140,13 @@ Current-season match results (re-run weekly; only the current season is re-downl
 
 ```powershell
 python -m src.data.football_data_uk
+```
+
+The same for all five leagues (adds La Liga SP1, Serie A I1, Bundesliga D1, Ligue 1 F1; about 60 files, one
+request per second; files `{laliga,seriea,bundesliga,ligue1}_matches.csv`, `_team_matches.csv`, `_manifest.json`):
+
+```powershell
+python -m src.data.football_data_uk --all-leagues
 ```
 
 Longer history, or force a re-download of every season:

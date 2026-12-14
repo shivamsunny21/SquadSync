@@ -822,3 +822,79 @@ goal difference are not distinguishable from it.
 Arsenal from the same table (data, not interpretation): positions
 2015/16 2, 2016/17 5, 2017/18 6, 2018/19 5, 2019/20 8, 2020/21 8, 2021/22 5, 2022/23 2, 2023/24 2, 2024/25 2, 2025/26 1, 2026/27 1 (the last one is the
 standing in the season in progress). No players, passes or locations are in this source.
+
+### 13.1 The other four leagues (added 2026-12-15)
+
+The same source covers La Liga (SP1), Serie A (I1), Bundesliga (D1) and Ligue 1 (F1) with the same columns
+(checked after download: shots, shots on target, corners, cards and average odds present in every season;
+per-team xG from 2026/27 only, as for the Premier League). `python -m src.data.football_data_uk --all-leagues`
+downloads them (one request per second, cached; only the current season is refreshed), and `club_seasons.py`
+now runs on every league on disk. Same terms, so everything stays local.
+
+Changes needed to treat the leagues fairly:
+
+* **Season length.** A full season is 2 × (clubs − 1) games: 38 with 20 clubs, 34 with 18 (Bundesliga; Ligue 1
+  from 2023/24). The halves are 19 + 19 or 17 + 17.
+* **Ligue 1 2019/20** was stopped after 27–28 games (COVID-19). It is flagged `curtailed`, ranked on points per
+  game as the league did, shown with † on the page and left out of both checks.
+* **Gaps in the source.** One Bundesliga match (2024/25) and one Ligue 1 match (2016/17) have no shot counts;
+  one Serie A match (2021/22) has no odds. They are left out of those ratios only (counted in the JSON), not
+  treated as zero.
+* **Names.** football-data abbreviations are spelled out (`OTHER_TEAM_NAMES`, e.g. "M'gladbach" → "Borussia
+  Monchengladbach"; the two Ajaccio clubs kept apart).
+* **Points deductions** imposed by leagues are not in a results file, so tables are on points from results
+  (e.g. Juventus 2022/23 and Everton / Nottingham Forest 2023/24 differ from the official table). Ties are
+  broken on goal difference, then goals, which is not every league's rule (head-to-head in La Liga and Serie A).
+
+Sanity check: the computed champion of every completed season matches the real one in all five leagues
+(including Leicester 2015/16, Monaco 2016/17, Lille 2020/21 and Leverkusen 2023/24).
+
+Repeatability between the two halves of a season (r, 95 % CI; 2,000 bootstrap resamples of club-seasons):
+
+| League | club-seasons | SoT share | shot share | PDO | goals / SoT | save rate | points per game |
+|---|---|---|---|---|---|---|---|
+| Premier League | 220 | 0.81 [0.76, 0.85] | 0.84 [0.80, 0.88] | 0.20 [0.07, 0.32] | 0.17 [0.03, 0.30] | 0.11 [-0.02, 0.25] | 0.70 [0.63, 0.77] |
+| La Liga | 220 | 0.73 [0.66, 0.78] | 0.69 [0.61, 0.75] | 0.31 [0.19, 0.42] | 0.26 [0.13, 0.38] | 0.28 [0.17, 0.39] | 0.68 [0.60, 0.75] |
+| Serie A | 220 | 0.82 [0.78, 0.85] | 0.80 [0.76, 0.84] | 0.29 [0.18, 0.41] | 0.21 [0.07, 0.34] | 0.30 [0.19, 0.41] | 0.72 [0.65, 0.77] |
+| Bundesliga | 198 | 0.75 [0.67, 0.81] | 0.77 [0.70, 0.82] | 0.24 [0.10, 0.37] | 0.18 [0.03, 0.32] | 0.14 [0.01, 0.26] | 0.69 [0.59, 0.76] |
+| Ligue 1 | 194 | 0.72 [0.64, 0.78] | 0.70 [0.61, 0.76] | 0.36 [0.21, 0.48] | 0.27 [0.12, 0.40] | 0.27 [0.14, 0.40] | 0.68 [0.59, 0.74] |
+| **All five** | **1,052** | **0.77 [0.75, 0.79]** | **0.77 [0.75, 0.80]** | **0.28 [0.22, 0.33]** | **0.23 [0.17, 0.29]** | **0.24 [0.19, 0.30]** | **0.69 [0.66, 0.72]** |
+
+Predicting second-half points per game from the first half (r; paired gap to first-half points per game with
+its 95 % CI):
+
+| League | points | SoT share | market | shot share | goal difference |
+|---|---|---|---|---|---|
+| Premier League | 0.705 | 0.760, +0.055 [+0.007, +0.106] | 0.769, +0.064 [+0.017, +0.111] | 0.726, +0.021 [-0.038, +0.084] | 0.720, +0.015 [-0.016, +0.044] |
+| La Liga | 0.678 | 0.695, +0.017 [-0.039, +0.070] | 0.798, +0.120 [+0.071, +0.171] | 0.617, -0.061 [-0.138, +0.013] | 0.728, +0.050 [+0.015, +0.080] |
+| Serie A | 0.719 | 0.765, +0.046 [+0.000, +0.091] | 0.802, +0.083 [+0.045, +0.127] | 0.751, +0.032 [-0.020, +0.084] | 0.756, +0.037 [+0.009, +0.064] |
+| Bundesliga | 0.687 | 0.700, +0.013 [-0.037, +0.070] | 0.770, +0.083 [+0.024, +0.152] | 0.720, +0.033 [-0.028, +0.103] | 0.696, +0.009 [-0.024, +0.044] |
+| Ligue 1 | 0.676 | 0.691, +0.015 [-0.042, +0.072] | 0.756, +0.081 [+0.025, +0.150] | 0.639, -0.037 [-0.111, +0.037] | 0.695, +0.019 [-0.012, +0.054] |
+| **All five** | **0.694** | **0.725, +0.031 [+0.007, +0.055]** | **0.779, +0.085 [+0.063, +0.109]** | **0.693, -0.001 [-0.029, +0.029]** | **0.718, +0.024 [+0.010, +0.038]** |
+
+What this changes in §13's reading: the bookmakers' expectation beats the points table **in every league**.
+Shots-on-target share beats it clearly only in the Premier League; in the other leagues alone the gap is not
+distinguishable from zero, and pooled it is small but reliable (+0.031). Finishing, save rate and PDO repeat
+weakly everywhere (r 0.11–0.36), so "hot finishing fades" holds in all five leagues. The pooled intervals are
+somewhat optimistic: seasons of the same club are not independent.
+
+## 14. Fan and analyst views (added 2026-12-15; `app/streamlit_app.py`, `app/views/overview.py`, `app/views/learn.py`)
+
+The dashboard opens in a **Fan** view; a switch in the sidebar (or `?mode=analyst` in the address) gives the
+**Analyst** view. Nothing is computed differently; the views differ in how much is shown.
+
+* **Fan view.** Nine pages in four plain-language sections (Start · Premier League now · Relive 2015/16 ·
+  Learn); the dataset selector and the build status are hidden. Home answers "how is my club doing?" for any
+  of the 96 clubs in the big five leagues this season (position, points, record, last five results; title and
+  top-four chances only for the Premier League, the one league with a season simulation), then seven
+  question-shaped entry points and five "Did you know?" facts. Every number on Home is read from the saved
+  results; a fact whose artifact is missing is left out.
+* **Analyst view.** All 20 pages, the dataset selector and the build status, as before.
+* **Learn the numbers.** 22 terms (xG, xA, xT, PDO, xPts, season replays, market expectation, Dixon-Coles,
+  PPDA, the regains proxy, game state, fingerprints, roles, the player map, R-GCN, AUC, RPS, bootstrap
+  intervals, ...). Each has a one-line explanation, how SquadSync computes it, a sentence of validation
+  generated from the artifacts at run time (never typed in), a caveat and links to the pages that use it.
+  Search and topic filter; the fan view folds the method detail into an expander.
+* **Phone layout.** The sidebar starts collapsed on narrow screens; topic and league filters use wrapping
+  pills. Checked at 375 px: no element wider than the screen on Home, Learn and Club seasons.
+

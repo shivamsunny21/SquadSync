@@ -104,9 +104,10 @@ def results():
     return read_csv(str(p), p.stat().st_mtime) if p.exists() else None
 
 
-def team_results():
-    """football-data.co.uk, one row per team per match (local only)."""
-    p = RESULTS_DIR / "epl_team_matches.csv"
+def team_results(league="epl"):
+    """football-data.co.uk, one row per team per match (local only); league = epl, laliga, seriea, bundesliga,
+    ligue1."""
+    p = RESULTS_DIR / f"{league}_team_matches.csv"
     return read_csv(str(p), p.stat().st_mtime) if p.exists() else None
 
 

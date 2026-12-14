@@ -3,6 +3,8 @@ Match-level results and statistics from football-data.co.uk, including the
 CURRENT season (updated by the site roughly weekly).
 
     python -m src.data.football_data_uk                       # Premier League 2015/16 -> current
+    python -m src.data.football_data_uk --all-leagues         # + La Liga, Serie A, Bundesliga, Ligue 1
+    python -m src.data.football_data_uk --league SP1          # one league (E0, SP1, I1, D1, F1)
     python -m src.data.football_data_uk --first-season 2005   # longer history
     python -m src.data.football_data_uk --refresh             # re-download every season
 
@@ -30,6 +32,9 @@ Outputs (data/processed/match_results/):
     epl_matches.csv        one row per match (canonical team names)
     epl_team_matches.csv   one row per team per match (for rolling form features)
     manifest.json          source, seasons, last match date, column availability
+    {laliga,seriea,bundesliga,ligue1}_matches.csv / _team_matches.csv / _manifest.json
+                           the same for the other four leagues (added 2026-12-15; team names as published
+                           by the site, with the abbreviated ones spelled out - see OTHER_TEAM_NAMES)
 """
 
 import argparse
@@ -47,6 +52,14 @@ from src.config import RESULTS_DIR, RESULTS_RAW_DIR
 BASE_URL = "https://www.football-data.co.uk/mmz4281/{code}/{league}.csv"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SquadSync-research-script)"}
 LEAGUE = "E0"  # English Premier League
+# football-data code -> (file prefix, name, the site's page for that country)
+LEAGUES = {
+    "E0": ("epl", "English Premier League", "englandm.php"),
+    "SP1": ("laliga", "Spanish La Liga", "spainm.php"),
+    "I1": ("seriea", "Italian Serie A", "italym.php"),
+    "D1": ("bundesliga", "German Bundesliga", "germanym.php"),
+    "F1": ("ligue1", "French Ligue 1", "francem.php"),
+}
 
 # football-data.co.uk short names -> canonical names (StatsBomb spelling where the
 # club appears in StatsBomb Open Data, so the 2015/16 season joins to event data).
@@ -67,6 +80,23 @@ TEAM_NAMES = {
     "Birmingham": "Birmingham City", "Blackpool": "Blackpool", "QPR": "Queens Park Rangers",
     "Reading": "Reading", "Portsmouth": "Portsmouth", "Derby": "Derby County",
     "Charlton": "Charlton Athletic", "Sheffield Weds": "Sheffield Wednesday",
+}
+
+# Other leagues: the site's abbreviations spelled out (everything else is kept as published).
+OTHER_TEAM_NAMES = {
+    # La Liga
+    "Ath Bilbao": "Athletic Club", "Ath Madrid": "Atletico Madrid", "Betis": "Real Betis", "Celta": "Celta Vigo",
+    "Espanol": "Espanyol", "La Coruna": "Deportivo La Coruna", "Santander": "Racing Santander",
+    "Sociedad": "Real Sociedad", "Sp Gijon": "Sporting Gijon", "Vallecano": "Rayo Vallecano",
+    # Serie A
+    "Milan": "AC Milan", "Inter": "Inter Milan", "Verona": "Hellas Verona", "Chievo": "Chievo Verona", "Spal": "SPAL",
+    # Bundesliga
+    "Dortmund": "Borussia Dortmund", "Ein Frankfurt": "Eintracht Frankfurt", "FC Koln": "1. FC Koln",
+    "Leverkusen": "Bayer Leverkusen", "M'gladbach": "Borussia Monchengladbach", "Hertha": "Hertha Berlin",
+    "Mainz": "Mainz 05", "Hamburg": "Hamburger SV", "Nurnberg": "1. FC Nurnberg",
+    # Ligue 1 (two different clubs from Ajaccio)
+    "Paris SG": "Paris Saint-Germain", "St Etienne": "Saint-Etienne", "Ajaccio": "AC Ajaccio",
+    "Ajaccio GFCO": "Gazelec Ajaccio",
 }
 
 # raw column -> tidy column (kept only when present in a season's file)
@@ -111,6 +141,7 @@ def download(start_year, league=LEAGUE, refresh=False):
     last = None
     for attempt in range(4):
         try:
+            time.sleep(1.0)  # be gentle with a free, single-person site
             r = requests.get(url, headers=HEADERS, timeout=60)
             r.raise_for_status()
             text = r.content.decode("utf-8-sig", errors="replace")
@@ -130,7 +161,7 @@ def _parse_dates(values):
     return long.fillna(short).dt.date.astype(str)
 
 
-def tidy_season(text, start_year):
+def tidy_season(text, start_year, names=None):
     raw = pd.read_csv(io.StringIO(text), encoding_errors="replace", on_bad_lines="skip")
     raw = raw.dropna(how="all")
     raw = raw[raw["HomeTeam"].notna() & raw["FTHG"].notna()]
@@ -142,8 +173,9 @@ def tidy_season(text, start_year):
     df["date"] = _parse_dates(df["date"])
     df.insert(0, "season", season_label(start_year))
     df["home_team_source"], df["away_team_source"] = df["home_team"], df["away_team"]
-    df["home_team"] = df["home_team"].map(lambda t: TEAM_NAMES.get(t, t))
-    df["away_team"] = df["away_team"].map(lambda t: TEAM_NAMES.get(t, t))
+    names = TEAM_NAMES if names is None else names
+    df["home_team"] = df["home_team"].map(lambda t: names.get(t, t))
+    df["away_team"] = df["away_team"].map(lambda t: names.get(t, t))
     return df
 
 
@@ -181,13 +213,16 @@ def team_match_table(matches):
     return tm.sort_values(["date", "match_key", "venue"]).reset_index(drop=True)
 
 
-def build(first_season=2015, last_season=None, refresh=False):
+def build(first_season=2015, last_season=None, refresh=False, league=LEAGUE):
     last_season = last_season or current_season_start()
+    prefix, league_name, page = LEAGUES[league]
+    names = TEAM_NAMES if league == "E0" else OTHER_TEAM_NAMES
+    print(f"{league_name} ({league})")
     t0 = time.time()
     seasons, frames = {}, []
     for year in range(first_season, last_season + 1):
         try:
-            df = tidy_season(download(year, refresh=refresh), year)
+            df = tidy_season(download(year, league=league, refresh=refresh), year, names)
         except RuntimeError as error:
             print(f"  WARNING {season_label(year)}: {error}")
             continue
@@ -204,27 +239,28 @@ def build(first_season=2015, last_season=None, refresh=False):
     matches = pd.concat(frames, ignore_index=True)
     matches.insert(1, "match_key", matches["date"] + "|" + matches["home_team"] + "|" + matches["away_team"])
     matches = matches.sort_values(["date", "match_key"]).reset_index(drop=True)
-    unmapped = sorted(set(matches["home_team_source"]) - set(TEAM_NAMES))
+    unmapped = sorted(set(matches["home_team_source"]) - set(names)) if league == "E0" else []
     team_matches = team_match_table(matches)
 
     _validate(matches, team_matches)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    matches.to_csv(RESULTS_DIR / "epl_matches.csv", index=False)
-    team_matches.to_csv(RESULTS_DIR / "epl_team_matches.csv", index=False)
+    matches.to_csv(RESULTS_DIR / f"{prefix}_matches.csv", index=False)
+    team_matches.to_csv(RESULTS_DIR / f"{prefix}_team_matches.csv", index=False)
     manifest = {
-        "source": "football-data.co.uk (https://www.football-data.co.uk/englandm.php)",
+        "source": f"football-data.co.uk (https://www.football-data.co.uk/{page})",
         "terms": "Free to download; 'All Rights Reserved'; no redistribution licence stated - keep local, "
                  "do not commit or republish; attribute football-data.co.uk.",
-        "league": "English Premier League (E0)",
+        "league": f"{league_name} ({league})", "prefix": prefix,
         "built_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "latest_match_date": matches["date"].max(),
         "seasons": seasons,
-        "rows": {"epl_matches.csv": int(len(matches)), "epl_team_matches.csv": int(len(team_matches))},
+        "rows": {f"{prefix}_matches.csv": int(len(matches)), f"{prefix}_team_matches.csv": int(len(team_matches))},
         "team_names_without_mapping": unmapped,
         "xg_note": "HxG/AxG provider not stated by football-data.co.uk; not comparable with StatsBomb xG.",
         "build_seconds": round(time.time() - t0, 1),
     }
-    with open(RESULTS_DIR / "manifest.json", "w", encoding="utf-8") as f:
+    manifest_name = "manifest.json" if league == "E0" else f"{prefix}_manifest.json"
+    with open(RESULTS_DIR / manifest_name, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
     print(f"Saved {len(matches)} matches / {len(team_matches)} team-match rows; latest match {manifest['latest_match_date']}")
     if unmapped:
@@ -250,5 +286,8 @@ if __name__ == "__main__":
     parser.add_argument("--first-season", type=int, default=2015, help="Start year of the first season (2015 = 2015/16).")
     parser.add_argument("--last-season", type=int, default=None, help="Default: the current season.")
     parser.add_argument("--refresh", action="store_true", help="Re-download every season, not only the current one.")
+    parser.add_argument("--league", default=LEAGUE, choices=sorted(LEAGUES), help="football-data league code.")
+    parser.add_argument("--all-leagues", action="store_true", help="All five leagues (E0, SP1, I1, D1, F1).")
     args = parser.parse_args()
-    build(args.first_season, args.last_season, args.refresh)
+    for code in (LEAGUES if args.all_leagues else [args.league]):
+        build(args.first_season, args.last_season, args.refresh, league=code)
