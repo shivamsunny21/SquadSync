@@ -254,3 +254,19 @@ Status: implemented and tested — 36 unit tests pass; headless `streamlit.testi
 (0 exceptions); browser check at 1440 × 900 of the four new pages' default views (Premier League
 dataset in the sidebar, Arsenal as focus team). Not yet checked: every widget combination of the new
 pages, and Fan mode on them.
+
+### Phase A, second round (2026-12-14)
+
+| File | Change |
+|---|---|
+| `src/features/match_timeline.py` *(new)* | Per-match xT by playing minute, shots and goals (own goals from the raw events) → `artifacts/cross_league/matches/` (2 MB) |
+| `app/views/threat.py` | *Match story*: xT momentum (3-minute bins, goals and half-time marked) and cumulative xG race for any match of the focus team; zones described in words ("left half-space, final third") |
+| `app/views/scout.py` | Head-to-head with any player of the same group (defaults to the closest match), biggest percentile gaps, side-by-side touch-zone maps with overlap; radar labels no longer clipped |
+| `app/views/overview.py` | Four Home cards for the new pages, with headline numbers read from the artifacts |
+| `app/cross_league.py`, `app/ui.py` | Timeline readers; `.ss-note` text style |
+| `tests/test_core.py` | Clock labels; timeline goals = official score in all 1,517 matches (38 tests pass) |
+
+Status: implemented and tested — 38 unit tests; headless run of all 13 pages and 22 widget combinations
+of the new pages (league / group / minutes filters, other-leagues toggle, every grid source, every 9th
+team, every 6th match of a team, every 7th team on League DNA, Fan mode); browser check of the new
+sections at 1440 × 900.

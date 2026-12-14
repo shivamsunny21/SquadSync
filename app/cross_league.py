@@ -136,3 +136,23 @@ def similar(df, row_idx, n=10, same_group=True, other_leagues=False, exclude_tea
         mask &= (df["team"] != me["team"]).to_numpy()
     out = df[mask].assign(similarity=sim[mask])
     return out.sort_values("similarity", ascending=False).head(n)
+
+
+# ---------------------------------------------------------------- match level
+MATCHES = PROJECT_ROOT / "artifacts" / "cross_league" / "matches"
+TIMELINE_FILES = ["threat.parquet", "shots.parquet", "goals.parquet", "meta.parquet"]
+
+
+def timeline_ready():
+    return all((MATCHES / f).exists() for f in TIMELINE_FILES)
+
+
+@st.cache_data(show_spinner=False)
+def timeline(name):
+    """One of the match-timeline tables (threat, shots, goals, meta) from src.features.match_timeline."""
+    df = pd.read_parquet(MATCHES / f"{name}.parquet")
+    if name == "meta":
+        from src.data.multi_league import LEAGUE_NAMES
+        df["league"] = df["league_key"].map(LEAGUE_NAMES)
+        df = df.sort_values("match_date").reset_index(drop=True)
+    return df

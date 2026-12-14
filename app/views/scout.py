@@ -87,6 +87,24 @@ def action_map(acts, name):
     return fig
 
 
+ZX, ZY = 6, 4
+ZONE_RAMP = [[0.0, "#16263b"], [0.35, "#0f4a96"], [0.7, "#1b64be"], [1.0, "#338ced"]]
+
+
+def zone_map(r, zmax):
+    z = np.array([float(r[f"zone_{i}"]) for i in range(ZX * ZY)]).reshape(ZY, ZX)
+    fig = pitch_figure(height=330)
+    fig.add_trace(go.Heatmap(
+        x=(np.arange(ZX) + 0.5) * 120 / ZX, y=(np.arange(ZY) + 0.5) * 80 / ZY, z=z * 100, zmin=0, zmax=zmax * 100,
+        colorscale=ZONE_RAMP, showscale=False, xgap=3, ygap=3, opacity=0.95,
+        text=[[f"{v * 100:.0f}%" for v in row] for row in z], texttemplate="%{text}",
+        textfont=dict(color=INK, size=12), hovertemplate="%{z:.1f} % of on-ball actions<extra></extra>"))
+    fig.data = (fig.data[-1],) + fig.data[:-1]
+    fig.update_shapes(layer="above")
+    fig.update_layout(showlegend=False)
+    return fig
+
+
 def percentile_bars(me):
     rows = [(lab, me[p], me.get(v, np.nan)) for p, v, lab in PCT_METRICS if p in me and not np.isnan(me[p])]
     fig = go.Figure(go.Bar(
@@ -112,7 +130,9 @@ def radar(me, other):
                                  radialaxis=dict(range=[0, 100], gridcolor=GRID, showline=False, angle=30, tickangle=30,
                                                  tickvals=[25, 50, 75], tickfont=dict(color=INK2, size=9)),
                                  angularaxis=dict(gridcolor=GRID, linecolor=GRID)))
-    return style_figure(fig, 400)
+    fig = style_figure(fig, 400)
+    fig.update_layout(margin=dict(l=90, r=90, t=50, b=30))
+    return fig
 
 
 def reid_chart(r):
@@ -213,12 +233,35 @@ def render(ctx):
                                "xT/90": st.column_config.NumberColumn(format="%.3f"),
                                "npxG+xA/90": st.column_config.NumberColumn(format="%.2f")})
     with b:
-        if len(sims):
-            twin = sims.iloc[0]
-            with ui.panel(f"{_name(me)} vs closest match {_name(twin)}",
-                          "Percentiles within the position group, four leagues. Blue = selected player, orange = "
-                          "closest match.", key="sc_radar"):
-                st.plotly_chart(radar(me, twin), key="sc_radar_fig")
+        same = pool[(pool["group"] == me["group"]) & (pool["label"] != me["label"])]
+        opts = same.sort_values("xt_p90", ascending=False)["label"].tolist()
+        default = sims.iloc[0]["label"] if len(sims) else opts[0]
+        with ui.panel(f"Compare {_name(me)} with any {cl.GROUP_LABEL[me['group']][:-1]}",
+                      "Defaults to the closest match. Percentiles within the position group, four leagues; blue = "
+                      "selected player, orange = comparison.", key="sc_radar"):
+            cmp_label = st.selectbox("Compare with", opts, index=opts.index(default) if default in opts else 0,
+                                     key=f"sc_cmp_{me['league_key']}_{me['player_id']}")
+            other = pool[pool["label"] == cmp_label].iloc[0]
+            gaps = {lab: float(me.get(k, 0) or 0) - float(other.get(k, 0) or 0) for k, lab in RADAR}
+            up, down = max(gaps, key=gaps.get), min(gaps, key=gaps.get)
+            st.markdown(f"<div class='ss-note'>Biggest gaps: <b>{ui.esc(up.lower())}</b> "
+                        f"({_name(me)} +{gaps[up]:.0f} percentile points) and <b>{ui.esc(down.lower())}</b> "
+                        f"({_name(other)} +{-gaps[down]:.0f}).</div>", unsafe_allow_html=True)
+            st.plotly_chart(radar(me, other), key="sc_radar_fig")
+
+    overlap = sum(min(float(me[f"zone_{i}"]), float(other[f"zone_{i}"])) for i in range(ZX * ZY))
+    zmax = max(max(float(me[f"zone_{i}"]), float(other[f"zone_{i}"])) for i in range(ZX * ZY))
+    with ui.panel(f"Where {_name(me)} and {_name(other)} have the ball: {overlap * 100:.0f} % overlap",
+                  "Share of each player's passes, carries and shots that start in each 20 × 20-yard zone (same colour "
+                  "scale for both); attacking left → right, the team's left touchline at the top. Overlap = the share "
+                  "of on-ball actions the two maps have in common.", key="sc_zones"):
+        z1, z2 = st.columns(2)
+        for col, r, colr in [(z1, me, BLUE), (z2, other, ORANGE)]:
+            with col:
+                st.markdown(f"<div class='ss-note'><span style='color:{colr}'>●</span> <b>{_name(r)}</b> · "
+                            f"{ui.esc(r['team'])} · {ui.esc(str(r['position']))} · {r['minutes']:,.0f} min</div>",
+                            unsafe_allow_html=True)
+                st.plotly_chart(zone_map(r, zmax), key=f"sc_zone_{'a' if r is me else 'b'}")
 
     r = cl.reid()
     mv = r.get("cross_league_movers")

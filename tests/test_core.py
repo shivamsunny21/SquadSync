@@ -488,3 +488,22 @@ def test_four_league_artifacts_are_consistent():
     full = reid["feature_sets"]["full"]["all_candidates"]
     assert full["top1_ci95"][0] <= full["top1"] <= full["top1_ci95"][1]
     assert full["top1"] > full["chance_top1"]
+
+
+def test_clock_label_formats_stoppage_time():
+    from src.features.match_timeline import clock_label
+    assert clock_label(1, 22) == "23'" and clock_label(1, 46) == "45+2'"
+    assert clock_label(2, 89) == "90'" and clock_label(2, 92) == "90+3'"
+
+
+def test_match_timeline_goals_reconcile_with_official_scores():
+    from src.config import PROJECT_ROOT
+    d = PROJECT_ROOT / "artifacts" / "cross_league" / "matches"
+    if not (d / "meta.parquet").exists():
+        pytest.skip("match timelines not built")
+    meta, goals = pd.read_parquet(d / "meta.parquet"), pd.read_parquet(d / "goals.parquet")
+    n = goals.groupby(["match_id", "team"]).size()
+    home = [n.get((m, t), 0) for m, t in zip(meta["match_id"], meta["home_team"])]
+    away = [n.get((m, t), 0) for m, t in zip(meta["match_id"], meta["away_team"])]
+    assert home == meta["home_score"].tolist() and away == meta["away_score"].tolist()
+    assert (meta["half_time"] > 40).all() and (meta["total"] > meta["half_time"] + 40).all()

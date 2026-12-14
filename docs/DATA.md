@@ -106,6 +106,10 @@ python -m src.models.value.xt
 python -m src.models.scouting.fingerprint
 ```
 
+```powershell
+python -m src.features.match_timeline
+```
+
 Go back to the default dataset in the same window:
 
 ```powershell

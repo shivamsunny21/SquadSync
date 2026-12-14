@@ -9,7 +9,7 @@ import streamlit as st
 import cross_league as cl
 import ui
 from src.data.multi_league import LEAGUE_NAMES
-from src.viz.pitch import (BLUE, DIVERGING, GRID, INK, INK2, ORANGE, SEQ, pitch_figure, rgba,
+from src.viz.pitch import (AXIS, BLUE, DIVERGING, GRID, INK, INK2, ORANGE, SEQ, pitch_figure, rgba,
                            style_figure)
 
 NX, NY = 16, 12
@@ -97,6 +97,109 @@ def reliability_chart(v):
         hovertemplate="%{y}: ρ = %{x:.2f}<extra></extra>"))
     fig.update_layout(xaxis=dict(range=[0, 1], title="Spearman ρ, one half of matches vs the other"))
     return style_figure(fig, 300)
+
+
+BIN = 3
+
+
+def _goal_marks(fig, goals, home, y_top, y_bot, end):
+    for _, g in goals.iterrows():
+        up = g["team"] == home
+        fig.add_vline(g["elapsed"], line=dict(color=rgba(INK2, 0.5), width=1, dash="dot"))
+        who = g["player"].split()[-1] if isinstance(g["player"], str) and g["player"] else "?"
+        tag = " (pen)" if g["kind"] == "penalty" else " (o.g.)" if g["kind"] == "own goal" else ""
+        fig.add_annotation(x=g["elapsed"], y=y_top if up else y_bot, text=f"⚽ {ui.esc(who)}{tag} {g['clock']}",
+                           showarrow=False, yanchor="bottom" if up else "top", font=dict(size=11, color=INK),
+                           xanchor="right" if g["elapsed"] > 0.88 * end else "left" if g["elapsed"] < 0.06 * end
+                           else "center",
+                           bgcolor="rgba(14,17,23,0.75)")
+
+
+def momentum_chart(th, goals, meta, home, away):
+    end = float(meta["total"])
+    bins = np.arange(0, end + BIN, BIN)
+    fig = go.Figure()
+    top = 0.0
+    for team, col, sign in [(home, BLUE, 1), (away, ORANGE, -1)]:
+        d = th[th["team"] == team]
+        v, _ = np.histogram(d["minute"] + 0.5, bins=bins, weights=d["xt_pos"])
+        top = max(top, float(v.max()) if len(v) else 0)
+        fig.add_trace(go.Bar(x=bins[:-1] + BIN / 2, y=sign * v, name=team, marker_color=col, marker_line_width=0,
+                             width=BIN * 0.82, customdata=np.stack([bins[:-1], bins[1:], v], axis=1),
+                             hovertemplate=f"{ui.esc(team)}<br>minutes %{{customdata[0]:.0f}}–%{{customdata[1]:.0f}}"
+                                           "<br>xT gained %{customdata[2]:.2f}<extra></extra>"))
+    top = max(top, 0.05) * 1.35
+    fig.add_vline(float(meta["half_time"]), line=dict(color=INK2, width=1))
+    fig.add_annotation(x=float(meta["half_time"]), y=top, text="half-time", showarrow=False, yanchor="top",
+                       xanchor="left", xshift=4, font=dict(size=10, color=INK2))
+    _goal_marks(fig, goals, home, top * 0.72, -top * 0.72, end)
+    fig.update_layout(barmode="relative", bargap=0, yaxis=dict(range=[-top, top], title="xT gained per 3 minutes",
+                                                              zeroline=True, zerolinecolor=AXIS),
+                      xaxis=dict(title="playing time, minutes (stoppage time included)", range=[0, end + 1]))
+    return style_figure(fig, 360)
+
+
+def xg_race(shots, goals, meta, home, away):
+    end = float(meta["total"])
+    fig = go.Figure()
+    top = 0.0
+    for team, col in [(home, BLUE), (away, ORANGE)]:
+        d = shots[shots["team"] == team].sort_values("elapsed")
+        x = np.concatenate([[0], d["elapsed"].to_numpy(), [end]])
+        y = np.concatenate([[0], d["xg"].cumsum().to_numpy(), [d["xg"].sum()]])
+        top = max(top, float(y[-1]))
+        fig.add_trace(go.Scatter(x=x, y=y, mode="lines", line=dict(color=col, width=2.5, shape="hv"), name=team,
+                                 hoverinfo="skip"))
+        fig.add_trace(go.Scatter(
+            x=d["elapsed"], y=d["xg"].cumsum(), mode="markers", showlegend=False,
+            marker=dict(size=6 + 30 * d["xg"], color=[col if gl else "rgba(0,0,0,0)" for gl in d["goal"]],
+                        line=dict(color=col, width=1.5), symbol=["star" if gl else "circle" for gl in d["goal"]]),
+            customdata=np.stack([d["player"], d["xg"], np.where(d["goal"] == 1, "goal", "no goal")], axis=1),
+            hovertemplate="%{customdata[0]}<br>xG %{customdata[1]:.2f} · %{customdata[2]}<extra></extra>"))
+    og = goals[goals["kind"] == "own goal"]
+    for _, g in og.iterrows():
+        fig.add_annotation(x=g["elapsed"], y=0, text=f"own goal → {ui.esc(g['team'])} {g['clock']}", showarrow=True,
+                           arrowcolor=INK2, ay=-30, font=dict(size=10, color=INK2))
+    fig.add_vline(float(meta["half_time"]), line=dict(color=INK2, width=1))
+    fig.update_layout(yaxis=dict(title="cumulative xG", range=[0, max(top, 0.5) * 1.15]),
+                      xaxis=dict(title="playing time, minutes (stoppage time included)", range=[0, end + 1]))
+    return style_figure(fig, 340)
+
+
+def match_story(team):
+    meta, th, shots, goals = (cl.timeline(n) for n in ("meta", "threat", "shots", "goals"))
+    mine = meta[(meta["home_team"] == team) | (meta["away_team"] == team)]
+    if mine.empty:
+        return
+    xg_tot = shots.groupby("match_id")["xg"].sum()
+    labels = {r.match_id: f"{r.match_date} · {r.home_team} {r.home_score}–{r.away_score} {r.away_team}"
+              for r in mine.itertuples()}
+    ids = list(labels)
+    default = int(xg_tot.reindex(ids).fillna(0).idxmax())
+    mid = st.selectbox("Match", ids, index=ids.index(default), format_func=labels.get, key=f"xt_match_{team}",
+                       help="Defaults to this team's match with the most combined xG.")
+    m = mine[mine["match_id"] == mid].iloc[0]
+    home, away = m["home_team"], m["away_team"]
+    t, s, g = th[th["match_id"] == mid], shots[shots["match_id"] == mid], goals[goals["match_id"] == mid]
+    g = g.sort_values("elapsed")
+    xt_h, xt_a = (float(t.loc[t["team"] == x, "xt_pos"].sum()) for x in (home, away))
+    xg_h, xg_a = (float(s.loc[s["team"] == x, "xg"].sum()) for x in (home, away))
+    lead = home if xt_h >= xt_a else away
+    share = max(xt_h, xt_a) / max(xt_h + xt_a, 1e-9)
+    hs, as_ = int(m["home_score"]), int(m["away_score"])
+    xg_lead, xg_trail = (home, away) if xg_h >= xg_a else (away, home)
+    won = (hs > as_ and xg_lead == home) or (as_ > hs and xg_lead == away)
+    lg, tg = (hs, as_) if xg_lead == home else (as_, hs)
+    result = f"and won {lg}–{tg}" if won else f"but drew {lg}–{tg}" if hs == as_ else f"but lost {lg}–{tg}"
+    with ui.panel(f"{ui.esc(lead)} gained {share * 100:.0f} % of the match's threat",
+                  f"Momentum: xT gained by completed open-play passes and carries, in 3-minute bins — "
+                  f"{ui.esc(home)} up (blue), {ui.esc(away)} down (orange). Dotted lines = goals.", key="xt_mom"):
+        st.plotly_chart(momentum_chart(t, g, m, home, away), key="xt_mom_fig")
+    with ui.panel(f"{ui.esc(xg_lead)} out-chanced {ui.esc(xg_trail)} {max(xg_h, xg_a):.2f} to {min(xg_h, xg_a):.2f} xG "
+                  f"{result}",
+                  "Cumulative StatsBomb xG; each circle is a shot (size = xG), stars are goals. Penalties included.",
+                  key="xt_race"):
+        st.plotly_chart(xg_race(s, g, m, home, away), key="xt_race_fig")
 
 
 def render(ctx):
@@ -192,6 +295,9 @@ def render(ctx):
                       f"{v['split_half_reliability']['min_minutes_each_half']} minutes in each half of their matches; "
                       "blue = xT measures, grey = simpler per-90 volumes.", key="xt_rel"):
             st.plotly_chart(reliability_chart(v), key="xt_rel_fig")
+    if cl.timeline_ready():
+        ui.section("Match story", f"Any {ui.esc(team)} match of 2015/16: who had the momentum, and who made the chances.")
+        match_story(team)
     ui.limitation("xT values ball location only: it cannot see defenders, team-mates or off-ball runs (no tracking "
                   "data), and it gives failed passes zero rather than a penalty. Use it to compare how players and "
                   "teams move the ball, not as a match prediction.")

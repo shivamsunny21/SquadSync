@@ -621,11 +621,19 @@ nearest teams by cosine similarity.
 ### 12.4 Dashboard
 New section *Four leagues · 2015/16*, independent of the event-dataset switch: **Scout** (threat vs
 end-product map of every player, percentile bars, the player's 30 highest-xT actions on a pitch,
-look-alikes with an "only other leagues" switch, radar against the closest match, the re-identification
-evidence), **Expected threat** (xT surface per league, the focus team's zones vs its league average,
-80-team created vs conceded map, leave-one-league-out and reliability charts) and **League DNA**
+look-alikes with an "only other leagues" switch, a head-to-head with any player of the same position
+group — radar, biggest percentile gaps and side-by-side 20 × 20-yard touch-zone maps with their overlap —
+and the re-identification evidence), **Expected threat** (xT surface per league, the focus team's zones vs its league average,
+80-team created vs conceded map, leave-one-league-out and reliability charts, and a *match story* for
+any of the team's matches: xT momentum in 3-minute bins and a cumulative xG race with every goal) and **League DNA**
 (80-team style map, league differences in SD units, xT difference vs points: r = 0.80 over 80 teams —
 a correlation, not a cause). **Data quality** sits under Research.
+
+Match timelines (`src/features/match_timeline.py` → `artifacts/cross_league/matches/`) store xT per team
+and playing minute, every shot and every goal including own goals (read from the raw events, since own goals
+are not shots). Their goals reconcile with the official score in all 1,517 matches (unit test). The time
+axis is playing time with stoppage time included, so second-half minutes run a few minutes ahead of the
+match clock; goal labels use the clock minute (e.g. 45+2').
 
 Limits: event data only (no off-ball runs), one historical season, StatsBomb Open Data is
 non-commercial. Look-alikes describe playing style; they do not predict how a player would fit a new

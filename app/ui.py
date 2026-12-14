@@ -72,6 +72,8 @@ h1, h2, h3 {letter-spacing: -0.015em;}
 .ss-pt {margin: -.1rem 0 .35rem 0;}
 .ss-pt-t {font-size: 1.02rem; font-weight: 650; color: var(--ss-ink); line-height: 1.35;}
 .ss-pt-s {font-size: .83rem; color: var(--ss-ink-3); line-height: 1.45; margin-top: .15rem;}
+.ss-note {font-size: .88rem; color: var(--ss-ink-2); line-height: 1.5; margin: .1rem 0 .45rem 0;}
+.ss-note b {color: var(--ss-ink);}
 [class*="st-key-tb_"] {background: var(--ss-surface); border: 1px solid var(--ss-border); border-radius: 14px;
   padding: .7rem .95rem .2rem .95rem;}
 

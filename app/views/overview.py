@@ -1,6 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 
+import cross_league as cl
 import data_access as da
 import ui
 from src.viz.pitch import BLUE, ORANGE, style_figure
@@ -30,6 +31,18 @@ MODULES = [
      ("stat", "fd")),
     ("replication", "science", "Replication study",
      "The same pipeline on Leverkusen 2023/24 and the full Premier League 2015/16: which findings survive?",
+     ("sb",)),
+    ("scout", "person_search", "Scout · four leagues",
+     "Threat-based ratings and style look-alikes for 1,366 players across the Premier League, La Liga, Serie A "
+     "and Ligue 1 2015/16.", ("stat", "desc")),
+    ("threat", "bolt", "Expected threat (xT)",
+     "Where the ball is dangerous, which teams create and concede threat, and the momentum of any match.",
+     ("stat",)),
+    ("league-dna", "scatter_plot", "League DNA",
+     "80 teams of four leagues on one style map: how the leagues differ and which teams play alike.",
+     ("desc",)),
+    ("data-quality", "fact_check", "Data quality",
+     "Every check run on the four-league data: goals vs official scores, missing fixtures, lineups.",
      ("sb",)),
 ]
 WORD = {"better": "better", "tied": "tied", "worse": "worse"}
@@ -66,6 +79,15 @@ def _headlines(team_count):
     if all(graphs):
         out["replication"] = (f"{graphs[0]['split']['test']['graphs']} → {graphs[1]['split']['test']['graphs']}",
                               "test graphs, Leverkusen → Premier League")
+    if cl.ready():
+        rid = cl.reid()["feature_sets"]["full"]["all_candidates"]
+        out["scout"] = (f"{rid['top1'] * 100:.0f} %", f"of players re-identified among {rid['n_candidates']:,}")
+        out["threat"] = (f"{cl.validation()['n_valued_moves'] / 1e6:.1f} M", "passes and carries valued")
+        out["league-dna"] = (f"{len(cl.team_style())}", "teams on one style map")
+    q = cl.quality()
+    if q:
+        checks = [c for d in q["datasets"] for c in d["checks"]]
+        out["data-quality"] = (f"{sum(c['status'] == 'pass' for c in checks)} / {len(checks)}", "data checks pass")
     return out
 
 
