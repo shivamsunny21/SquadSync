@@ -549,3 +549,15 @@ def test_team_style_test_recovers_a_monotone_relation():
     assert change == sorted(change)
     from scipy.stats import spearmanr
     assert res["spearman"] == pytest.approx(spearmanr(dist, change)[0])
+
+
+def test_role_scores_use_the_role_order_of_the_probability_columns():
+    from src.models.scouting.roles import ROLES, scores
+    y = np.array(["ST", "CB", "W"])
+    probs = np.zeros((3, len(ROLES)))
+    for i, r in enumerate(y):
+        probs[i, ROLES.index(r)] = 0.9
+        probs[i, (ROLES.index(r) + 1) % len(ROLES)] = 0.1
+    s = scores(y, probs)
+    assert s["accuracy"] == 1.0 and s["macro_f1"] == pytest.approx(3 / len(ROLES))
+    assert s["log_loss"] == pytest.approx(-np.log(0.9), rel=1e-3)

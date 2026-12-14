@@ -187,3 +187,15 @@ def player_spots():
 def player_matches():
     p = SCOUT / "player_matches.parquet"
     return pd.read_parquet(p) if p.exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def roles():
+    p = SCOUT / "roles.json"
+    return _json(p) if p.exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def role_probs():
+    p = SCOUT / "role_probs.parquet"
+    return pd.read_parquet(p) if p.exists() else None

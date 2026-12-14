@@ -309,3 +309,12 @@ notes checked to appear in Fan mode and not in Analyst mode; browser check of th
 | `app/views/recruit.py` | The limitation note reports that check |
 | `app/streamlit_app.py` | Sidebar shows all 14 pages (no "View more" fold) |
 | `tests/test_core.py` | `team_style_test` recovers a perfect monotone relation (40 tests pass) |
+
+### Phase A, sixth round (2026-12-14)
+
+| File | Change |
+|---|---|
+| `src/models/scouting/roles.py` *(new)* | Role classifier (8 outfield roles) on the fingerprint, 5-fold GroupKFold by player, majority and location-only baselines, bootstrap CIs → `roles.json`, `role_probs.parquet` (out-of-fold). A first run used sklearn's `log_loss` with role-ordered probability columns (it assumes sorted labels) and reported impossible log losses; fixed by scoring the true-class probability directly (unit test added) |
+| `app/views/scout.py` | Role panel next to the form chart: out-of-fold role probabilities and the model evidence |
+| `docs/METHODOLOGY.md` §12.3, `README.md`, `docs/DATA.md`, `docs/ROADMAP.md` | Role results and commands |
+| `tests/test_core.py` | Role metric test (41 pass) |

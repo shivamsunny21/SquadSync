@@ -612,6 +612,24 @@ Caveat: most players stay in the same team across the two halves, so part of wha
 recognisable is the team's system; the test shows the fingerprint is stable, not that it is free of
 team context.
 
+**Role classifier** (`src/models/scouting/roles.py`): can the role be read from the fingerprint alone?
+Label = the position a player played most minutes in (8 outfield roles, wing-backs merged into full-backs;
+1,265 player-seasons). 5-fold GroupKFold by player, so every prediction comes from a model that never saw
+the player; 500 bootstrap resamples of players.
+
+| Model | Accuracy | Macro-F1 | Log loss |
+|---|---|---|---|
+| Majority class | 19.1 % | 0.06 | 1.96 |
+| Location only (touch height, width, defensive height; logistic) | 81.5 % | 0.63 | 0.51 |
+| **Fingerprint, logistic regression** | **83.5 %** | **0.72** | **0.40** |
+| Fingerprint, gradient boosting | 83.1 % | 0.70 | 0.57 |
+
+Most of a role is *where* a player is: location alone gets 81.5 %. The fingerprint adds reliably on the
+smaller roles (macro-F1 +0.081, 95 % CI [0.043, 0.114]); the accuracy gain is borderline (+2.0 points
+[0.0, 3.9]). Centre-backs, full-backs and strikers are near-perfect (F1 0.93–0.98); wide midfielders
+(0.26), attacking midfielders (0.43) and central midfielders (0.56) are the hard ones — they share
+zones with neighbouring roles. The dashboard shows each player's out-of-fold role probabilities.
+
 Team style (`team_style.csv`): 17 season-average team measures (possession, pass accuracy, long-pass
 share, crosses, through balls, final-third passes, wide share, high-press share, defensive line height,
 PPDA proxy, shots, xG for and against, counter-attack shots, set-piece xG, xT created and conceded),

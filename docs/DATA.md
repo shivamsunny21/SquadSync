@@ -107,6 +107,10 @@ python -m src.models.scouting.fingerprint
 ```
 
 ```powershell
+python -m src.models.scouting.roles
+```
+
+```powershell
 python -m src.features.match_timeline
 ```
 

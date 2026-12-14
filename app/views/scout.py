@@ -181,7 +181,9 @@ def form_section(me, allp):
     meta = cl.timeline("meta").set_index("match_id")
     m = meta.reindex(pm["match_id"])
     home = (m["home_team"] == me["team"]).to_numpy()
-    pm["opp"] = np.where(home, "vs " + m["away_team"].astype(str), "at " + m["home_team"].astype(str)) + " (" +         m["home_score"].astype("Int64").astype(str).to_numpy() + "–" + m["away_score"].astype("Int64").astype(str).to_numpy() + ")"
+    score = m["home_score"].astype("Int64").astype(str) + "–" + m["away_score"].astype("Int64").astype(str)
+    where = np.where(home, "vs " + m["away_team"].astype(str), "at " + m["home_team"].astype(str))
+    pm["opp"] = where + " (" + score.to_numpy() + ")"
     xt_r = pm["xt"].rolling(ROLL).sum()
     min_r = pm["minutes"].rolling(ROLL).sum()
     pm["roll"] = xt_r / min_r.clip(lower=1) * 90
@@ -189,12 +191,59 @@ def form_section(me, allp):
     best = pm["roll"].idxmax()
     i = pm.index.get_loc(best)
     start = pm.iloc[max(0, i - ROLL + 1)]["match_date"]
+    left, right = st.columns([1.55, 1])
+    with left:
+        _form_panel(me, pm, best, start, median)
+    with right:
+        role_panel(me)
+
+
+def _form_panel(me, pm, best, start, median):
     with ui.panel(f"{_name(me)}'s best spell: {pm.loc[best, 'roll']:.2f} xT per 90 over {ROLL} matches "
                   f"({start} to {pm.loc[best, 'match_date']})",
                   f"Bars = xT added in each match ({len(pm)} appearances); line = rolling {ROLL}-match xT per 90; "
                   f"dotted = median of {cl.GROUP_LABEL[me['group']]} with ≥ 900 minutes. Single matches are noisy "
                   "(split-half reliability of season xT/90 is 0.81; one match is far less).", key="sc_form"):
         st.plotly_chart(form_chart(pm, me, median), key="sc_form_fig")
+
+
+def role_panel(me):
+    rj, rp = cl.roles(), cl.role_probs()
+    if rj is None or rp is None:
+        return
+    row = rp[(rp["player_id"] == me["player_id"]) & (rp["league_key"] == me["league_key"])]
+    if row.empty:
+        st.caption("No role model for goalkeepers.")
+        return
+    row = row.iloc[0]
+    labels = rj["role_labels"]
+    pr = sorted(((r, float(row[f"p_{r}"])) for r in rj["roles"]), key=lambda t: -t[1])
+    (r1, p1), (r2, p2) = pr[0], pr[1]
+    with ui.panel(f"Plays as a {labels[r1]} ({p1 * 100:.0f} %), then {labels[r2]} ({p2 * 100:.0f} %)",
+                  f"Role read from the style fingerprint alone by a model that never saw this player (out-of-fold). "
+                  f"Listed position: {ui.esc(labels.get(row['role'], row['role']))}.", key="sc_role"):
+        fig = go.Figure(go.Bar(
+            x=[v * 100 for _, v in pr], y=[labels[r] for r, _ in pr], orientation="h", marker_line_width=0,
+            marker_color=[BLUE if r == row["role"] else rgba(INK2, 0.5) for r, _ in pr], width=0.62,
+            text=[f"{v * 100:.0f}%" for _, v in pr], textposition="outside", textfont=dict(color=INK2, size=11),
+            cliponaxis=False, hovertemplate="%{y}: %{x:.1f} %<extra></extra>"))
+        fig.update_layout(xaxis=dict(range=[0, 112], title="probability, % (blue = listed position)"),
+                          yaxis=dict(autorange="reversed"), bargap=0.3)
+        st.plotly_chart(style_figure(fig, 300), key="sc_role_fig")
+        m = rj["models"]
+        best, loc, d = m[rj["best"]], m["location_only"], rj["best_minus_location"]
+        with ui.details("How good is the role model?", icon=":material/science:"):
+            ui.evidence([
+                f"<b>{rj['n_players']:,} outfield players</b>, 8 roles, 5-fold cross-validation with players held out.",
+                f"Accuracy {best['accuracy'] * 100:.1f} % (macro-F1 {best['macro_f1']:.2f}) vs majority class "
+                f"{m['majority']['accuracy'] * 100:.1f} % and a location-only model {loc['accuracy'] * 100:.1f} % "
+                f"(macro-F1 {loc['macro_f1']:.2f}).",
+                f"Fingerprint minus location-only: macro-F1 {d['macro_f1']:+.3f} "
+                f"[{d['macro_f1_ci95'][0]:+.3f}, {d['macro_f1_ci95'][1]:+.3f}] — reliably better on the smaller roles; "
+                f"accuracy {d['accuracy'] * 100:+.1f} points [{d['accuracy_ci95'][0] * 100:+.1f}, "
+                f"{d['accuracy_ci95'][1] * 100:+.1f}] — borderline. Most of a role is where a player is.",
+                "Hardest roles (F1): " + ", ".join(f"{labels[r]} {f:.2f}" for r, f in
+                                                    sorted(rj["per_role_f1"].items(), key=lambda t: t[1])[:3]) + "."])
 
 
 def render(ctx):
