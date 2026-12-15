@@ -1,7 +1,8 @@
-"""Premier League current season: table, Dixon-Coles ratings, simulation, matchups and model evaluation.
+"""Current season of the big five leagues: table, Dixon-Coles ratings, simulation, matchups and model evaluation.
 
-Uses football-data.co.uk results (local only) and artifacts/match_outcome/ from
-python -m src.models.match_outcome.dixon_coles. Independent of the event dataset.
+Uses football-data.co.uk results (local only) and artifacts/match_outcome/ (Premier League) or
+artifacts/match_outcome/{league}/ from python -m src.models.match_outcome.dixon_coles --all-leagues.
+Independent of the event dataset.
 """
 
 import numpy as np
@@ -34,50 +35,76 @@ def _form(results, season):
 
 
 def render(ctx):
-    met, params = da.match_outcome("metrics.json"), da.match_outcome("params.json")
-    results = da.results()
-    if met is None or params is None or results is None:
-        ui.hero("Premier League — current season", "Build the inputs first: python -m src.data.football_data_uk, "
-                                                 "then python -m src.models.match_outcome.dixon_coles")
+    keys = da.leagues_with_model()
+    if not keys:
+        ui.hero("Title race — current season", "Build the inputs first: python -m src.data.football_data_uk "
+                "--all-leagues, then python -m src.models.match_outcome.dixon_coles --all-leagues")
+        return
+    want = ui.focus_team(ctx)
+    home = next((k for k in keys if want in set(da.match_outcome("current_table.csv", k)["team"])), keys[0])
+    league = ui.sticky_choice("lg_league", keys, home)       # read before the header; the pills are drawn below
+    lname = da.LEAGUE_NAMES[league]
+    met, params, results = (da.match_outcome("metrics.json", league), da.match_outcome("params.json", league),
+                            da.results(league))
+    if params is None or results is None:
+        ui.hero(f"{lname} — current season", f"Rebuild: python -m src.models.match_outcome.dixon_coles --league "
+                f"{league}")
         return
     season = met["current"]["season"]
     cur = met["current"]
-    ui.page_header(f"Premier League {season}", "Who is on course for what — and how far can a goals-only rating "
-                   "model be trusted?",
+    ui.page_header(f"{lname} {season}", "Who is on course for what — and how far can a goals-only rating model be "
+                   "trusted?",
                    ["football-data.co.uk results · local use only", f"results through {params['fitted_through']}",
                     f"{cur['played']} of {cur['played'] + cur['remaining_fixtures']} matches played"], ("stat", "fd"))
     ui.plain(ctx, "This page uses only real results: goals scored and conceded by every team, weighted towards recent "
                   "matches. From those it estimates each team's attack and defence strength, then plays the rest of "
                   "the season thousands of times to see how often each team finishes where.")
 
-    table, sim = da.match_outcome("current_table.csv"), da.match_outcome("season_simulation.csv")
-    ratings, pos = da.match_outcome("current_ratings.csv"), da.match_outcome("position_distribution.csv")
+    table, sim = da.match_outcome("current_table.csv", league), da.match_outcome("season_simulation.csv", league)
+    ratings, pos = (da.match_outcome("current_ratings.csv", league),
+                    da.match_outcome("position_distribution.csv", league))
     teams = sorted(table["team"])
-    want = ui.focus_team(ctx)
-    default = want if want in teams else "Arsenal" if "Arsenal" in teams else teams[0]
+    default = want if want in teams else table.iloc[0]["team"]          # else the current leader
+    fkey = f"lg_focus_{league}"
+    if st.session_state.get(fkey) not in teams:     # preset here, not via index=, so a jump from Home raises no warning
+        st.session_state[fkey] = default
     with ui.toolbar("lg"):
+        if len(keys) > 1:
+            st.pills("League", keys, format_func=da.LEAGUE_NAMES.get, key="lg_league")
         c1, c2 = st.columns([1.2, 2])
-        focus = c1.selectbox("Highlight team", teams, index=teams.index(default), key="lg_focus",
-                             help="Defaults to the sidebar focus team when it plays in this league.")
+        focus = c1.selectbox("Highlight team", teams, key=fkey,
+                             help="Defaults to the sidebar focus team when it plays in this league, otherwise the "
+                                  "current leader.")
         c2.markdown('<p class="ss-side-label">Independent of the event dataset</p>Team strength comes from a '
                     'Dixon-Coles model refitted on every result so far; projections from simulating the remaining '
                     'fixtures.', unsafe_allow_html=True)
     sub = st.tabs([":material/format_list_numbered: Table & projection", ":material/bolt: Team strength",
                    ":material/swords: Matchup explorer", ":material/fact_check: Model evaluation"])
     with sub[0]:
-        table_tab(table, sim, pos, results, season, focus, cur)
+        table_tab(table, sim, pos, results, season, focus, cur, lname)
     with sub[1]:
         strength_tab(ratings, results, season, focus, params)
     with sub[2]:
-        matchup_tab(params, results, season, teams, focus)
+        matchup_tab(params, results, season, teams, focus, league)
     with sub[3]:
-        evaluation_tab(met)
+        evaluation_tab(met, keys)
 
 
-def table_tab(table, sim, pos, results, season, focus, cur):
+def _zones(cur, n):
+    """Relegation places of this league (direct, play-off) and a plain description of them."""
+    rel, po = cur.get("relegated_places", 3), cur.get("playoff_places", 0)
+    text = f"bottom {rel} relegated" + (f", {ui.ordinal(n - rel)} to a relegation play-off" if po else "")
+    return rel, po, text
+
+
+def table_tab(table, sim, pos, results, season, focus, cur, lname="Premier League"):
     form = _form(results, season)
-    t = table.merge(sim[["team", "expected_points", "points_p10", "points_p90", "p_title", "p_top4", "p_relegation"]],
-                    on="team")
+    n = len(table)
+    rel_n, po_n, zone_text = _zones(cur, n)
+    if "p_playoff" not in sim:                      # artifact built before play-off places were modelled
+        sim = sim.assign(p_playoff=0.0)
+    t = table.merge(sim[["team", "expected_points", "points_p10", "points_p90", "p_title", "p_top4", "p_relegation",
+                         "p_playoff"]], on="team")
     t.insert(0, "Pos", range(1, len(t) + 1))
     t["Proj. pos"] = t["expected_points"].rank(ascending=False, method="first").astype(int)
     t["Form (last 5)"] = t["team"].map(form)
@@ -91,7 +118,7 @@ def table_tab(table, sim, pos, results, season, focus, cur):
               f"Now {ui.ordinal(me['Pos'])} on {int(me['points'])} points · top 4 {me['p_top4']:.0%} · "
               f"relegation {me['p_relegation']:.0%}"),
              ("Most at risk of relegation", f"{ui.esc(rel['team'])} · {rel['p_relegation']:.0%}",
-              f"Now {ui.ordinal(rel['Pos'])} on {int(rel['points'])} points")]
+              f"Now {ui.ordinal(rel['Pos'])} on {int(rel['points'])} points · {lname}: {zone_text}")]
     if climb["Pos"] > climb["Proj. pos"]:
         items.append(("Biggest projected climb", f"{ui.esc(climb['team'])}: {ui.ordinal(climb['Pos'])} → "
                       f"{ui.ordinal(climb['Proj. pos'])}", "Ratings say the current position undersells them"))
@@ -100,28 +127,37 @@ def table_tab(table, sim, pos, results, season, focus, cur):
                   help=f"{int(me['points'])} points from {int(me['played'])} matches"),
              dict(label="Projected points", value=f"{me['expected_points']:.0f}",
                   help=f"80 % of simulations between {me['points_p10']:.0f} and {me['points_p90']:.0f}"),
-             dict(label="Title probability", value=f"{me['p_title']:.0%}"),
-             dict(label="Top-4 probability", value=f"{me['p_top4']:.0%}"),
-             dict(label="Relegation probability", value=f"{me['p_relegation']:.0%}")])
+             dict(label="Title probability", value=ui.chance(me['p_title'])),
+             dict(label="Top-4 probability", value=ui.chance(me['p_top4'])),
+             dict(label="Relegation probability", value=ui.chance(me['p_relegation']),
+                  help=f"Finishing in the bottom {rel_n} (relegated directly)."
+                       + (f" Chance of the play-off place ({ui.ordinal(n - rel_n)}): {me['p_playoff']:.0%}; the "
+                          "play-off itself is not simulated." if po_n else ""))])
 
     leader = t.iloc[0]
     with ui.panel(f"{ui.esc(leader['team'])} lead on {int(leader['points'])} points after {int(leader['played'])} "
                   "matches", f"▸ marks {ui.esc(focus)}. Proj. pts, Title, Top 4 and Relegation come from the season "
                   "simulation.", key="lg_table"):
-        view = t[["Pos", "team", "played", "won", "drawn", "lost", "goal_diff", "points",
-                  "Form (last 5)", "expected_points", "p_title", "p_top4", "p_relegation"]].rename(columns={
+        cols = ["Pos", "team", "played", "won", "drawn", "lost", "goal_diff", "points", "Form (last 5)",
+                "expected_points", "p_title", "p_top4", "p_relegation"] + (["p_playoff"] if po_n else [])
+        view = t[cols].rename(columns={
             "team": "Team", "played": "P", "won": "W", "drawn": "D", "lost": "L", "goal_diff": "GD", "points": "Pts",
-            "expected_points": "Proj. pts", "p_title": "Title", "p_top4": "Top 4", "p_relegation": "Relegation"})
+            "expected_points": "Proj. pts", "p_title": "Title", "p_top4": "Top 4", "p_relegation": "Relegation",
+            "p_playoff": "Play-off"})
         view["Team"] = ["▸ " + x if x == focus else x for x in view["Team"]]
         px = {"Pos": 44, "P": 40, "W": 40, "D": 40, "L": 40, "GD": 48, "Pts": 48}
-        st.dataframe(view, hide_index=True, height=738, column_config={
+        st.dataframe(view, hide_index=True, height=35 * (n + 1) + 3, column_config={
             **{c: st.column_config.NumberColumn(width=w) for c, w in px.items()},
-            "Team": st.column_config.TextColumn(width=190),
+            "Team": st.column_config.TextColumn(width=175),
             "Form (last 5)": st.column_config.TextColumn(width=110),
             "Proj. pts": st.column_config.NumberColumn(format="%.0f", width=72),
             "Title": st.column_config.NumberColumn(format="percent", width=80),
             "Top 4": st.column_config.NumberColumn(format="percent", width=80),
-            "Relegation": st.column_config.NumberColumn(format="percent", width=90)})
+            "Relegation": st.column_config.NumberColumn(format="percent", width=84,
+                                                        help=f"Bottom {rel_n}: relegated directly"),
+            "Play-off": st.column_config.NumberColumn(format="percent", width=72,
+                                                      help=f"{ui.ordinal(n - rel_n)}: relegation play-off (its result "
+                                                           "is not simulated)")})
 
     l, r = st.columns([1, 1.35])
     with l:
@@ -155,8 +191,11 @@ def table_tab(table, sim, pos, results, season, focus, cur):
                 hovertemplate="%{y}<br>finishes %{x}: %{z:.1%}<extra></extra>"))
             fig.update_layout(xaxis_title="final position", yaxis=dict(autorange="reversed"))
             st.plotly_chart(style_figure(fig, 600))
-    ui.limitation(f"{cur['simulation_note'].capitalize()}. {cur['remaining_fixtures']} remaining fixtures; no "
-                  "fixture-date, injury or transfer information is used.")
+    h2h = (f" {lname} breaks ties on head-to-head results first, so near-level positions can differ from the real "
+           "rules." if cur.get("head_to_head_first") else "")
+    ui.limitation(f"{cur['simulation_note'].capitalize()}.{h2h} {cur['remaining_fixtures']} remaining fixtures; no "
+                  "fixture-date, injury or transfer information is used, and points deductions are not included. "
+                  "Top 4 is a position band, not a claim about European places.")
 
 
 def strength_tab(ratings, results, season, focus, params):
@@ -232,12 +271,12 @@ def strength_tab(ratings, results, season, focus, params):
                       "there. They are not produced by SquadSync and are not used by the Dixon-Coles model.")
 
 
-def matchup_tab(params, results, season, teams, focus):
+def matchup_tab(params, results, season, teams, focus, league="epl"):
     with ui.toolbar("mu"):
         c1, c2, c3 = st.columns([1, 1, 1.6])
-        home = c1.selectbox("Home team", teams, index=teams.index(focus), key="mu_home")
+        home = c1.selectbox("Home team", teams, index=teams.index(focus), key=f"mu_home_{league}")
         away_opts = [t for t in teams if t != home]
-        away = c2.selectbox("Away team", away_opts, key=f"mu_away_{home}")
+        away = c2.selectbox("Away team", away_opts, key=f"mu_away_{league}_{home}")
         c3.markdown(f'<p class="ss-side-label">What this is</p>What the model expects if these teams met now, using '
                     f'ratings as of {params["fitted_through"]}. A rating comparison — not a fixture prediction (no team '
                     'news, no lineups).', unsafe_allow_html=True)
@@ -306,7 +345,64 @@ def _vs_dc(o, k):
     return v, ci, head
 
 
-def evaluation_tab(met):
+def across_leagues(keys):
+    """The same protocol, tuned and tested separately in every league that has been built."""
+    rows, plot = [], []
+    for k in keys:
+        m = da.match_outcome("metrics.json", k)
+        if m is None:
+            continue
+        o = m["test"]["overall"]
+        base_v, mkt_v = _vs_dc(o, "base_rate")[0], _vs_dc(o, "market_average_odds")[0]
+        rows.append({"League": da.LEAGUE_NAMES[k], "Test matches": m["test"]["n_matches"],
+                     "Dixon-Coles RPS": o["dixon_coles"]["rps"], "Market RPS": o["market_average_odds"]["rps"],
+                     "Base-rate RPS": o["base_rate"]["rps"],
+                     "Model vs base rate": {"worse": "model better", "better": "base rate better",
+                                            "tied": "no reliable difference"}[base_v],
+                     "Market vs model": {"better": "market better", "worse": "model better",
+                                         "tied": "no reliable difference"}[mkt_v],
+                     "Half-life (days)": m["selected"]["half_life_days"], "Ridge λ": m["selected"]["ridge"],
+                     "Home goals ×": float(np.exp(m["test"]["mean_home_adv"]))})
+        plot.append((da.LEAGUE_NAMES[k], o))
+    if len(rows) < 2:
+        return
+    df = pd.DataFrame(rows)
+    n = len(df)
+    beat_base = int((df["Model vs base rate"] == "model better").sum())
+    behind_mkt = int((df["Market vs model"] == "market better").sum())
+    easiest = df.loc[df["Market RPS"].idxmin(), "League"]
+    hardest = df.loc[df["Market RPS"].idxmax(), "League"]
+    with ui.panel(f"Same model, {n} leagues: beats the base rate in {beat_base} of {n}, behind the market in "
+                  f"{behind_mkt} of {n}",
+                  "Each league is tuned on its own 2020/21–2022/23 matches and forecast week by week from 2023/24 on "
+                  "its own data. Verdicts use the paired 95 % bootstrap interval of the RPS difference; lower RPS is "
+                  "better.", key="ev_leagues"):
+        fig = go.Figure()
+        for mk in ("dixon_coles", "market_average_odds", "base_rate"):
+            fig.add_trace(go.Scatter(
+                x=[o[mk]["rps"] for _, o in plot], y=[name for name, _ in plot], mode="markers", name=MODEL_NAME[mk],
+                marker=dict(size=12, symbol=MODEL_SYMBOL[mk], color=MODEL_COLOR[mk],     # an "x" is drawn by its
+                            line=dict(color=MODEL_COLOR[mk] if MODEL_SYMBOL[mk] == "x" else SURFACE, width=2)),  # line
+                hovertemplate="%{y}<br>" + MODEL_NAME[mk] + ": RPS %{x:.4f}<extra></extra>"))
+        fig.update_layout(xaxis_title="mean RPS on the test seasons (lower = better)",
+                          yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.3, yanchor="top"))
+        st.plotly_chart(style_figure(fig, 330, legend_top=False))
+        st.dataframe(df, hide_index=True, column_config={
+            **{c: st.column_config.NumberColumn(format="%.4f") for c in ["Dixon-Coles RPS", "Market RPS",
+                                                                         "Base-rate RPS"]},
+            "Half-life (days)": st.column_config.NumberColumn(format="%.0f"),
+            "Ridge λ": st.column_config.NumberColumn(format="%g"),
+            "Home goals ×": st.column_config.NumberColumn(format="%.2f",
+                                                          help="Average fitted home advantage: the home side's "
+                                                               "expected goals are multiplied by this")})
+        ui.evidence([f"Lowest market error: <b>{easiest}</b>; highest: <b>{hardest}</b>. RPS also depends on how "
+                     "lopsided a league's matches are, so this compares how easy the matches were to call, not the "
+                     "quality of the leagues.",
+                     "The independent-Poisson ablation (ρ = 0) is shown per league in the table above when that league "
+                     "is selected."])
+
+
+def evaluation_tab(met, keys=("epl",)):
     test = met["test"]
     o = test["overall"]
     items = []
@@ -381,6 +477,8 @@ def evaluation_tab(met):
                               yaxis=dict(title="observed frequency", range=[0, 1]),
                               legend=dict(orientation="h", y=-0.2, yanchor="top"))
             st.plotly_chart(style_figure(fig, 400, legend_top=False))
+    if len(keys) > 1:
+        across_leagues(keys)
     with ui.details("Validation grid (choice of half-life and ridge)"):
         g = pd.DataFrame(met["validation_grid"])
         st.dataframe(g, hide_index=True, column_config={"rps": st.column_config.NumberColumn(format="%.5f"),

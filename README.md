@@ -194,6 +194,7 @@ Demo script and likely viva questions: [`docs/DEMO.md`](docs/DEMO.md).
 | **Ball regains and set pieces** (Opposition report) — where a team wins the ball (proxy: first action of each open-play possession), corners/free kicks taken and faced with xG | implemented and tested (proxy, labelled) | regain height vs PPDA r = -0.45 [-0.62, -0.24] over 80 teams; 0.035 xG per corner on average |
 | **Season replays** (Expected points) — each league replayed 10,000 times from its shots' xG; share of replays in which each team finished in each position | implemented and tested (descriptive) | Leicester won 9.3 % of replayed titles, Arsenal 44.2 %; mean simulated points = xPts within 0.22 |
 | **Club seasons 2015–2027** — any club of the big five leagues, season by season: points, position, shot and shots-on-target share, finishing / save proxies, points vs the market; which numbers repeat (per league and pooled) | implemented and tested (football-data.co.uk, local only) | 1,052 complete club-seasons. The market beats the points table at predicting second-half points in every league (pooled gap +0.085 [+0.063, +0.109]); SoT share clearly only in the Premier League (+0.055 [+0.007, +0.106]), pooled +0.031 [+0.007, +0.055] |
+| **Title race for the big five leagues** — Dixon-Coles ratings, rolling weekly forecast and 20,000-run season simulation for each league separately; relegation and play-off places per league; five-league comparison on *Model evaluation* | implemented and tested (football-data.co.uk, local only) | Beats the base rate and trails the bookmakers in all five leagues (e.g. La Liga RPS 0.1955 vs market 0.1894 vs base 0.2266; `docs/METHODOLOGY.md` §10.1) |
 | **Fan view and Learn page** — the app opens in a simpler Fan view (9 pages, plain-language Home for any club in the five leagues); Analyst view keeps all 20 pages. *Learn the numbers*: 22 terms with live validation sentences | implemented and tested (headless audit of every page in both views; browser check at desktop and 375 px) | — |
 | **Match centre** — any of 1,517 matches: score vs xG, result probabilities from the shots, momentum, xG race, both teams' shots, top players by xT | implemented and tested (descriptive) | e.g. Leicester 2–5 Arsenal: xG 1.60–3.28, Arsenal win in 74 % of matches with these chances; Arsenal led for 64 playing minutes |
 | **Team style map (League DNA)** — PCA of 17 team measures, 80 teams | implemented and tested (descriptive) | Main axis 53 % of variance; xT difference vs points r = 0.80 (correlation only) |
@@ -435,14 +436,14 @@ Current-season results and the match model (football-data.co.uk, kept local — 
 python -m src.data.football_data_uk
 ```
 
-Add La Liga, Serie A, Bundesliga and Ligue 1 for the Club seasons page (same source and terms):
+Add La Liga, Serie A, Bundesliga and Ligue 1 for the Club seasons and title-race pages (same source and terms):
 
 ```powershell
 python -m src.data.football_data_uk --all-leagues
 ```
 
 ```powershell
-python -m src.models.match_outcome.dixon_coles
+python -m src.models.match_outcome.dixon_coles --all-leagues
 ```
 
 ```powershell

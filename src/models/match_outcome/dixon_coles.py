@@ -1,20 +1,35 @@
 """
-Dixon-Coles match-outcome model for the Premier League (added 2026-12-06).
+Dixon-Coles match-outcome model for the big five leagues (Premier League 2026-12-06; the other four
+leagues added 2026-12-15).
 
-    python -m src.models.match_outcome.dixon_coles            # tune, evaluate, current ratings, simulation
-    python -m src.models.match_outcome.dixon_coles --quick    # small grid + few simulations (smoke test)
+    python -m src.models.match_outcome.dixon_coles                    # Premier League: tune, evaluate,
+                                                                      # current ratings, simulation
+    python -m src.models.match_outcome.dixon_coles --league laliga    # one other league
+    python -m src.models.match_outcome.dixon_coles --all-leagues      # all five, one after another
+    python -m src.models.match_outcome.dixon_coles --quick            # small grid + few simulations (smoke test)
 
 Data
 ----
-data/processed/match_results/epl_matches.csv (football-data.co.uk, built by
-src/data/football_data_uk.py): PLAYED Premier League matches 2015/16 onwards.
+data/processed/match_results/{league}_matches.csv (football-data.co.uk, built by
+src/data/football_data_uk.py): PLAYED league matches 2015/16 onwards.
+Every league is tuned, evaluated and simulated on its own matches only.
 Only dates, goals and the pre-match average odds are used. Nothing is
 invented: the current-season simulation uses only the remaining home/away
 pairings implied by the double round-robin (every pair meets once at each
 ground); the dates and order of those fixtures are unknown.
 
 The source is "All Rights Reserved": everything this module writes
-(artifacts/match_outcome/) stays local and is git-ignored.
+(artifacts/match_outcome/ for the Premier League, artifacts/match_outcome/{league}/
+for the others) stays local and is git-ignored.
+
+League formats used by the simulation (current seasons; checked against the
+data: in every completed season these places were the ones that left the league)
+  Premier League, La Liga, Serie A (20 clubs): bottom 3 relegated
+  Bundesliga, Ligue 1 (18 clubs): bottom 2 relegated, 16th to a relegation play-off
+Ties are broken by points, goal difference, goals scored, then at random. La Liga
+and Serie A use head-to-head records first, which is not modelled (La Liga
+2025/26: three clubs ended on 42 points and head-to-head, not goal difference,
+decided who went down).
 
 Model (Dixon & Coles 1997, including their time weighting)
 ----------------------------------------------------------
@@ -64,6 +79,10 @@ from src.config import PROJECT_ROOT, RESULTS_DIR, SEED
 
 OUT_DIR = PROJECT_ROOT / "artifacts" / "match_outcome"
 MATCHES_FILE = RESULTS_DIR / "epl_matches.csv"
+# league key: (name, places relegated directly, places in a relegation play-off) in the current format
+LEAGUES = {"epl": ("Premier League", 3, 0), "laliga": ("La Liga", 3, 0), "seriea": ("Serie A", 3, 0),
+           "bundesliga": ("Bundesliga", 2, 1), "ligue1": ("Ligue 1", 2, 1)}
+HEAD_TO_HEAD_FIRST = {"laliga", "seriea"}
 
 VAL_SEASONS = ["2020/21", "2021/22", "2022/23"]
 TEST_FROM = "2023/24"
@@ -78,6 +97,15 @@ OUTCOMES = ["H", "D", "A"]
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
+
+def out_dir(league="epl"):
+    """The Premier League keeps the original folder; the other leagues get a subfolder each."""
+    return OUT_DIR if league == "epl" else OUT_DIR / league
+
+
+def matches_file(league="epl"):
+    return RESULTS_DIR / f"{league}_matches.csv"
+
 
 def load_matches(path=MATCHES_FILE):
     m = pd.read_csv(path, parse_dates=["date"]).sort_values(["date", "home_team"]).reset_index(drop=True)
@@ -360,8 +388,11 @@ def remaining_fixtures(m, season, promoted):
     return df, teams
 
 
-def simulate_season(params, table, fixtures, teams, n_sims=10000, seed=SEED):
-    """Monte Carlo of the remaining fixtures from the Dixon-Coles score matrices (ratings frozen)."""
+def simulate_season(params, table, fixtures, teams, n_sims=10000, seed=SEED, relegated=3, playoff=0):
+    """Monte Carlo of the remaining fixtures from the Dixon-Coles score matrices (ratings frozen).
+
+    relegated = places relegated directly (the bottom ones), playoff = places just above them that go to a
+    relegation play-off (its result is not simulated: p_playoff is the chance of finishing there)."""
     rng = np.random.default_rng(seed)
     idx = {t: i for i, t in enumerate(teams)}
     lam, mu = expected_goals(params, fixtures["home_team"], fixtures["away_team"],
@@ -392,7 +423,8 @@ def simulate_season(params, table, fixtures, teams, n_sims=10000, seed=SEED):
         "remaining": (2 * (n - 1) - base["played"]).to_numpy(int),
         "expected_points": pts.mean(0), "points_p10": np.percentile(pts, 10, 0), "points_p90": np.percentile(pts, 90, 0),
         "expected_position": pos.mean(0),
-        "p_title": (pos == 1).mean(0), "p_top4": (pos <= 4).mean(0), "p_relegation": (pos > n - 3).mean(0),
+        "p_title": (pos == 1).mean(0), "p_top4": (pos <= 4).mean(0), "p_relegation": (pos > n - relegated).mean(0),
+        "p_playoff": ((pos > n - relegated - playoff) & (pos <= n - relegated)).mean(0),
     })
     position_dist = pd.DataFrame((pos[:, :, None] == np.arange(1, n + 1)).mean(0), index=teams,
                                  columns=[str(i) for i in range(1, n + 1)])
@@ -403,15 +435,19 @@ def simulate_season(params, table, fixtures, teams, n_sims=10000, seed=SEED):
 # Main
 # ---------------------------------------------------------------------------
 
-def run(quick=False):
+def run(quick=False, league="epl"):
     t0 = time.time()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    m, promoted_by_season = load_matches()
+    name, relegated, playoff = LEAGUES[league]
+    out = out_dir(league)
+    out.mkdir(parents=True, exist_ok=True)
+    m, promoted_by_season = load_matches(matches_file(league))
     seasons = sorted(m["season"].unique())
-    for s in seasons[1:]:
-        assert len(promoted_by_season[s]) == 3, f"{s}: expected 3 promoted teams, got {promoted_by_season[s]}"
+    for s in seasons[1:]:     # 3 a season in the 20-club leagues; 2 or 3 where a play-off decides the last place
+        assert 2 <= len(promoted_by_season[s]) <= 3, f"{s}: unexpected promoted teams {promoted_by_season[s]}"
+        if not playoff:
+            assert len(promoted_by_season[s]) == 3, f"{s}: expected 3 promoted teams, got {promoted_by_season[s]}"
     current = seasons[-1]
-    print(f"{len(m)} played matches, {seasons[0]} -> {current} (last {m['date'].max().date()})")
+    print(f"{name}: {len(m)} played matches, {seasons[0]} -> {current} (last {m['date'].max().date()})")
 
     half_lives, ridges = ([240, 730], [3.0, 10.0]) if quick else (HALF_LIVES, RIDGE)
     val_seasons = VAL_SEASONS[-1:] if quick else VAL_SEASONS
@@ -432,15 +468,20 @@ def run(quick=False):
         "base_rate": dc[["base_H", "base_D", "base_A"]].to_numpy(),
         "market_average_odds": dc[["market_H", "market_D", "market_A"]].to_numpy(),
     }
+    has_odds = np.isfinite(probs["market_average_odds"]).all(1)   # every model is scored on the same matches
+    if not has_odds.all():
+        print(f"  {int((~has_odds).sum())} test match(es) without odds left out of every model's score")
+        dc, pois, k = dc[has_odds].reset_index(drop=True), pois[has_odds].reset_index(drop=True), k[has_odds]
+        probs = {mm: p[has_odds] for mm, p in probs.items()}
     overall = summarise(probs, k)
     by_season = {s: summarise({mm: p[(dc["season"] == s).to_numpy()] for mm, p in probs.items()},
                               k[(dc["season"] == s).to_numpy()], n_boot=500)
                  for s in sorted(dc["season"].unique())}
     dc["p_H_poisson"], dc["p_D_poisson"], dc["p_A_poisson"] = probs["independent_poisson"].T
-    dc.to_csv(OUT_DIR / "test_predictions.csv", index=False)
+    dc.to_csv(out / "test_predictions.csv", index=False)
     calibration_table(probs["dixon_coles"], k).assign(model="dixon_coles").pipe(
         lambda c: pd.concat([c, calibration_table(probs["market_average_odds"], k).assign(model="market_average_odds")])
-    ).to_csv(OUT_DIR / "calibration.csv", index=False)
+    ).to_csv(out / "calibration.csv", index=False)
 
     print(f"\nTEST {TEST_FROM} -> {current}: {len(dc)} matches (half-life {hl:.0f} days, ridge {ridge:g})")
     for name, r in overall.items():
@@ -465,23 +506,25 @@ def run(quick=False):
     ratings["exp_goals_for_vs_avg"] = np.exp(params["base"] + ratings["attack"]) * ha
     ratings["exp_goals_against_vs_avg"] = np.exp(params["base"] - ratings["defence"]) * ha
     ratings = ratings.sort_values("net_rating", ascending=False).reset_index(drop=True)
-    ratings.to_csv(OUT_DIR / "current_ratings.csv", index=False)
+    ratings.to_csv(out / "current_ratings.csv", index=False)
 
     table = current_table(m, current)
     fixtures, teams = remaining_fixtures(m, current, promoted_now)
     assert len(fixtures) == len(teams) * (len(teams) - 1) - int(table["played"].sum() / 2), "fixture count mismatch"
-    sim, pos_dist = simulate_season(params, table, fixtures, teams, n_sims=2000 if quick else 20000)
-    table.to_csv(OUT_DIR / "current_table.csv", index=False)
-    sim.to_csv(OUT_DIR / "season_simulation.csv", index=False)
-    pos_dist.to_csv(OUT_DIR / "position_distribution.csv")
+    sim, pos_dist = simulate_season(params, table, fixtures, teams, n_sims=2000 if quick else 20000,
+                                    relegated=relegated, playoff=playoff)
+    table.to_csv(out / "current_table.csv", index=False)
+    sim.to_csv(out / "season_simulation.csv", index=False)
+    pos_dist.to_csv(out / "position_distribution.csv")
     print(f"\n{current}: {int(table['played'].sum() / 2)} played, {len(fixtures)} remaining round-robin fixtures simulated")
     print(sim.head(6)[["team", "current_points", "expected_points", "p_title", "p_top4"]].to_string(index=False))
 
-    with open(OUT_DIR / "params.json", "w", encoding="utf-8") as f:
+    with open(out / "params.json", "w", encoding="utf-8") as f:
         json.dump({**params, "promoted_current_season": promoted_now, "fitted_through": str(m["date"].max().date()),
-                   "half_life_days": hl, "ridge": ridge, "season": current}, f, indent=2)
+                   "half_life_days": hl, "ridge": ridge, "season": current, "league": league}, f, indent=2)
     report = {
-        "data": {"file": str(MATCHES_FILE.relative_to(PROJECT_ROOT)), "matches": int(len(m)),
+        "league": league, "league_name": name,
+        "data": {"file": str(matches_file(league).relative_to(PROJECT_ROOT)), "matches": int(len(m)),
                  "first": str(m["date"].min().date()), "last": str(m["date"].max().date()),
                  "source": "football-data.co.uk (All Rights Reserved; local use only)",
                  "market": "average pre-match odds (odds_avg_*), overround removed by normalisation",
@@ -491,23 +534,31 @@ def run(quick=False):
                      "test_seasons": sorted(dc["season"].unique().tolist()), "quick": quick},
         "validation_grid": grid.to_dict("records"),
         "selected": {"half_life_days": hl, "ridge": ridge},
-        "test": {"n_matches": int(len(dc)), "overall": overall, "by_season": by_season,
+        "test": {"n_matches": int(len(dc)), "n_without_odds_excluded": int((~has_odds).sum()),
+                 "overall": overall, "by_season": by_season,
                  "mean_rho": float(dc["rho"].mean()), "mean_home_adv": float(dc["home_adv"].mean()),
                  "all_fits_converged": bool(dc["converged"].all())},
         "current": {"season": current, "played": int(table["played"].sum() / 2),
-                    "remaining_fixtures": int(len(fixtures)), "promoted": promoted_now,
+                    "remaining_fixtures": int(len(fixtures)), "promoted": promoted_now, "clubs": len(teams),
+                    "relegated_places": relegated, "playoff_places": playoff,
+                    "head_to_head_first": league in HEAD_TO_HEAD_FIRST,
                     "simulation_note": "ratings frozen at the last data date; remaining fixtures from the double "
                                        "round-robin (dates unknown); ties after points, goal difference and goals "
                                        "scored broken at random (head-to-head not modelled)"},
         "runtime_seconds": round(time.time() - t0, 1),
     }
-    with open(OUT_DIR / "metrics.json", "w", encoding="utf-8") as f:
+    with open(out / "metrics.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print(f"\nSaved to {OUT_DIR} ({report['runtime_seconds']} s)")
+    print(f"\nSaved to {out} ({report['runtime_seconds']} s)")
     return report
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--quick", action="store_true")
-    run(quick=ap.parse_args().quick)
+    ap.add_argument("--league", default="epl", choices=list(LEAGUES))
+    ap.add_argument("--all-leagues", action="store_true", help="every league whose results file exists")
+    a = ap.parse_args()
+    for lg in ([k for k in LEAGUES if matches_file(k).exists()] if a.all_leagues else [a.league]):
+        run(quick=a.quick, league=lg)
+        print()

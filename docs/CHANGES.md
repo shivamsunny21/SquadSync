@@ -444,3 +444,27 @@ Checked: 49 tests pass; every page runs headless in both views with no exception
 all 167 clubs of the five leagues on Club seasons; browser check at 1440 px and 375 px. Computed champions of
 every completed season match the real ones in all five leagues. Data stay local. Status: implemented and tested.
 
+### Title race for all five leagues (2026-12-15)
+
+Asked for: the "Table & title race" page for La Liga, Serie A, the Bundesliga and Ligue 1, not only the
+Premier League.
+
+| File | Change |
+|---|---|
+| `src/models/match_outcome/dixon_coles.py` | `--league` and `--all-leagues`; each league tuned, tested and simulated on its own matches; outputs in `artifacts/match_outcome/{league}/` (Premier League folder unchanged); relegation places per league (bottom 3, or bottom 2 plus a play-off place in the 18-club leagues) and a new `p_playoff`; promoted-team check allows 2 or 3 where a play-off decides; a test match without odds would be dropped from every model's score |
+| `app/views/current_season.py` | League pills; header, table, KPIs and caveats follow the league; Play-off column where it exists; table height follows the number of clubs; head-to-head caveat for La Liga and Serie A; new "Same model, five leagues" panel on Model evaluation |
+| `app/views/overview.py` | Home shows title and top-four chances for every club with a simulation and opens that league's title race with the club highlighted |
+| `app/views/learn.py` | Dixon-Coles validation sentence covers every league built; links renamed "Title race" |
+| `app/ui.py` | `sticky_choice`: clicking the selected league pill again no longer clears it (also used on Club seasons); `chance`: a small simulated chance shows as "<1 %", never "0 %" |
+| `app/data_access.py` | `match_outcome(name, league)`, `results(league)`, `leagues_with_model()`, one `LEAGUE_NAMES` |
+| `app/streamlit_app.py` | Fan section "This season"; analyst section "Big five · recent", page "Title race 2026/27" |
+| `tests/test_core.py` | Relegation and play-off places in the simulation (50 tests) |
+
+Checked: re-running the Premier League with the new code reproduced every earlier Premier League artifact
+exactly; title, top-4, relegation and play-off probabilities sum to 1, 4, 3 (or 2) and 1 in every league; each
+league's current table equals the Club seasons table; every page runs headless in both views with no exceptions;
+all 96 clubs highlighted on the title race and picked on Home, all 167 clubs on Club seasons, the league pill
+kept when clicked twice; browser check at 1440 px and 375 px. Results: Dixon-Coles beats the base rate and trails the
+bookmakers in all five leagues (`docs/METHODOLOGY.md` §10.1). Data and artifacts stay local. Status:
+implemented and tested.
+

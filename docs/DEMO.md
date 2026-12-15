@@ -86,6 +86,13 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
 * If asked "why no recent player data?": StatsBomb's free data has no recent Premier League season, and
   the FPL API's terms forbid automated extraction (§28(d)). We checked and did not use it.
 
+## 4e+. Title race, any big-five league (45 s)
+* *Table & title race*: switch the league pills. Bundesliga and Ligue 1 show a Play-off column (16th).
+* Serie A and Bundesliga: the simulation's favourite is not the current leader (three years of results
+  count, recent ones more). Say that this is the model's assumption, not team news.
+* *Model evaluation* → "Same model, five leagues": beats the base rate in 5 of 5, behind the bookmakers in
+  5 of 5. Lower RPS in some leagues means easier-to-call matches, not a better model.
+
 ## 4f. Fan view and Learn (45 s)
 * The app opens in the Fan view: Home shows "this season" for any club of the five leagues and seven
   question cards; "Learn the numbers" explains xG, xT, PDO and the rest, each with a validation sentence

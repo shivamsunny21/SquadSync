@@ -374,6 +374,28 @@ def test_match_scores_and_remaining_round_robin():
     assert fx.loc[fx.home_team == "C", "home_promoted"].all()
 
 
+def test_season_simulation_relegation_and_playoff_places():
+    from src.models.match_outcome.dixon_coles import LEAGUES, out_dir, OUT_DIR, remaining_fixtures, simulate_season
+    teams = ["A", "B", "C", "D", "E", "F"]
+    params = {"base": 0.2, "home": 0.25, "rho": -0.05, "prom_att": 0.0, "prom_def": 0.0,
+              "att": {t: 0.1 * i for i, t in enumerate(teams)}, "dfn": {t: 0.05 * i for i, t in enumerate(teams)}}
+    m = pd.DataFrame({"season": "X", "home_team": ["A"], "away_team": ["B"], "home_goals": [2], "away_goals": [0]})
+    fx, _ = remaining_fixtures(m, "X", promoted=[])
+    table = pd.DataFrame({"team": teams, "played": [1, 1, 0, 0, 0, 0], "points": [3, 0, 0, 0, 0, 0],
+                          "goal_diff": [2, -2, 0, 0, 0, 0], "goals_for": [2, 0, 0, 0, 0, 0]})
+    sim, pos = simulate_season(params, table, fx, teams, n_sims=500, relegated=2, playoff=1)
+    assert sim["p_title"].sum() == pytest.approx(1) and sim["p_top4"].sum() == pytest.approx(4)
+    assert sim["p_relegation"].sum() == pytest.approx(2) and sim["p_playoff"].sum() == pytest.approx(1)
+    assert ((sim["p_relegation"] + sim["p_playoff"]) <= 1 + 1e-12).all()   # one place per simulated season
+    assert np.allclose(pos.sum(axis=1), 1) and np.allclose(pos.sum(axis=0), 1)
+    assert (sim["remaining"] == 2 * (len(teams) - 1) - sim.set_index("team").loc[sim["team"], "played"].values).all()
+    no_po, _ = simulate_season(params, table, fx, teams, n_sims=200, relegated=3)
+    assert (no_po["p_playoff"] == 0).all() and no_po["p_relegation"].sum() == pytest.approx(3)
+    # Premier League keeps its original folder; the 18-club leagues relegate two and send one to a play-off
+    assert out_dir("epl") == OUT_DIR and out_dir("ligue1") == OUT_DIR / "ligue1"
+    assert LEAGUES["bundesliga"][1:] == (2, 1) and LEAGUES["seriea"][1:] == (3, 0)
+
+
 def test_synergy_shrinks_to_expectation_without_history():
     from src.models.compatibility.synergy import credibility_rate, synergy_lift, team_scale
     assert credibility_rate(j=5.0, m=0.0, e=2.0) == pytest.approx(2.0)          # no history -> expectation

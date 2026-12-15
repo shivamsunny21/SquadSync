@@ -78,7 +78,7 @@ with st.sidebar:
         ui.side_label("Workspace")
         st.selectbox("Event dataset", AVAILABLE, key="dataset", format_func=lambda d: da.SHORT_LABEL.get(d, d),
                      help="StatsBomb open event data used by the squad, player and model pages. The League pages "
-                          "always use football-data.co.uk Premier League results.")
+                          "always use football-data.co.uk results of the big five leagues.")
     TEAMS = da.teams()
     team = st.selectbox("Your team" if FAN else "Focus team", TEAMS, key=f"team_{da.DATASET}",
                         help="Pages start with this team; pick it once here. Pages that compare two teams ask "
@@ -96,7 +96,7 @@ def fan_pages():
     """A short menu for fans: what is happening now, the matches and players to explore, and the glossary."""
     return {
         "Start": [page(overview.render, "Home", ":material/space_dashboard:", "home", default=True)],
-        "Premier League now": [
+        "This season": [
             page(current_season.render, "Table & title race 2026/27", ":material/leaderboard:", "league"),
             page(club_seasons.render, "Club history 2015–2027", ":material/timeline:", "seasons"),
         ],
@@ -135,8 +135,8 @@ pages = {
         page(xpts.render, "Expected points", ":material/casino:", "xpts"),
         page(league_dna.render, "League DNA", ":material/scatter_plot:", "league-dna"),
     ],
-    "Premier League · recent": [
-        page(current_season.render, "Premier League 2026/27", ":material/leaderboard:", "league"),
+    "Big five · recent": [
+        page(current_season.render, "Title race 2026/27", ":material/leaderboard:", "league"),
         page(club_seasons.render, "Club seasons 2015–2027", ":material/timeline:", "seasons"),
     ],
     "Research": [page(replication.render, "Replication study", ":material/science:", "replication"),

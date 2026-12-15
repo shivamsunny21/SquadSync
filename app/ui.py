@@ -263,6 +263,16 @@ def focus_team(ctx):
     return team if team in da.teams() else da.PRIMARY_TEAM
 
 
+def sticky_choice(key, options, default):
+    """Value for a st.pills / segmented_control key that never ends up empty. Call it BEFORE the widget is drawn:
+    clicking the selected pill again would clear it, so the last real choice is put back (first visit: default)."""
+    last = f"_{key}_last"
+    if st.session_state.get(key) not in options:
+        st.session_state[key] = st.session_state.get(last) if st.session_state.get(last) in options else default
+    st.session_state[last] = st.session_state[key]
+    return st.session_state[key]
+
+
 def pick_player(where, names, default, key, label="Player", fmt=None, help=None):
     """Player select that remembers the last player chosen on any page (when they are in this list)."""
     shared = st.session_state.get("_ss_player")
@@ -330,6 +340,16 @@ def verdict_html(v):
     icon, cls, text = {"better": ("✓", "v-good", "reliably better"), "worse": ("✗", "v-bad", "reliably worse"),
                        "tied": ("≈", "v-tie", "not distinguishable")}[v]
     return f'<span class="ss-verdict {cls}">{icon} {text}</span>'
+
+
+def chance(p):
+    """A simulated share as a whole percentage that never rounds a real but small chance down to 0 % (or a
+    near-certainty up to 100 %)."""
+    if 0 < p < 0.01:
+        return "<1 %"
+    if 0.99 < p < 1:
+        return ">99 %"
+    return f"{int(p * 100 + 0.5)} %"           # half rounds up (format() would round 0.5 % to even, i.e. 0 %)
 
 
 def ordinal(n):

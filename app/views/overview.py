@@ -26,8 +26,9 @@ MODULES = [
     ("xg", "sports_soccer", "Expected goals",
      "Neural and gradient-boosted xG from pre-shot features and freeze frames, against a logistic baseline.",
      ("nn", "ml")),
-    ("league", "leaderboard", "Premier League 2026/27",
-     "Dixon-Coles team ratings, a rolling forecast scored against bookmaker odds and a season simulation.",
+    ("league", "leaderboard", "Title race 2026/27",
+     "Big five leagues: Dixon-Coles team ratings, a rolling forecast scored against bookmaker odds and a season "
+     "simulation.",
      ("stat", "fd")),
     ("seasons", "timeline", "Club seasons 2015–2027",
      "Any club of the big five leagues, twelve seasons: points, shot shares, finishing and saves, points vs the "
@@ -260,7 +261,8 @@ def _kpis(ts, team, full):
 FAN_START = [
     # url, icon, question, what you get
     ("league", "leaderboard", "How is the season going?",
-     "The 2026/27 table, each team's chance of the title, top four or relegation, and any matchup."),
+     "The 2026/27 table of any big-five league, each team's chance of the title, top four or relegation, and any "
+     "matchup."),
     ("seasons", "timeline", "How has my club changed?",
      "Twelve seasons of any club in the big five leagues: points, how much of the game it had, and whether it beat "
      "expectations."),
@@ -289,8 +291,7 @@ def _form_html(tr, team, season, n=5):
     return chips, detail
 
 
-LEAGUE_NAMES = {"epl": "Premier League", "laliga": "La Liga", "seriea": "Serie A", "bundesliga": "Bundesliga",
-                "ligue1": "Ligue 1"}
+LEAGUE_NAMES = da.LEAGUE_NAMES
 
 
 def _open_club_history(ctx, league, team):
@@ -302,11 +303,19 @@ def _open_club_history(ctx, league, team):
         st.switch_page(page)
 
 
+def _open_title_race(ctx, league, team):
+    """Open Table & title race on this league with this club highlighted (the page reads these widget keys)."""
+    page = ctx.get("pages", {}).get("league")
+    if page is not None:
+        st.session_state["lg_league"] = league
+        st.session_state[f"lg_focus_{league}"] = team
+        st.switch_page(page)
+
+
 def _season_now(ctx):
     """This season for any club of the five leagues: standing and form from football-data.co.uk results; title and
-    top-four chances only where the season simulation exists (the Premier League)."""
+    top-four chances where that league's season simulation has been built."""
     cs, res = da.match_outcome("club_seasons/season_table.csv"), da.match_outcome("club_seasons/club_seasons.json")
-    table, sim, met = (da.match_outcome(f) for f in ("current_table.csv", "season_simulation.csv", "metrics.json"))
     if cs is None or res is None:
         return
     if "league" not in cs:
@@ -334,13 +343,14 @@ def _season_now(ctx):
         dict(label="Won-drawn-lost", value=f"{int(r['W'])}-{int(r['D'])}-{int(r['L'])}",
              help=f"goals {int(r['GF'])}–{int(r['GA'])}"),
     ]
-    in_sim = lg == "epl" and sim is not None and team in set(sim["team"])
+    sim = da.match_outcome("season_simulation.csv", lg)
+    in_sim = sim is not None and team in set(sim["team"])
     if in_sim:
         sm = sim.set_index("team").loc[team]
-        cards += [dict(label="Title chance", value=f"{sm['p_title'] * 100:.0f} %",
+        cards += [dict(label="Title chance", value=ui.chance(sm['p_title']),
                        help="Share of simulated finishes of the season in which the team ends first (Dixon-Coles "
                             "ratings)."),
-                  dict(label="Top-four chance", value=f"{sm['p_top4'] * 100:.0f} %",
+                  dict(label="Top-four chance", value=ui.chance(sm['p_top4']),
                        help="Share of simulated finishes in the top four.")]
     else:
         cards.append(dict(label="Shots-on-target share", value=f"{r['sotr'] * 100:.0f} %",
@@ -355,10 +365,12 @@ def _season_now(ctx):
                     f'font-size:.78rem;margin-left:.4rem">{detail}</span></div>', unsafe_allow_html=True)
     a, b = st.columns(2)
     with a:
-        if lg == "epl":
-            ui.page_link(ctx, "league", "Full table and title race")
+        if in_sim:
+            if st.button(f"{LEAGUE_NAMES[lg]} table and title race", icon=":material/leaderboard:", key="fh_race",
+                         type="tertiary"):
+                _open_title_race(ctx, lg, team)
         else:
-            st.caption("Title-race simulation: Premier League only for now.")
+            st.caption(f"Title-race simulation not built for {LEAGUE_NAMES[lg]} yet.")
     with b:
         if st.button(f"{team}, season by season", icon=":material/timeline:", key="fh_hist", type="tertiary"):
             _open_club_history(ctx, lg, team)
@@ -409,8 +421,8 @@ def _did_you_know():
 
 
 def fan_home(ctx):
-    met = da.match_outcome("metrics.json")
-    meta = ([f"Premier League results to {met['data']['last']}"] if met else []) + [
+    met = da.match_outcome("club_seasons/club_seasons.json")
+    meta = ([f"Big five league results to {met['latest_match_date']}"] if met else []) + [
         "1,517 matches with every pass and shot (2015/16)", "Real data only — nothing invented"]
     ui.hero("Football, explained with real data",
             "See how your team is doing right now, relive any of 1,517 matches pass by pass, find players who play "
@@ -448,7 +460,7 @@ def render(ctx):
             "never saw.", eyebrow=f"SquadSync · {label}", meta=meta)
     ui.plain(ctx, "SquadSync turns raw match events (every pass, shot and tackle) into explainable insights: who fits "
                   "with whom, how a team's passing depends on key players, how likely a shot was to be scored, which "
-                  "formation suits the squad, and how the current Premier League season may end.")
+                  "formation suits the squad, and how the current season of the big five leagues may end.")
 
     ui.section(f"{ui.esc(team)} at a glance", f"{label} · change the team in the sidebar")
     t = _kpis(ts, team, full)

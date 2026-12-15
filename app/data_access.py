@@ -18,6 +18,8 @@ from src.config import (ARTIFACTS_DIR, DATASET, DATASETS, DEFAULT_DATASET, GNN_D
 COMPAT_DIR = ARTIFACTS_DIR / "compatibility"
 MATCH_OUTCOME_DIR = PROJECT_ROOT / "artifacts" / "match_outcome"
 
+LEAGUE_NAMES = {"epl": "Premier League", "laliga": "La Liga", "seriea": "Serie A", "bundesliga": "Bundesliga",
+                "ligue1": "Ligue 1"}
 SHORT_LABEL = {"leverkusen_2023_24": "Bundesliga 2023/24 · Leverkusen", "epl_2015_16": "Premier League 2015/16",
                "arsenal_2003_04": "Premier League 2003/04 · Arsenal"}
 FULL_SEASON = {"epl_2015_16": True, "leverkusen_2023_24": False, "arsenal_2003_04": False}
@@ -89,8 +91,14 @@ def xg(name):
     return _load(XG_DIR / name)
 
 
-def match_outcome(name):
-    return _load(MATCH_OUTCOME_DIR / name)
+def match_outcome(name, league="epl"):
+    """artifacts/match_outcome/ (Premier League and the shared club_seasons/ folder) or its {league}/ subfolder."""
+    return _load((MATCH_OUTCOME_DIR if league == "epl" else MATCH_OUTCOME_DIR / league) / name)
+
+
+def leagues_with_model():
+    """League keys, in LEAGUE_NAMES order, whose Dixon-Coles title race has been built."""
+    return [k for k in LEAGUE_NAMES if match_outcome("metrics.json", k) is not None]
 
 
 def other_dataset(name, rel):
@@ -98,9 +106,9 @@ def other_dataset(name, rel):
     return _load(dataset_dirs(name)[1] / rel)
 
 
-def results():
-    """football-data.co.uk Premier League results (local only)."""
-    p = RESULTS_DIR / "epl_matches.csv"
+def results(league="epl"):
+    """football-data.co.uk results, one row per match (local only)."""
+    p = RESULTS_DIR / f"{league}_matches.csv"
     return read_csv(str(p), p.stat().st_mtime) if p.exists() else None
 
 

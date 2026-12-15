@@ -486,8 +486,9 @@ season summary** with this warning, never as a stable partnership trait.
 ## 10. Match model: Dixon-Coles (added 2026-12-06; `src/models/match_outcome/dixon_coles.py`)
 
 **Data.** Results and average pre-match odds for every Premier League match from 2015/16 to
-2026-12-03 (4,310 matches; football-data.co.uk, local use only, see `docs/DATA.md`). This is the
-only current-season data in the project; it contains scores, not events.
+2026-12-06 (4,320 matches; football-data.co.uk, local use only, see `docs/DATA.md`). This is
+current-season data; it contains scores, not events. (Numbers in this section refreshed on
+2026-12-15 from the rebuilt artifacts; the other four leagues follow in §10.1.)
 
 **Model.** Home goals ~ Poisson(λ), away goals ~ Poisson(μ) with
 log λ = base + home + att_home − def_away and log μ = base + att_away − def_home, plus the
@@ -503,20 +504,20 @@ converged.
 three years of matches only, then predicts that week. Half-life ∈ {120, 240, 365, 730} days and
 ridge ∈ {1, 3, 10, 30} were chosen on the 2020/21–2022/23 seasons (RPS) → **half-life 240 days,
 ridge 3** (validation RPS 0.2077). Test seasons: 2023/24, 2024/25, 2025/26 and the 2026/27 season so
-far — 1,270 matches never used for any choice.
+far — 1,280 matches never used for any choice.
 
 **Scores.** Ranked probability score (RPS, the standard for ordered H/D/A outcomes), log loss,
 Brier, accuracy. Differences are paired, with 95 % CIs from a bootstrap over matches.
 
-| Model (test, 1,270 matches) | RPS | Log loss | Brier | Accuracy | Δ RPS vs Dixon-Coles (95 % CI) |
+| Model (test, 1,280 matches) | RPS | Log loss | Brier | Accuracy | Δ RPS vs Dixon-Coles (95 % CI) |
 |---|---|---|---|---|---|
-| Dixon-Coles | 0.2007 | 0.984 | 0.586 | 51.7 % | — |
-| Independent Poisson (ρ = 0 ablation) | 0.2008 | 0.985 | 0.587 | 51.7 % | −0.0001 … +0.0002 (tied) |
-| Base rate (H/D/A frequencies) | 0.2316 | 1.074 | 0.650 | 43.1 % | +0.0243 … +0.0378 (worse) |
-| Bookmaker market (average odds, overround removed) | **0.1967** | **0.971** | **0.578** | **53.6 %** | −0.0072 … −0.0009 (better) |
+| Dixon-Coles | 0.2007 | 0.985 | 0.587 | 51.5 % | — |
+| Independent Poisson (ρ = 0 ablation) | 0.2008 | 0.986 | 0.588 | 51.5 % | −0.0001 … +0.0003 (tied) |
+| Base rate (H/D/A frequencies) | 0.2313 | 1.075 | 0.651 | 43.0 % | +0.0237 … +0.0374 (worse) |
+| Bookmaker market (average odds, overround removed) | **0.1970** | **0.974** | **0.580** | **53.4 %** | −0.0067 … −0.0004 (better) |
 
 Per test season, Dixon-Coles RPS: 0.1913 (2023/24), 0.1977 (2024/25), 0.2101 (2025/26),
-0.2097 (2026/27, 130 matches). Mean fitted ρ = −0.025; mean home advantage = 0.175 on the log
+0.2086 (2026/27, 140 matches). Mean fitted ρ = −0.025; mean home advantage = 0.175 on the log
 scale (home expected goals × 1.19).
 
 **Interpretation.** The model is clearly better than base rates and clearly worse than the market,
@@ -525,11 +526,67 @@ as expected: bookmakers see team news, injuries and transfers; this model sees o
 a transparent, reproducible baseline for "current strength", not as a predictor that beats the
 market.
 
-**Season projection (2026/27).** Ratings frozen at the last data date; the 250 remaining fixtures of
+**Season projection (2026/27).** Ratings frozen at the last data date; the 240 remaining fixtures of
 the double round-robin (dates unknown) are simulated 20,000 times; ties after points, goal
 difference and goals scored are broken at random (head-to-head not modelled). Outputs: expected
 points with 10th–90th percentiles, expected position, P(title), P(top 4), P(relegation). These are
 model outputs conditional on the stated assumptions, not forecasts with team news.
+
+### 10.1 The other four leagues (added 2026-12-15)
+
+`python -m src.models.match_outcome.dixon_coles --all-leagues` runs exactly the same code, grid and
+protocol on La Liga, Serie A, the Bundesliga and Ligue 1 (football-data.co.uk, results through
+2026-12-06/07, local use only). Each league is tuned on its own 2020/21–2022/23 matches and tested
+week by week on its own 2023/24 → 2026/27 matches; nothing is shared between leagues. Outputs go to
+`artifacts/match_outcome/{league}/` (the Premier League keeps `artifacts/match_outcome/`). Re-running
+the Premier League with the new code reproduced every earlier Premier League artifact exactly (same
+seed and data; the only change is a new `p_playoff` column, all zero there).
+
+| League | Half-life, ridge | Test matches | Dixon-Coles RPS | Market RPS, Δ vs DC (95 % CI) | Base-rate RPS, Δ vs DC (95 % CI) | ρ = 0 ablation, Δ | Home goals × |
+|---|---|---|---|---|---|---|---|
+| Premier League | 240 d, 3 | 1,280 | 0.2007 | 0.1970, −0.0067 … −0.0004 | 0.2313, +0.0237 … +0.0374 | −0.0001 … +0.0003 | 1.19 |
+| La Liga | 730 d, 3 | 1,292 | 0.1955 | 0.1894, −0.0088 … −0.0035 | 0.2266, +0.0249 … +0.0373 | −0.0001 … +0.0001 | 1.31 |
+| Serie A | 240 d, 1 | 1,280 | 0.1946 | 0.1882, −0.0092 … −0.0036 | 0.2300, +0.0280 … +0.0425 | −0.0001 … +0.0003 | 1.16 |
+| Bundesliga | 365 d, 10 | 1,026 | 0.2031 | 0.1937, −0.0125 … −0.0061 | 0.2318, +0.0222 … +0.0350 | −0.0002 … +0.0005 | 1.25 |
+| Ligue 1 | 240 d, 3 | 1,035 | 0.2108 | 0.2031, −0.0109 … −0.0047 | 0.2331, +0.0150 … +0.0296 | −0.0004 … +0.0001 | 1.20 |
+
+The Premier League result replicates in every league: the model is reliably better than base rates,
+reliably worse than the bookmakers, and the ρ correction is indistinguishable from zero for H/D/A
+probabilities. Every fit converged. No test match lacked odds (the one Serie A match without odds,
+2021/22, falls in a validation season, where odds are not used; the code would drop such a match
+from every model's score). Differences in RPS between leagues mostly reflect how lopsided the
+matches are, not the model: compare the market column, which is lowest in Serie A and highest in
+Ligue 1.
+
+**League formats in the simulation** (current season, checked against the data: in every completed
+season the clubs that left the league next season were exactly these places, except where a play-off
+or head-to-head decided):
+
+| League | Clubs | Relegated directly | Relegation play-off | Ties after points |
+|---|---|---|---|---|
+| Premier League, La Liga, Serie A | 20 | bottom 3 | — | goal difference, goals scored, random |
+| Bundesliga, Ligue 1 | 18 | bottom 2 | 16th (result not simulated; `p_playoff` = chance of finishing there) | goal difference, goals scored, random |
+
+La Liga and Serie A break ties on head-to-head records first, which is not modelled. The data show
+why that matters: La Liga 2025/26 ended with three clubs on 42 points, goal difference puts Levante
+18th, but the club that left the league was Mallorca (17th on goal difference). "Top 4" is reported
+as a position band, not as a claim about European places (those depend on cups and UEFA coefficients).
+Points deductions are not modelled.
+
+**2026/27 so far** (ratings frozen at the last data date, 20,000 simulations per league):
+
+| League | Played / remaining | Leader now | Title favourite in the simulation | Highest relegation probability |
+|---|---|---|---|---|
+| Premier League | 140 / 240 | Arsenal, 31 pts | Arsenal 72.8 % (Manchester City 19.6 %) | Ipswich Town 85.0 % |
+| La Liga | 152 / 228 | Barcelona, 45 pts | Barcelona 94.2 % (Real Madrid 5.5 %) | Malaga 99.9 % (5 pts from 15) |
+| Serie A | 140 / 240 | Lazio, 36 pts | Inter Milan 53.3 % (Roma 34.0 %) | Venezia 70.8 % |
+| Bundesliga | 108 / 198 | Borussia Dortmund, 27 pts | Bayern Munich 81.8 % (Dortmund 11.4 %) | Schalke 04 71.4 % |
+| Ligue 1 | 117 / 189 | Paris Saint-Germain, 32 pts | Paris Saint-Germain 96.7 % (Marseille 1.1 %) | Le Havre 77.1 % |
+
+In Serie A and the Bundesliga the simulation's favourite is not the current leader: the ratings
+weight three years of results (half-life 240 and 365 days), so a strong side a few points behind is
+favoured over a leader with a weaker record. That is the model's assumption, stated, not a
+forecast with team news.
 
 ---
 
@@ -883,10 +940,10 @@ somewhat optimistic: seasons of the same club are not independent.
 The dashboard opens in a **Fan** view; a switch in the sidebar (or `?mode=analyst` in the address) gives the
 **Analyst** view. Nothing is computed differently; the views differ in how much is shown.
 
-* **Fan view.** Nine pages in four plain-language sections (Start · Premier League now · Relive 2015/16 ·
+* **Fan view.** Nine pages in four plain-language sections (Start · This season · Relive 2015/16 ·
   Learn); the dataset selector and the build status are hidden. Home answers "how is my club doing?" for any
   of the 96 clubs in the big five leagues this season (position, points, record, last five results; title and
-  top-four chances only for the Premier League, the one league with a season simulation), then seven
+  top-four chances from that league's season simulation, §10.1), then seven
   question-shaped entry points and five "Did you know?" facts. Every number on Home is read from the saved
   results; a fact whose artifact is missing is left out.
 * **Analyst view.** All 20 pages, the dataset selector and the build status, as before.

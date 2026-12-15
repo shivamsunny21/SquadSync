@@ -136,10 +136,21 @@ def _role_check():
 
 
 def _dc_check():
-    o = da.match_outcome("metrics.json")["test"]["overall"]
-    return (f"Week-by-week forecasts on {da.match_outcome('metrics.json')['test']['n_matches']:,} later matches: RPS "
-            f"{o['dixon_coles']['rps']:.4f}, bookmakers {o['market_average_odds']['rps']:.4f}, base rate "
-            f"{o['base_rate']['rps']:.4f} (lower is better). It beats the base rate, not the market.")
+    mets = {k: da.match_outcome("metrics.json", k) for k in da.leagues_with_model()}
+    o, n = mets["epl"]["test"]["overall"], mets["epl"]["test"]["n_matches"]
+    text = (f"Premier League, week-by-week forecasts on {n:,} later matches: RPS {o['dixon_coles']['rps']:.4f}, "
+            f"bookmakers {o['market_average_odds']['rps']:.4f}, base rate {o['base_rate']['rps']:.4f} (lower is "
+            "better).")
+    if len(mets) > 1:
+        def ci_sign(m, k):
+            lo, hi = m["test"]["overall"][k]["diff_vs_dixon_coles_ci95"]["rps"]
+            return 1 if lo > 0 else -1 if hi < 0 else 0
+        beat_base = sum(ci_sign(m, "base_rate") > 0 for m in mets.values())
+        behind = sum(ci_sign(m, "market_average_odds") < 0 for m in mets.values())
+        total = sum(m["test"]["n_matches"] for m in mets.values())
+        text += (f" Tuned and tested separately in each of {len(mets)} leagues ({total:,} test matches): it beats the "
+                 f"base rate in {beat_base} and trails the bookmakers in {behind}.")
+    return text
 
 
 def _gnn_check():
@@ -178,7 +189,7 @@ TERMS = [
      "Shot share (TSR) = shots for / (for + against); shots-on-target share = the same with shots on target. "
      "football-data.co.uk results, every season of the big five leagues since 2015/16.", _share_check,
      "It ignores shot quality: ten long shots count as much as ten tap-ins.",
-     [("seasons", "Club history"), ("league", "Premier League now")]),
+     [("seasons", "Club history"), ("league", "Title race")]),
     ("pdo", "PDO · finishing + saving 'luck'", "Results, luck & prediction",
      "Goals scored per shot on target plus the share of the opponents' shots on target that were kept out. 100 is "
      "average; far above usually comes back down.",
@@ -201,13 +212,13 @@ TERMS = [
      "What the bookmakers expected before each match, turned into expected points.",
      "Average pre-match odds → probabilities (the bookmakers' margin removed by normalising) → 3 P(win) + P(draw).",
      _market_check, "The market already knows about injuries and form; beating it is very hard.",
-     [("seasons", "Club history"), ("league", "Premier League now")]),
+     [("seasons", "Club history"), ("league", "Title race")]),
     ("dc", "Dixon-Coles team ratings", "Models & statistics",
      "An attack and a defence rating for every team, learned from recent scores, used to play out the rest of the "
      "season.",
      "Poisson goals with a correction for low scores (Dixon & Coles 1997), recent matches weighted more, refitted "
      "before every week of a rolling forecast and scored on matches it had not seen.", _dc_check,
-     "It only sees goals: not shots, injuries or transfers.", [("league", "Premier League now")]),
+     "It only sees goals: not shots, injuries or transfers.", [("league", "Title race")]),
     ("xt", "xT · expected threat", "Moving the ball",
      "How much a pass or carry raised the chance of a goal soon after. Moving the ball from midfield into the box "
      "earns a lot.",
@@ -277,7 +288,7 @@ TERMS = [
      "better.",
      "Epstein's (1969) score for ordered outcomes: mean squared difference of the cumulative forecast and outcome.",
      None, "Differences look tiny (0.19 vs 0.20) but are meaningful over thousands of matches.",
-     [("league", "Premier League now")]),
+     [("league", "Title race")]),
     ("ci", "95 % interval (bootstrap)", "Models & statistics",
      "The range a number would probably fall in with different matches. If a difference's range includes 0, we do "
      "not claim it.",

@@ -11,8 +11,7 @@ import ui
 from src.viz.pitch import AXIS, BLUE, GRID, INK, INK2, MUTED, ORANGE, rgba, style_figure
 
 DIR = "club_seasons/"
-LEAGUE_NAMES = {"epl": "Premier League", "laliga": "La Liga", "seriea": "Serie A", "bundesliga": "Bundesliga",
-                "ligue1": "Ligue 1"}
+LEAGUE_NAMES = da.LEAGUE_NAMES
 
 
 def _short(season):
@@ -154,9 +153,8 @@ def render(ctx):
     focus = ctx.get("team")
     home = next((k for k in keys if focus in set(st_all[st_all["league"] == k]["team"])), "epl")
     with ui.toolbar("seasons"):
-        if st.session_state.get("cs_league") not in keys:            # first visit, or a stale value
-            st.session_state["cs_league"] = home
-        league = st.pills("League", keys, format_func=LEAGUE_NAMES.get, key="cs_league") or home
+        league = ui.sticky_choice("cs_league", keys, home)          # first visit: the focus team's league
+        st.pills("League", keys, format_func=LEAGUE_NAMES.get, key="cs_league")
         c1, c2 = st.columns([1.1, 2])
         st_tab = st_all[st_all["league"] == league]
         teams = sorted(st_tab["team"].unique())
