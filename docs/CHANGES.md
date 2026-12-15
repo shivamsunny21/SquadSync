@@ -248,7 +248,7 @@ team-name fix below.
 | `app/views/scout.py`, `threat.py`, `league_dna.py`, `data_quality.py` *(new)* | New pages (section *Four leagues · 2015/16*; Data quality under Research). They do not depend on the sidebar dataset switch and are exempt from its missing-artifact guard |
 | `app/streamlit_app.py` | Registers the four pages |
 | `tests/test_core.py` | 8 new tests: goal counting, on-pitch sweep, missing fixtures, cross-league loader, xT value iteration on a 2-cell pitch, xT exclusions and move values, re-identification ranks, artifact consistency (36 pass) |
-| `docs/DATA.md`, `docs/DATA_QUALITY.md` *(new)*, `docs/ROADMAP.md` *(new)*, `docs/METHODOLOGY.md` §12, `README.md`, `CLAUDE.md` *(new)* | Documentation |
+| `docs/DATA.md`, `docs/DATA_QUALITY.md` *(new)*, `docs/ROADMAP.md` *(new)*, `docs/METHODOLOGY.md` §12, `README.md`, project working rules *(new; kept local since 2026-12-15)* | Documentation |
 
 Status: implemented and tested — 36 unit tests pass; headless `streamlit.testing` run of all 13 pages
 (0 exceptions); browser check at 1440 × 900 of the four new pages' default views (Premier League
