@@ -71,6 +71,17 @@ def render(ctx):
     ui.plain(ctx, "Every dot is a player. Players who do similar things in similar places sit close together, so "
                   "the map shows natural groups: centre-backs, full-backs, playmakers, strikers… Pick a player to see "
                   "who sits next to him.")
+    body(ctx)
+
+
+def body(ctx):
+    """The page below its header; also the 'Player map' tab of the fans' Players page (fans: the player chosen on
+    the other tabs, all four leagues, three plain key findings)."""
+    fan = ui.is_fan()
+    pm, summ = cl.player_map()
+    if pm is None or not cl.ready():
+        st.info("Player map not built yet.", icon=":material/build:")
+        return
     allp = cl.players()
     df = allp.merge(pm, on=["league_key", "player_id"])
     rj, rp = cl.roles(), cl.role_probs()
@@ -86,10 +97,16 @@ def render(ctx):
     default = next((n for n in names if n.startswith("Neymar ·")), names[0])
     with ui.toolbar("universe"):
         c1, c2, c3 = st.columns([1.4, 1.6, 1.2])
-        pick = c1.selectbox("Highlight player", names, index=names.index(default), key="pu_player")
-        color_by = c2.segmented_control("Colour by", ["Listed role", "League", "xT per 90"], default="Listed role",
-                                        key="pu_color") or "Listed role"
-        leagues = c3.multiselect("Leagues", cl.LEAGUES, default=cl.LEAGUES, key="pu_leagues") or cl.LEAGUES
+        if fan:
+            pick = ui.pick_player(c1, names, default, key="pu_player", label="Highlight player")
+            color_by = c2.segmented_control("Colour by", ["Listed role", "League"], default="Listed role",
+                                            key="pu_color_fan") or "Listed role"
+            leagues = cl.LEAGUES
+        else:
+            pick = c1.selectbox("Highlight player", names, index=names.index(default), key="pu_player")
+            color_by = c2.segmented_control("Colour by", ["Listed role", "League", "xT per 90"], default="Listed role",
+                                            key="pu_color") or "Listed role"
+            leagues = c3.multiselect("Leagues", cl.LEAGUES, default=cl.LEAGUES, key="pu_leagues") or cl.LEAGUES
     shown = df[df["league"].isin(leagues)]
     me = df[df["label"] == pick].iloc[0]
     idx = int(allp.index[allp["label"] == pick][0])
@@ -100,6 +117,24 @@ def render(ctx):
     near_map = set(zip(df.loc[d2.nsmallest(N_SIM + 1).index, "league_key"], df.loc[d2.nsmallest(N_SIM + 1).index,
                                                                                      "player_id"]))
     agree = sum((r.league_key, r.player_id) in near_map for r in sims.itertuples())
+    if fan:
+        nb = sims.iloc[0] if len(sims) else None
+        ui.takeaways([
+            ("Players on the map", f"{len(shown):,}", "four leagues, 2015/16, at least 900 minutes"),
+            (f"Closest to {me['display_name']}",
+             f"{ui.esc(nb['display_name'])} · {ui.esc(nb['team'])}" if nb is not None else "—",
+             "the most similar style of any position or league"),
+            ("Left and right are different players",
+             "two centre-back groups, two full-back groups" if summ.get("side_split") else "—",
+             "the map separates left-sided and right-sided defenders on its own"),
+        ])
+    else:
+        _analyst_takeaways(shown, summ, leagues, me, agree)
+    _map_panel(me, labels, shown, color_by, sims)
+    _limits(summ)
+
+
+def _analyst_takeaways(shown, summ, leagues, me, agree):
     ui.takeaways([
         ("Players on the map", f"{len(shown):,}", f"of {summ['n_players']:,} with ≥ 900 minutes; "
                                                     f"{len(leagues)} league(s) shown"),
@@ -117,12 +152,18 @@ def render(ctx):
         (f"{ui.esc(me['display_name'])}", f"{agree} of {N_SIM} look-alikes nearby",
          "of his closest fingerprints (any position, any league) are also his nearest neighbours on the map"),
     ])
+
+
+def _map_panel(me, labels, shown, color_by, sims):
     with ui.panel(f"{ui.esc(me['display_name'])} sits among {ui.esc(labels.get(me['role'], me['role']) if me['role'] != 'GK' else 'goalkeepers')}s"
                   if me["role"] != "GK" else f"{ui.esc(me['display_name'])}: goalkeeper",
                   "t-SNE map of the style fingerprints (cosine distance). Close dots = similar players. Lines join the "
                   f"selected player to his {N_SIM} closest fingerprints in the full space. Only neighbourhoods "
                   "mean something: distances between groups and the axes do not.", key="pu_map"):
         st.plotly_chart(universe_chart(shown, color_by, me, sims, labels), key="pu_map_fig")
+
+
+def _limits(summ):
     ui.limitation(f"A 2-D map of a {summ.get('n_features', 52)}-dimensional fingerprint: it keeps local neighbourhoods (trustworthiness "
                   f"{summ['trustworthiness_k10']:.3f}) but loses about half of each player's true 10 nearest "
                   "(use Scout for exact look-alikes). Colours by listed role show what the map groups; the role "

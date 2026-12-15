@@ -999,12 +999,21 @@ somewhat optimistic: seasons of the same club are not independent.
 The dashboard opens in a **Fan** view; a switch in the sidebar (or `?mode=analyst` in the address) gives the
 **Analyst** view. Nothing is computed differently; the views differ in how much is shown.
 
-* **Fan view.** Nine pages in four plain-language sections (Start · This season · Relive 2015/16 ·
+* **Fan view.** Seven pages in four plain-language sections (Start · This season · Relive 2015/16 ·
   Learn); the dataset selector and the build status are hidden. Home answers "how is my club doing?" for any
   of the 96 clubs in the big five leagues this season (position, points, record, last five results; title and
-  top-four chances from that league's season simulation, §10.1), then seven
-  question-shaped entry points and five "Did you know?" facts. Every number on Home is read from the saved
+  top-four chances from that league's season simulation, §10.1), then six
+  question-shaped entry points and six "Did you know?" facts. Every number on Home is read from the saved
   results; a fact whose artifact is missing is left out.
+* **Fan pages read headline → one chart → more** (2026-12-15). Each fan page shows a few key findings in plain
+  words and its main chart; the other charts sit behind a closed "More…" box that is only computed when
+  opened, and the limitation text behind "How far can you trust this?". The *Players* page joins Scout,
+  Replace a player and Player universe as three tabs (only the open tab is computed). Its main chart is a
+  percentile "pizza" of eleven measures in three groups (attacking, on the ball, defending), each against the
+  player's position group in the four leagues, said as "top x %"; the measures and percentiles are the
+  Scout page's. For fans, *Replace a player* ranks by style similarity only (the validated part); the
+  team-style weighting (a hypothesis) stays in the Analyst view and in "More". The fan title-race page has no
+  Model evaluation tab; one sentence gives the test result instead. The Analyst view keeps its layout and numbers.
 * **Analyst view.** All 20 pages, the dataset selector and the build status, as before.
 * **Learn the numbers.** 24 terms (xG, xA, xT, PDO, xPts, season replays, title odds week by week, market
   expectation, Dixon-Coles, Brier score,

@@ -62,13 +62,21 @@ def render(ctx):
         ui.page_header(title, q)
         cl.missing_note()
         return
-    allp = cl.players().reset_index(drop=True)
-    ts = cl.team_style()
     ui.page_header(title, q, context=[cl.CONTEXT, "style fingerprints · team style"], tag_keys=("sb", "stat", "hyp"))
     ui.plain(ctx, "Pick a team and a player who is leaving. SquadSync lists players from four leagues who play the most "
                   "like him (where they get the ball, how they pass, carry, shoot and defend). It can also favour "
                   "players whose current team plays like the buying team — that part is a reasonable guess, not "
                   "something the data has proven.")
+    body(ctx)
+
+
+def body(ctx):
+    """The page below its header; also the 'Replace a player' tab of the fans' Players page. Fans get the tested
+    part only (ranked by how alike the players play, all four leagues, >= 1,200 minutes); the team-style term, the
+    filters and the candidate comparison sit behind 'More'."""
+    fan = ui.is_fan()
+    allp = cl.players().reset_index(drop=True)
+    ts = cl.team_style()
     teams = sorted(ts["team"])
     default_team = ctx.get("team") if ctx.get("team") in teams else "Arsenal"
     with ui.toolbar("recruit"):
@@ -83,15 +91,21 @@ def render(ctx):
         names = squad["label"].tolist()
         leaving_label = c2.selectbox("Player leaving", names, key=f"rc_leaving_{team}",
                                      help="Outfield players with ≥ 900 minutes, ranked by xT added per 90.")
-        c3, c4, c5, c6 = st.columns([2.0, 1.1, 1.1, 0.9])
-        leagues = c3.multiselect("Search in", cl.LEAGUES, default=cl.LEAGUES, key="rc_leagues")
-        min_min = c4.slider("Minimum minutes", 900, 3000, 1200, 100, key="rc_min")
-        weight = c5.slider("Weight on team style", 0.0, 0.5, 0.25, 0.05, key="rc_w",
-                           help="0 = rank purely by player similarity. Team style is a hypothesis about easier "
-                                "adaptation, not a tested predictor.")
-        same_role = c6.toggle("Same role only", key="rc_role",
-                              help="Only players listed in the same role as the departing player (e.g. defensive "
-                                   "midfielder rather than any midfielder). Wing-backs count as full-backs.")
+        if fan:
+            leagues, min_min, weight = cl.LEAGUES, 1200, 0.0
+            same_role = st.toggle("Same role only", key="rc_role",
+                                  help="Only players listed in the same role as the leaving player (e.g. defensive "
+                                       "midfielder rather than any midfielder).")
+        else:
+            c3, c4, c5, c6 = st.columns([2.0, 1.1, 1.1, 0.9])
+            leagues = c3.multiselect("Search in", cl.LEAGUES, default=cl.LEAGUES, key="rc_leagues")
+            min_min = c4.slider("Minimum minutes", 900, 3000, 1200, 100, key="rc_min")
+            weight = c5.slider("Weight on team style", 0.0, 0.5, 0.25, 0.05, key="rc_w",
+                               help="0 = rank purely by player similarity. Team style is a hypothesis about easier "
+                                    "adaptation, not a tested predictor.")
+            same_role = c6.toggle("Same role only", key="rc_role",
+                                  help="Only players listed in the same role as the departing player (e.g. defensive "
+                                       "midfielder rather than any midfielder). Wing-backs count as full-backs.")
     leaving = allp[allp["label"] == leaving_label].iloc[0]
     idx = int(allp.index[allp["label"] == leaving_label][0])
     sims = cl.similar(allp, idx, n=len(allp), same_group=True, exclude_team=True)
@@ -114,6 +128,23 @@ def render(ctx):
     home_lg = by_sim[by_sim["league"] == leaving["league"]]
     style_pick = by_sim.head(N_SHORTLIST).sort_values("team_sim", ascending=False).iloc[0]
     better = short[short["xt_p90"] > leaving["xt_p90"]]
+    if fan:
+        ui.takeaways([
+            ("Plays most like him", f"{ui.esc(pure['display_name'])} · {ui.esc(pure['team'])}",
+             f"style match {pure['similarity']:.2f} (1 = identical), {pure['league']}"),
+            (f"Closest in the {leaving['league']}",
+             f"{ui.esc(home_lg.iloc[0]['display_name'])} · {ui.esc(home_lg.iloc[0]['team'])}" if len(home_lg) else "—",
+             f"style match {home_lg.iloc[0]['similarity']:.2f}, no change of league" if len(home_lg) else ""),
+            ("Moves the ball into danger more", f"{len(better)} of {len(short)}",
+             f"players on the list do it more often than {ui.esc(leaving['display_name'])}"),
+        ], title=f"Replacing {leaving['display_name']}")
+        _fan_list(short, leaving, same_role, role_name)
+        box = ui.more("More: team style and a side-by-side comparison with any candidate", "rc_more")
+        if box is not None:
+            with box:
+                _detail(c, short, leaving, team)
+        _limits()
+        return
     ui.takeaways([
         ("Closest like-for-like", f"{ui.esc(pure['display_name'])} · {ui.esc(pure['team'])}",
          f"style similarity {pure['similarity']:.2f} ({cl.LEAGUE_SHORT[pure['league']]})"),
@@ -149,12 +180,38 @@ def render(ctx):
                                file_name=f"squadsync_replace_{leaving['display_name'].replace(' ', '_')}.csv",
                                mime="text/csv", icon=":material/download:", key="rc_dl")
     with b:
-        with ui.panel("Plays like him, and from a team that plays like yours?",
-                      "Top 40 candidates. Right = closer in style to the departing player; up = their current team's "
-                      "season style is closer to the buying team's (cosine of 17 team measures). Size = minutes.",
-                      key="rc_map"):
-            st.plotly_chart(fit_map(c.head(40), leaving["display_name"], team), key="rc_map_fig")
+        _fit_panel(c, leaving, team)
+    _inspect(short, leaving)
+    _limits()
 
+
+def _fan_list(short, leaving, same_role, role_name):
+    with ui.panel(f"Players who could replace {ui.esc(leaving['display_name'])}",
+                  f"Ranked by how alike they play ({'same role: ' + role_name if same_role else 'same position group'},"
+                  " other teams, four leagues, at least 1,200 minutes). 1 = identical style.", key="rc_list"):
+        view = short[["display_name", "team", "league", "position", "minutes", "similarity"]].rename(columns={
+            "display_name": "Player", "team": "Team", "league": "League", "position": "Pos", "minutes": "Minutes",
+            "similarity": "Style match"})
+        st.dataframe(view, hide_index=True, height=440, column_config={
+            "Style match": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.2f"),
+            "Minutes": st.column_config.NumberColumn(format="%.0f")})
+
+
+def _detail(c, short, leaving, team):
+    """Fans' 'More': the team-style map (a hypothesis) and the candidate comparison."""
+    _fit_panel(c, leaving, team)
+    _inspect(short, leaving)
+
+
+def _fit_panel(c, leaving, team):
+    with ui.panel("Plays like him, and from a team that plays like yours?",
+                  "Top 40 candidates. Right = closer in style to the departing player; up = their current team's "
+                  "season style is closer to the buying team's (cosine of 17 team measures). Size = minutes. The "
+                  "team-style idea is a hypothesis, not tested.", key="rc_map"):
+        st.plotly_chart(fit_map(c.head(40), leaving["display_name"], team), key="rc_map_fig")
+
+
+def _inspect(short, leaving):
     opts = short["label"].tolist()
     pick = st.selectbox("Inspect a candidate", opts, key=f"rc_pick_{leaving['league_key']}_{leaving['player_id']}")
     cand = short[short["label"] == pick].iloc[0]
@@ -176,6 +233,9 @@ def render(ctx):
                 st.markdown(f"<div class='ss-note'><b>{ui.esc(r['display_name'])}</b> ({nm}) · "
                             f"{ui.esc(r['team'])} · {r['minutes']:,.0f} min</div>", unsafe_allow_html=True)
                 st.plotly_chart(zone_map(r, zmax), key=f"rc_zone_{nm}")
+
+
+def _limits():
     h = cl.reid().get("team_style_hypothesis")
     test = (f" An exploratory check on the {h['n_players']} players who changed league mid-season: how much their "
             f"fingerprint changed barely tracks how different the new team's style was (Spearman {h['spearman']:.2f}, "

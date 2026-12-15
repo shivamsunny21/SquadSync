@@ -158,25 +158,64 @@ def render(ctx):
     champ, xchamp = t.iloc[0], t.sort_values("xPts", ascending=False).iloc[0]
     me = t[t["team"] == team].iloc[0]
     pt = ep["predictive_test"]["predictors"]
-    ui.takeaways([
-        (f"{league} champion", f"{ui.esc(champ['team'])} · {champ['Pts']} pts",
-         f"expected {champ['xPts']:.1f} ({champ['Pts − xPts']:+.1f}); top on xPts: {ui.esc(xchamp['team'])} "
-         f"({xchamp['xPts']:.1f})"),
-        ("Most above expectation", f"{ui.esc(lu[1])} {lucky.loc[lu, 'diff']:+.1f}",
-         f"points vs xPts, all four leagues ({cl.LEAGUE_SHORT[LEAGUE_NAMES[lu[0]]]})"),
-        ("Most below expectation", f"{ui.esc(un[1])} {lucky.loc[un, 'diff']:+.1f}",
-         f"({cl.LEAGUE_SHORT[LEAGUE_NAMES[un[0]]]}); typical gap {ep['mean_abs_points_minus_xpts']:.1f} points"),
-        (f"{team}", f"{me['Pts']} pts · {me['xPts']:.1f} expected",
-         f"{ui.ordinal(me['Pos'])} in the table, {ui.ordinal(me['xPos'])} on xPts"),
-        ("Predicting the run-in", f"r {pt['xg_diff']['r']:.2f} vs {pt['points']['r']:.2f}",
-         f"first-half xG difference vs points; gap {pt['xg_diff']['minus_points_r']:+.2f} "
-         f"[{pt['xg_diff']['minus_points_ci95'][0]:+.2f}, {pt['xg_diff']['minus_points_ci95'][1]:+.2f}] — "
-         "suggestive, not established"),
-    ])
+    fan = ui.is_fan()
+    if fan:
+        ui.takeaways([
+            (f"{league} champion", f"{ui.esc(champ['team'])} · {champ['Pts']} pts",
+             f"their chances were worth {champ['xPts']:.0f}; the best chances belonged to {ui.esc(xchamp['team'])}"),
+            ("Luckiest (or most clinical)", f"{ui.esc(lu[1])} {lucky.loc[lu, 'diff']:+.0f} pts",
+             f"more points than their chances deserved, all four leagues ({cl.LEAGUE_SHORT[LEAGUE_NAMES[lu[0]]]})"),
+            ("Unluckiest", f"{ui.esc(un[1])} {lucky.loc[un, 'diff']:+.0f} pts",
+             f"fewer points than their chances deserved ({cl.LEAGUE_SHORT[LEAGUE_NAMES[un[0]]]}); a typical team is "
+             f"{ep['mean_abs_points_minus_xpts']:.0f} points off"),
+            (f"{team}", f"{me['Pts']} pts · chances worth {me['xPts']:.0f}",
+             f"{ui.ordinal(me['Pos'])} in the table, {ui.ordinal(me['xPos'])} on chances"),
+        ])
+    else:
+        ui.takeaways([
+            (f"{league} champion", f"{ui.esc(champ['team'])} · {champ['Pts']} pts",
+             f"expected {champ['xPts']:.1f} ({champ['Pts − xPts']:+.1f}); top on xPts: {ui.esc(xchamp['team'])} "
+             f"({xchamp['xPts']:.1f})"),
+            ("Most above expectation", f"{ui.esc(lu[1])} {lucky.loc[lu, 'diff']:+.1f}",
+             f"points vs xPts, all four leagues ({cl.LEAGUE_SHORT[LEAGUE_NAMES[lu[0]]]})"),
+            ("Most below expectation", f"{ui.esc(un[1])} {lucky.loc[un, 'diff']:+.1f}",
+             f"({cl.LEAGUE_SHORT[LEAGUE_NAMES[un[0]]]}); typical gap {ep['mean_abs_points_minus_xpts']:.1f} points"),
+            (f"{team}", f"{me['Pts']} pts · {me['xPts']:.1f} expected",
+             f"{ui.ordinal(me['Pos'])} in the table, {ui.ordinal(me['xPos'])} on xPts"),
+            ("Predicting the run-in", f"r {pt['xg_diff']['r']:.2f} vs {pt['points']['r']:.2f}",
+             f"first-half xG difference vs points; gap {pt['xg_diff']['minus_points_r']:+.2f} "
+             f"[{pt['xg_diff']['minus_points_ci95'][0]:+.2f}, {pt['xg_diff']['minus_points_ci95'][1]:+.2f}] — "
+             "suggestive, not established"),
+        ])
+    def predictive_panel():
+        with ui.panel("xG predicts the second half a little better than the table — not significantly",
+                      f"{ep['predictive_test']['n_teams']} teams: their first-half numbers vs their points per match in "
+                      "the second half. 95 % CIs from 2,000 bootstrap resamples of teams; the paired gap to points "
+                      f"is {pt['xg_diff']['minus_points_r']:+.3f} [{pt['xg_diff']['minus_points_ci95'][0]:+.3f}, "
+                      f"{pt['xg_diff']['minus_points_ci95'][1]:+.3f}] for xG difference and "
+                      f"{pt['xpts']['minus_points_r']:+.3f} [{pt['xpts']['minus_points_ci95'][0]:+.3f}, "
+                      f"{pt['xpts']['minus_points_ci95'][1]:+.3f}] for xPts.", key="xp_pred"):
+            st.plotly_chart(predictive_chart(ep["predictive_test"]), key="xp_pred_fig")
+
+    def season_table():
+        with ui.details(f"{league} table with expected points"):
+            view = t[["Pos", "team", "P", "Pts", "xPts", "Pts − xPts", "xPos", "GF", "GA", "xGF", "xGA"]].rename(
+                columns={"team": "Team"})
+            st.dataframe(view, hide_index=True, column_config={
+                "xPts": st.column_config.NumberColumn(format="%.1f"),
+                "Pts − xPts": st.column_config.NumberColumn(format="%+.1f"),
+                "xGF": st.column_config.NumberColumn(format="%.1f"),
+                "xGA": st.column_config.NumberColumn(format="%.1f")})
+            st.download_button("Download table (CSV)", view.round(3).to_csv(index=False).encode("utf-8"),
+                               file_name=f"squadsync_xpts_{lk}.csv", mime="text/csv", icon=":material/download:",
+                               key="xp_dl")
+
     a, b = st.columns([1.05, 1])
     with a:
         top = t.loc[t["Pts − xPts"].abs().idxmax()]
         with ui.panel(f"Biggest gap in the {league}: {ui.esc(top['team'])} {top['Pts − xPts']:+.1f} points",
+                      "Blue = points won; orange ring = the points their chances were worth (the quality of every shot "
+                      "in their matches). Sorted by the table." if fan else
                       "Blue = points won, orange ring = expected points from the xG of every shot in their matches. "
                       "Sorted by the actual table.", key="xp_dumb"):
             st.plotly_chart(dumbbell(t, team), key="xp_dumb_fig")
@@ -186,25 +225,19 @@ def render(ctx):
                       "Solid = points, dotted = expected points (cumulative). When the solid line runs above the "
                       "dotted one, the team is collecting more than its chances suggest.", key="xp_race"):
             st.plotly_chart(race(pm[pm["league_key"] == lk], rivals), key="xp_race_fig")
-        with ui.panel("xG predicts the second half a little better than the table — not significantly",
-                      f"{ep['predictive_test']['n_teams']} teams: their first-half numbers vs their points per match in "
-                      "the second half. 95 % CIs from 2,000 bootstrap resamples of teams; the paired gap to points "
-                      f"is {pt['xg_diff']['minus_points_r']:+.3f} [{pt['xg_diff']['minus_points_ci95'][0]:+.3f}, "
-                      f"{pt['xg_diff']['minus_points_ci95'][1]:+.3f}] for xG difference and "
-                      f"{pt['xpts']['minus_points_r']:+.3f} [{pt['xpts']['minus_points_ci95'][0]:+.3f}, "
-                      f"{pt['xpts']['minus_points_ci95'][1]:+.3f}] for xPts.", key="xp_pred"):
-            st.plotly_chart(predictive_chart(ep["predictive_test"]), key="xp_pred_fig")
-    replay_section(league, lk, team)
-    with ui.details(f"{league} table with expected points"):
-        view = t[["Pos", "team", "P", "Pts", "xPts", "Pts − xPts", "xPos", "GF", "GA", "xGF", "xGA"]].rename(
-            columns={"team": "Team"})
-        st.dataframe(view, hide_index=True, column_config={
-            "xPts": st.column_config.NumberColumn(format="%.1f"),
-            "Pts − xPts": st.column_config.NumberColumn(format="%+.1f"),
-            "xGF": st.column_config.NumberColumn(format="%.1f"), "xGA": st.column_config.NumberColumn(format="%.1f")})
-        st.download_button("Download table (CSV)", view.round(3).to_csv(index=False).encode("utf-8"),
-                           file_name=f"squadsync_xpts_{lk}.csv", mime="text/csv", icon=":material/download:",
-                           key="xp_dl")
+        if not fan:
+            predictive_panel()
+    if fan:
+        box = ui.more("More: replay the season 10,000 times, the full table, and does xG predict the run-in?",
+                      "xp_more")
+        if box is not None:
+            with box:
+                replay_section(league, lk, team)
+                predictive_panel()
+                season_table()
+    else:
+        replay_section(league, lk, team)
+        season_table()
     ui.limitation(f"Expected points treat every shot as an independent chance with probability = StatsBomb xG "
                   "(penalties included); rebounds make shots within one attack dependent, and own goals are not "
                   f"shots. Within a match this describes, it does not forecast (RPS {ep['same_match_rps']:.3f} vs "

@@ -778,3 +778,25 @@ def test_club_seasons_full_season_length_and_curtailed_ranking():
     assert old.loc["C0", "ppg"] > old.loc["C1", "ppg"] and old.loc["C0", "Pts"] < old.loc["C1", "Pts"]
     assert old.loc["C0", "pos"] == 1 and old.loc["C1", "pos"] == 2       # ranked on points per game, not points
 
+
+
+def test_fan_player_pizza_says_top_share_and_draws_every_measure():
+    import sys
+    from pathlib import Path
+    app_dir = str(Path(__file__).resolve().parents[1] / "app")
+    if app_dir not in sys.path:
+        sys.path.insert(0, app_dir)
+    from views import players
+
+    assert players.top_share(99.6) == "top 1 %"         # never "better than 100 %"
+    assert players.top_share(100.0) == "top 1 %"
+    assert players.top_share(50.0) == "top 50 %"
+    assert players.top_share(90.4) == "top 10 %"
+    me = pd.Series({p: 10.0 * i for i, (p, _, _) in enumerate(players.PIZZA)} | {"group": "MID"})
+    rows = players.pizza_rows(me)
+    assert len(rows) == len(players.PIZZA) == 11
+    fig = players.pizza(me)
+    bars = [t for t in fig.data if t.type == "barpolar"]
+    assert sorted(t.name for t in bars) == sorted(players.GROUP_COLOR)
+    assert sum(len(t.r) for t in bars) == 11
+    assert players._plain("Getting into<br>the box") == "Getting into the box"

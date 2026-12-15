@@ -75,12 +75,14 @@ def render(ctx):
         focus = c1.selectbox("Highlight team", teams, key=fkey,
                              help="Defaults to the sidebar focus team when it plays in this league, otherwise the "
                                   "current leader.")
-        c2.markdown('<p class="ss-side-label">Independent of the event dataset</p>Team strength comes from a '
-                    'Dixon-Coles model refitted on every result so far; projections from simulating the remaining '
-                    'fixtures.', unsafe_allow_html=True)
-    sub = st.tabs([":material/format_list_numbered: Table & projection", ":material/show_chart: Title race over time",
-                   ":material/bolt: Team strength", ":material/swords: Matchup explorer",
-                   ":material/fact_check: Model evaluation"])
+        fan = ui.is_fan()
+        if not fan:
+            c2.markdown('<p class="ss-side-label">Independent of the event dataset</p>Team strength comes from a '
+                        'Dixon-Coles model refitted on every result so far; projections from simulating the remaining '
+                        'fixtures.', unsafe_allow_html=True)
+    labels = [":material/format_list_numbered: Table & projection", ":material/show_chart: Title race over time",
+              ":material/bolt: Team strength", ":material/swords: Matchup explorer"]
+    sub = st.tabs(labels if fan else labels + [":material/fact_check: Model evaluation"])   # fans: the check in one line
     with sub[0]:
         table_tab(table, sim, pos, results, season, focus, cur, lname)
     with sub[1]:
@@ -89,8 +91,27 @@ def render(ctx):
         strength_tab(ratings, results, season, focus, params)
     with sub[3]:
         matchup_tab(params, results, season, teams, focus, league)
-    with sub[4]:
-        evaluation_tab(met, keys)
+    if fan:
+        with sub[0]:
+            _fan_check(met)
+    else:
+        with sub[4]:
+            evaluation_tab(met, keys)
+
+
+def _fan_check(met):
+    """Fans: the model evaluation in one plain sentence (Analyst view: the Model evaluation tab)."""
+    t = met.get("test", {}).get("overall", {})
+    dc, mk, br = t.get("dixon_coles"), t.get("market_average_odds"), t.get("base_rate")
+    if not (dc and mk and br):
+        return
+    n = met["test"].get("n_matches")
+    with st.expander("How good is this model?", icon=":material/fact_check:"):
+        st.markdown(f'<div class="ss-note">Tested on {n:,} matches it had not seen: clearly better than guessing from '
+                    "how often home wins, draws and away wins happen, and clearly behind the bookmakers, who also know "
+                    "about injuries, transfers and team news (ranked probability score, lower = better: model "
+                    f"{dc['rps']:.3f}, bookmakers {mk['rps']:.3f}, guessing {br['rps']:.3f}).</div>",
+                    unsafe_allow_html=True)
 
 
 def _zones(cur, n):

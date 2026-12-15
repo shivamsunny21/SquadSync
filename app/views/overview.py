@@ -269,10 +269,8 @@ FAN_START = [
      "expectations."),
     ("match", "stadium", "What really happened in that match?",
      "Pick any of 1,517 matches: who had the better chances, the momentum, every shot."),
-    ("scout", "person_search", "Who plays like him?",
-     "Find any of 1,366 players of 2015/16 and the players with the most similar style."),
-    ("recruit", "swap_horiz", "Who could replace him?",
-     "A shortlist from four leagues for a player who leaves."),
+    ("players", "person_search", "Who plays like him?",
+     "Any of 1,366 players of 2015/16: what he was good at, who plays like him and who could replace him."),
     ("xpts", "casino", "Lucky or good?",
      "Which teams got more points than their chances deserved — Leicester 2015/16 included."),
     ("learn", "school", "What do xG and xT mean?",
@@ -410,16 +408,19 @@ def _did_you_know():
     try:
         j = da.match_outcome("club_seasons/club_seasons.json")
         j = j.get("pooled") or j
-        items.append(("Hot finishing fades", f"r {j['repeatability']['conversion']['r']:.2f}",
-                      "Goals per shot on target in the first half of a club's season barely predicts the second half; "
-                      f"the share of shots on target does (r {j['repeatability']['sotr']['r']:.2f}; "
-                      f"{j['n_club_seasons_in_halves_test']:,} club-seasons, five leagues)."))
+        items.append(("Hot finishing fades", "It rarely lasts",
+                      "A club that scores with an unusual share of its shots on target in the first half of a season "
+                      "mostly does not keep it up (correlation with the second half "
+                      f"{j['repeatability']['conversion']['r']:.2f}); its share of the shots on target does carry on "
+                      f"({j['repeatability']['sotr']['r']:.2f}). {j['n_club_seasons_in_halves_test']:,} club-seasons, "
+                      "five leagues."))
     except Exception:  # noqa: BLE001
         pass
     try:
         w = cl.game_state()["within_match"]["trailing_vs_level"]
-        items.append(("Falling behind", f"{w['share_diff'] * 100:+.0f} points of threat share",
-                      "In the same match, a team that is losing takes more of the attacking threat than when level."))
+        items.append(("Falling behind", f"{w['share_diff'] * 100:+.0f} % more of the attacking",
+                      "In the same match, a team that is losing has a bigger share of the dangerous attacking than "
+                      "while the score was level (percentage points of the match's threat, 2015/16)."))
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -441,9 +442,9 @@ def fan_home(ctx):
             "alike — and learn what xG and the other numbers really mean.", eyebrow="SquadSync", meta=meta)
     _season_now(ctx)
     ui.section("Start here", "pick a question")
-    for start in range(0, len(FAN_START), 4):
-        row = FAN_START[start:start + 4]
-        for col, (url, icon, title, text) in zip(st.columns(4), row):
+    for start in range(0, len(FAN_START), 3):
+        row = FAN_START[start:start + 3]
+        for col, (url, icon, title, text) in zip(st.columns(3), row):
             with col:
                 _module_card(ctx, url, icon, title, text, (), None)
     ui.takeaways(_did_you_know(), title="Did you know?")

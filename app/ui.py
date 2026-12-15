@@ -282,8 +282,12 @@ def pick_player(where, names, default, key, label="Player", fmt=None, help=None)
     return player
 
 
+FAN_ALIAS = {"scout": "players", "recruit": "players", "player-map": "players"}   # merged into one page for fans
+
+
 def page_link(ctx, url, label, icon=":material/arrow_forward:"):
-    page = ctx.get("pages", {}).get(url)
+    pages = ctx.get("pages", {})
+    page = pages.get(url) or pages.get(FAN_ALIAS.get(url, ""))
     if page is not None:
         st.page_link(page, label=label, icon=icon, icon_position="right")
 
@@ -307,8 +311,28 @@ def card(title, body, tag_keys=(), number=None):
     st.markdown(f'<div class="ss-card">{t}<h4>{title}</h4><p>{body}</p>{num}</div>', unsafe_allow_html=True)
 
 
+def is_fan():
+    """True in the Fan view (the sidebar's View switch; a new visitor starts as a fan)."""
+    return (st.session_state.get("mode") or "Fan") == "Fan"
+
+
 def limitation(text):
+    """Analyst view: the limitation box. Fan view: the same text behind a closed 'how far can you trust this?' line, so
+    a page reads headline → chart first."""
+    if is_fan():
+        with st.expander("How far can you trust this?", icon=":material/verified_user:"):
+            st.markdown(f'<div class="ss-note">{text}</div>', unsafe_allow_html=True)
+        return
     st.markdown(f'<div class="ss-limit"><b class="lbl">⚠ Limitation</b>{text}</div>', unsafe_allow_html=True)
+
+
+def more(label, key, icon=":material/add_chart:"):
+    """Secondary charts. Analyst view: a plain container (always shown). Fan view: a closed expander whose content
+    is only computed once it is opened. Returns the container to draw into, or None while a fan has it closed."""
+    if not is_fan():
+        return st.container()
+    box = st.expander(label, key=key, icon=icon, on_change="rerun")
+    return box if box.open else None
 
 
 def evidence(lines):

@@ -57,7 +57,7 @@ if os.environ.get("SQUADSYNC_DATASET") != wanted or getattr(sys.modules.get("src
 import data_access as da  # noqa: E402
 import ui  # noqa: E402
 from views import (chemistry, compatibility, current_season, data_quality, formation, league_dna,  # noqa: E402
-                   club_seasons, learn, match, opponent, overview, player_profile, recruit, replication, scout,
+                   club_seasons, learn, match, opponent, overview, player_profile, players, recruit, replication, scout,
                    team_style, threat, universe, xg, xpts)
 
 ui.inject_css()
@@ -102,9 +102,7 @@ def fan_pages():
         ],
         "Relive 2015/16": [
             page(match.render, "Match centre", ":material/stadium:", "match"),
-            page(scout.render, "Find a player", ":material/person_search:", "scout"),
-            page(recruit.render, "Replace a player", ":material/swap_horiz:", "recruit"),
-            page(universe.render, "Player universe", ":material/bubble_chart:", "player-map"),
+            page(players.render, "Players", ":material/person_search:", "players"),
             page(xpts.render, "Lucky or good?", ":material/casino:", "xpts"),
         ],
         "Learn": [page(learn.render, "Learn the numbers", ":material/school:", "learn")],
@@ -156,7 +154,7 @@ with st.sidebar:
         ui.side_status(f"All models loaded · {ui.esc(da.PRIMARY_LABEL)}")
 
 # pages that do not read the selected event dataset (results data, or the four-league artifacts)
-INDEPENDENT = {"league", "seasons", "learn", "replication", "scout", "recruit", "player-map", "threat", "match",
+INDEPENDENT = {"league", "seasons", "learn", "replication", "scout", "recruit", "player-map", "players", "threat", "match",
                "opponent", "xpts", "league-dna", "data-quality"}
 if missing and nav.url_path not in INDEPENDENT:
     ui.hero("SquadSync", "Some artifacts for this dataset are missing. Run the commands listed in the sidebar "

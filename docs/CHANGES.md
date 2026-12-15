@@ -486,3 +486,23 @@ errors; the season and metric pills keep their value when clicked twice; browser
 (about 80 % → 79 %), ratings better than the table alone for top 4 and relegation, title not
 distinguishable over 15 seasons. Data and artifacts stay local. Status: implemented and tested.
 
+### Fan view cleaned up (2026-12-15)
+
+Asked for: a fan view that is less overwhelming (after an outsider review: too much text and jargon, too many
+charts per page, three overlapping player pages).
+
+| File | Change |
+|---|---|
+| `app/ui.py` | `is_fan()`; `more()`: in the Fan view a closed expander whose content is only computed when opened (Analyst view: shown as before); `limitation()` becomes a closed "How far can you trust this?" line for fans; links to the three old player pages lead fans to *Players* |
+| `app/views/players.py` *(new, Fan view only)* | One *Players* page with three lazily computed tabs: Find a player (plain key findings, percentile pizza of 11 measures said as "top x %", the 8 closest styles, "More" with the old Scout charts), Replace a player, Player map |
+| `app/views/recruit.py`, `universe.py` | Split into header and body so the Players tabs can reuse them; fans: ranking by style similarity only (no team-style weight), fewer filters, plain findings |
+| `app/views/match.py`, `xpts.py`, `club_seasons.py` | Fans: plain key findings, one main chart (or two side by side), the rest behind "More" |
+| `app/views/current_season.py` | Fans: no Model evaluation tab; the test result in one sentence |
+| `app/views/overview.py`, `app/streamlit_app.py` | Fan menu 9 → 7 pages; Home cards 7 → 6 (three per row); two "Did you know?" facts without "r" and "threat share" |
+| `tests/test_core.py` | Pizza: "top x %" wording and every measure drawn (52 tests) |
+
+Checked: 52 tests pass; every page headless in both views without errors; in the Fan view every "More" box
+opened, every Players tab, four players and a second league without errors; browser check at 1440 px and
+375 px (pizza labels inside the chart). The Analyst view keeps its layout and numbers (one added sentence on
+Replace a player: the team-style idea is a hypothesis). Status: implemented and tested.
+

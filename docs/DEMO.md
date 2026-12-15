@@ -98,9 +98,11 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
   the ratings beat the table alone for top 4 and relegation, not clearly for the title.
 
 ## 4f. Fan view and Learn (45 s)
-* The app opens in the Fan view: Home shows "this season" for any club of the five leagues and seven
+* The app opens in the Fan view: Home shows "this season" for any club of the five leagues and six
   question cards; "Learn the numbers" explains xG, xT, PDO and the rest, each with a validation sentence
   read from the saved results.
+* *Players* → Neymar: the pizza shows "top 1 %" for passing and carrying into danger; the closest style is
+  Alexis Sánchez. Every fan page shows its main chart first and keeps the rest behind "More".
 * Switch the sidebar to Analyst for all 20 pages (or open the app with `?mode=analyst`).
 
 ## 5. League DNA (1 min)

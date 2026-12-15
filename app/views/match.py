@@ -113,8 +113,8 @@ def render(ctx):
     meta, th, shots, goals = (cl.timeline(n) for n in ("meta", "threat", "shots", "goals"))
     ui.page_header(title, q, context=[cl.CONTEXT, f"<b>{len(meta):,}</b> matches"], tag_keys=("sb", "stat"))
     ui.plain(ctx, "Pick any match from the four leagues. You see the score next to the quality of the chances each "
-                  "team created (xG), how often a match with these chances ends each way, who was on top minute by "
-                  "minute, every shot, and which players moved the ball into dangerous places.")
+                  "team created (xG), how often a match with these chances ends each way, how the chances added up "
+                  "and every shot. Momentum minute by minute and the most dangerous players are under More.")
     ts = cl.team_style()
     focus = ctx.get("team")
     lg_default = ts.set_index("team")["league"].get(focus, "Premier League")
@@ -166,8 +166,10 @@ def render(ctx):
     xg_lead = home if xg_h >= xg_a else away
     share = max(xg_h, xg_a) / max(xg_h + xg_a, 1e-9)
     res_lead = home if hs > as_ else away if as_ > hs else None
+    fan = ui.is_fan()
     items = [
-        ("Chances", f"{ui.esc(xg_lead)} had {share * 100:.0f} % of the xG",
+        ("Better chances" if fan else "Chances",
+         f"{ui.esc(xg_lead)} had {share * 100:.0f} % of the {'chance quality (xG)' if fan else 'xG'}",
          ("and won" if res_lead == xg_lead else "but drew" if res_lead is None else "but lost") +
          f" · {len(s[s['team'] == home])} shots to {len(s[s['team'] == away])}"),
     ]
@@ -180,50 +182,88 @@ def render(ctx):
                       f"{ui.esc(best['team'])}, {best['origin'].lower()} — {'scored' if best['goal'] else 'missed'}"))
     if len(pp):
         top = pp.loc[pp["xt"].idxmax()]
-        items.append(("Most threat added", f"{ui.esc(top['display_name'])} {top['xt']:.2f} xT",
-                      f"{ui.esc(top['team'])}, completed open-play passes and carries"))
+        if fan:
+            items.append(("Most dangerous on the ball", f"{ui.esc(top['display_name'])}",
+                          f"{ui.esc(top['team'])}: his passes and carries moved the ball into danger most"))
+        else:
+            items.append(("Most threat added", f"{ui.esc(top['display_name'])} {top['xt']:.2f} xT",
+                          f"{ui.esc(top['team'])}, completed open-play passes and carries"))
     if lead:
         items.append(("Time in front", f"{ui.esc(home)} {lead[home]}′ · {ui.esc(away)} {lead[away]}′",
                       "playing minutes leading (stoppage time included)"))
     ui.takeaways(items)
 
     xt_h, xt_a = (float(t.loc[t["team"] == x, "xt_pos"].sum()) for x in (home, away))
-    a, b = st.columns(2)
-    with a:
+
+    def momentum():
         with ui.panel(f"{ui.esc(home if xt_h >= xt_a else away)} gained {max(xt_h, xt_a) / max(xt_h + xt_a, 1e-9) * 100:.0f} % "
                       "of the match's threat",
                       f"xT gained per 3 minutes — {ui.esc(home)} up (blue), {ui.esc(away)} down (orange); dotted lines "
                       "= goals.", key="mc_mom"):
             st.plotly_chart(momentum_chart(t, g, m, home, away), key="mc_mom_fig")
-    with b:
+
+    def race_panel():
         with ui.panel(f"xG race: {xg_h:.2f} – {xg_a:.2f}",
-                      "Cumulative StatsBomb xG; circles = shots (size = xG), stars = goals.", key="mc_race"):
+                      "How the chances added up during the match; circles = shots (bigger = better chance), stars = "
+                      "goals." if fan else "Cumulative StatsBomb xG; circles = shots (size = xG), stars = goals.",
+                      key="mc_race"):
             st.plotly_chart(xg_race(s, g, m, home, away), key="mc_race_fig")
-    c, d = st.columns([1.35, 1])
-    with c:
+
+    def shots_panel():
         with ui.panel(f"Every shot: {ui.esc(home)} attack right, {ui.esc(away)} attack left",
                       "Size = xG, stars = goals; hover for the shooter, xG and how the possession began.",
                       key="mc_shots"):
             st.plotly_chart(both_shots(s, home, away), key="mc_shots_fig")
-    with d:
+
+    def players_panel():
         if len(pp):
             topn = pp.nlargest(10, "xt")
             with ui.panel(f"Who moved the ball into danger: {ui.esc(topn.iloc[0]['display_name'])} led",
                           "The 10 players with the most xT added in this match; blue = home, orange = away.",
                           key="mc_players"):
                 st.plotly_chart(player_bars(topn, home), key="mc_players_fig")
-    with ui.details("Goals and shots"):
-        if len(g):
-            st.dataframe(g[["clock", "team", "display_name", "kind"]].rename(columns={
-                "clock": "Minute", "team": "Team", "display_name": "Scorer", "kind": "Type"}), hide_index=True)
-        st.dataframe(s.sort_values("elapsed")[["team", "display_name", "xg", "goal", "origin", "under_pressure"]]
-                     .rename(columns={"team": "Team", "display_name": "Player", "xg": "xG", "goal": "Goal",
-                                      "origin": "Possession began", "under_pressure": "Under pressure"}),
-                     hide_index=True, column_config={"xG": st.column_config.NumberColumn(format="%.2f")})
-    st.download_button("Download match report (Markdown)",
-                       match_md(m, xg_h, xg_a, probs, g, s, pp, lead).encode("utf-8"),
-                       file_name=f"squadsync_match_{mid}.md", mime="text/markdown", icon=":material/download:",
-                       key="mc_dl")
+
+    def tables():
+        with ui.details("Goals and shots"):
+            if len(g):
+                st.dataframe(g[["clock", "team", "display_name", "kind"]].rename(columns={
+                    "clock": "Minute", "team": "Team", "display_name": "Scorer", "kind": "Type"}), hide_index=True)
+            st.dataframe(s.sort_values("elapsed")[["team", "display_name", "xg", "goal", "origin", "under_pressure"]]
+                         .rename(columns={"team": "Team", "display_name": "Player", "xg": "xG", "goal": "Goal",
+                                          "origin": "Possession began", "under_pressure": "Under pressure"}),
+                         hide_index=True, column_config={"xG": st.column_config.NumberColumn(format="%.2f")})
+        st.download_button("Download match report (Markdown)",
+                           match_md(m, xg_h, xg_a, probs, g, s, pp, lead).encode("utf-8"),
+                           file_name=f"squadsync_match_{mid}.md", mime="text/markdown", icon=":material/download:",
+                           key="mc_dl")
+
+    if fan:                 # the story of the match first; the rest one click away
+        a, b = st.columns([1, 1.2])
+        with a:
+            race_panel()
+        with b:
+            shots_panel()
+        box = ui.more("More from this match: momentum, the most dangerous players, every shot as a table", "mc_more")
+        if box is not None:
+            with box:
+                c, d = st.columns(2)
+                with c:
+                    momentum()
+                with d:
+                    players_panel()
+                tables()
+    else:
+        a, b = st.columns(2)
+        with a:
+            momentum()
+        with b:
+            race_panel()
+        c, d = st.columns([1.35, 1])
+        with c:
+            shots_panel()
+        with d:
+            players_panel()
+        tables()
     ui.limitation("Event data: StatsBomb xG for shots, xT for completed open-play passes and carries. The result "
                   "probabilities treat each shot as an independent chance with probability = its xG and describe "
                   "this match's chances; they are not a pre-match forecast. Time axis = playing time with stoppage "
