@@ -153,6 +153,27 @@ def _dc_check():
     return text
 
 
+def _race_val():
+    return da.match_outcome("title_race_validation.json")
+
+
+def _race_check():
+    v = _race_val()
+    rel = [b for b in v["events"]["title"]["reliability"] if 0.7 <= b["mean_predicted"] < 0.9][0]
+    weak = min(v["champions"], key=lambda c: c["preseason_p_title"])
+    return (f"Replayed on {v['league_seasons']} finished seasons with only the results known at the time: clubs given "
+            f"about {rel['mean_predicted']:.0%} for the title won it {rel['observed']:.0%} of the time "
+            f"({rel['n']:,} club-weeks). Biggest surprise: {weak['champion']} {weak['season']}, "
+            f"{weak['preseason_p_title']:.0%} before the season.")
+
+
+def _brier_check():
+    e = _race_val()["events"]
+    return (f"Title-race odds, finished seasons: Brier {e['top4']['brier_model']:.4f} for top 4 with the ratings vs "
+            f"{e['top4']['brier_equal_strength']:.4f} with the table alone; relegation "
+            f"{e['relegation']['brier_model']:.4f} vs {e['relegation']['brier_equal_strength']:.4f}.")
+
+
 def _gnn_check():
     from views.overview import _within
     strat = da.compat("stratified_metrics.json")
@@ -208,6 +229,13 @@ TERMS = [
      "difference, goals.", _sim_check,
      "It describes the chances that happened; it is not a prediction and knows nothing about squads.",
      [("xpts", "Lucky or good?")]),
+    ("race", "Title odds, week by week", "Results, luck & prediction",
+     "How a club's chance of the title, top four or relegation moved during a season, as the model saw it at the "
+     "time.",
+     "Before every week: refit Dixon-Coles on earlier results only, take the table, simulate the rest of the season "
+     "4,000 times. Finished seasons are replayed the same way and checked against the final table.", _race_check,
+     "It knows only results: a new manager or a long injury shows up only once the results change.",
+     [("league", "Title race")]),
     ("market", "Market expectation", "Results, luck & prediction",
      "What the bookmakers expected before each match, turned into expected points.",
      "Average pre-match odds → probabilities (the bookmakers' margin removed by normalising) → 3 P(win) + P(draw).",
@@ -289,6 +317,13 @@ TERMS = [
      "Epstein's (1969) score for ordered outcomes: mean squared difference of the cumulative forecast and outcome.",
      None, "Differences look tiny (0.19 vs 0.20) but are meaningful over thousands of matches.",
      [("league", "Title race")]),
+    ("brier", "Brier score", "Models & statistics",
+     "A grade for yes/no chances (will they win the title?): the squared gap between the chance given and what "
+     "happened. 0 is perfect; lower is better.",
+     "Mean of (p − outcome)² over every club and week, outcome 1 or 0. Compared on the same club-weeks with a "
+     "version that uses the table alone (every club equally strong).", _brier_check,
+     "Rare events give small Brier scores almost automatically; compare two forecasts of the same events, never "
+     "scores of different events.", [("league", "Title race")]),
     ("ci", "95 % interval (bootstrap)", "Models & statistics",
      "The range a number would probably fall in with different matches. If a difference's range includes 0, we do "
      "not claim it.",

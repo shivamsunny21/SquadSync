@@ -11,8 +11,8 @@ source is allowed to be used for, how to rebuild it, and what it can **not** mea
 | **B. Event data — full league** *(new)* | StatsBomb Open Data | **Premier League 2015/16, all 380 matches, 20 teams** (includes Arsenal) | same as A | dataset switch `epl_2015_16`: every model retrained on it (2026-12-06, `docs/METHODOLOGY.md` §8); **default dataset of the dashboard** | same as A |
 | **B2. Event data — four leagues** *(Phase A, 2026-12-14)* | StatsBomb Open Data | 2015/16 full seasons: Premier League (380), **La Liga (380), Serie A (380), Ligue 1 (377 of 380 — StatsBomb did not release 3)**; 80 teams. Counts and checks: [`DATA_QUALITY.md`](DATA_QUALITY.md) | same as A | dataset switches `laliga_2015_16`, `seriea_2015_16`, `ligue1_2015_16`; cross-league loader `src/data/multi_league.py`. Used by the cross-league value and scouting models (xT, fingerprints, team style; METHODOLOGY §12) and the dashboard's *Four leagues* pages. The per-dataset deep-learning models are **not trained on them yet** (Phases B–C, `docs/ROADMAP.md`), so the sidebar's dataset switch does not list them | same as A |
 | C. xG training pool | StatsBomb Open Data | 11 men's competitions (see `src/config.py`); the selected primary competition is always excluded (for `epl_2015_16`: 10 competitions, 1,485 matches, 36,442 shots). Note: StatsBomb's 1. Bundesliga 2015/16 release is Leverkusen's 34 matches only | shots + freeze-frames | neural xG | same as A |
-| **D2. Match results — other leagues** *(new 2026-12-15)* | [football-data.co.uk](https://www.football-data.co.uk/data.php) | **La Liga, Serie A, Bundesliga, Ligue 1, 2015/16 → 2026/27**: 4,332 / 4,320 / 3,474 / 3,974 matches, results through 2026-12-06/07 | same columns as D (one Bundesliga and one Ligue 1 match without shot counts, one Serie A match without odds) | Club seasons page (`docs/METHODOLOGY.md` §13.1); Dixon-Coles title race per league (§10.1) | same terms as D → **keep local** |
-| **D. Match results — current** *(new)* | [football-data.co.uk](https://www.football-data.co.uk/englandm.php) | **Premier League 2015/16 → 2026/27**: 4,320 matches, latest **2026-12-06** (140 matches of 2026/27; counts refreshed 2026-12-15) | one row per match: score, half-time score, referee, shots, shots on target, fouls, corners, cards, betting odds; per-team xG from 2026/27 only | Dixon-Coles match model, current table, season simulation (`docs/METHODOLOGY.md` §10); dashboard page "Title race 2026/27" (called "Premier League 2026/27" until 2026-12-15) | "free" but "All Rights Reserved", no redistribution licence → **keep local, do not commit or republish**; attribute football-data.co.uk |
+| **D2. Match results — other leagues** *(new 2026-12-15)* | [football-data.co.uk](https://www.football-data.co.uk/data.php) | **La Liga, Serie A, Bundesliga, Ligue 1, 2015/16 → 2026/27**: 4,342 / 4,330 / 3,483 / 3,983 matches, results through 2026-12-13/14 (counts refreshed 2026-12-15) | same columns as D (one Bundesliga and one Ligue 1 match without shot counts, one Serie A match without odds) | Club seasons page (`docs/METHODOLOGY.md` §13.1); Dixon-Coles title race per league (§10.1) and its week-by-week history (§10.2) | same terms as D → **keep local** |
+| **D. Match results — current** *(new)* | [football-data.co.uk](https://www.football-data.co.uk/englandm.php) | **Premier League 2015/16 → 2026/27**: 4,330 matches, latest **2026-12-14** (150 matches of 2026/27; counts refreshed 2026-12-15) | one row per match: score, half-time score, referee, shots, shots on target, fouls, corners, cards, betting odds; per-team xG from 2026/27 only | Dixon-Coles match model, current table, season simulation (`docs/METHODOLOGY.md` §10); dashboard page "Title race 2026/27" (called "Premier League 2026/27" until 2026-12-15) | "free" but "All Rights Reserved", no redistribution licence → **keep local, do not commit or republish**; attribute football-data.co.uk |
 
 ### Which season is used for what, and why
 * **Deep models (GCN, R-GCN, compatibility, xG, formation)** need *event* data: who passed to whom,
@@ -160,6 +160,13 @@ the Premier League alone with no flag, all five leagues with `--all-leagues`, ab
 
 ```powershell
 python -m src.models.match_outcome.dixon_coles --all-leagues
+```
+
+The title race week by week, current season and the finished 2023/24–2025/26 seasons replayed with only the
+results known at the time (about 1.5 minutes; after the command above):
+
+```powershell
+python -m src.models.match_outcome.title_race_history --all-leagues
 ```
 
 Club seasons 2015/16 → current (page *Club seasons 2015–2027*; seconds):

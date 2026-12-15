@@ -13,7 +13,7 @@ import streamlit as st
 import data_access as da
 import ui
 from src.models.match_outcome.dixon_coles import expected_goals, outcome_probs, score_matrix
-from src.viz.pitch import AQUA, BLUE, GRID, INK, INK2, MUTED, ORANGE, SEQ, SURFACE, style_figure
+from src.viz.pitch import AQUA, BLUE, GRID, INK, INK2, MUTED, ORANGE, SEQ, SERIES, SURFACE, style_figure
 
 AXIS_COLOR = "#6b7584"
 MODEL_NAME = {"dixon_coles": "Dixon-Coles", "independent_poisson": "Independent Poisson (ρ = 0)",
@@ -78,15 +78,18 @@ def render(ctx):
         c2.markdown('<p class="ss-side-label">Independent of the event dataset</p>Team strength comes from a '
                     'Dixon-Coles model refitted on every result so far; projections from simulating the remaining '
                     'fixtures.', unsafe_allow_html=True)
-    sub = st.tabs([":material/format_list_numbered: Table & projection", ":material/bolt: Team strength",
-                   ":material/swords: Matchup explorer", ":material/fact_check: Model evaluation"])
+    sub = st.tabs([":material/format_list_numbered: Table & projection", ":material/show_chart: Title race over time",
+                   ":material/bolt: Team strength", ":material/swords: Matchup explorer",
+                   ":material/fact_check: Model evaluation"])
     with sub[0]:
         table_tab(table, sim, pos, results, season, focus, cur, lname)
     with sub[1]:
-        strength_tab(ratings, results, season, focus, params)
+        race_tab(league, lname, focus, ctx.get("coach", True))
     with sub[2]:
-        matchup_tab(params, results, season, teams, focus, league)
+        strength_tab(ratings, results, season, focus, params)
     with sub[3]:
+        matchup_tab(params, results, season, teams, focus, league)
+    with sub[4]:
         evaluation_tab(met, keys)
 
 
@@ -196,6 +199,190 @@ def table_tab(table, sim, pos, results, season, focus, cur, lname="Premier Leagu
     ui.limitation(f"{cur['simulation_note'].capitalize()}.{h2h} {cur['remaining_fixtures']} remaining fixtures; no "
                   "fixture-date, injury or transfer information is used, and points deductions are not included. "
                   "Top 4 is a position band, not a claim about European places.")
+
+
+RACE_METRICS = {"Title": ("p_title", "title"), "Top 4": ("p_top4", "top4"),
+                "Relegation": ("p_relegation", "relegation")}
+
+
+def _race_lines(h, col, focus, max_lines=6):
+    """Clubs worth a line: at least 5 % at some point, the highest now first; the highlighted club always."""
+    last = h[h["snapshot"] == h["snapshot"].max()].set_index("team")
+    peak = h.groupby("team")[col].max()
+    keep = last.loc[peak[peak >= 0.05].index, col].sort_values(ascending=False).index[:max_lines].tolist()
+    if focus in peak.index and focus not in keep and peak[focus] > 0:
+        keep.append(focus)
+    # colour follows the club, in a fixed order (table position at the last snapshot), not the metric's ranking
+    return sorted(keep, key=lambda t: last.loc[t, "position_now"])
+
+
+def race_tab(league, lname, focus, coach=True):
+    hist = da.match_outcome("title_race_history.csv", league)
+    val = da.match_outcome("title_race_validation.json")
+    if hist is None:
+        st.info("Build it first (local only): `python -m src.models.match_outcome.title_race_history --all-leagues`",
+                icon=":material/build:")
+        return
+    seasons = sorted(hist["season"].unique(), reverse=True)
+    current = hist.loc[hist["current"], "season"].max() if hist["current"].any() else None
+    with ui.toolbar("race"):
+        c1, c2 = st.columns([1.3, 1])
+        skey = f"tr_season_{league}"
+        season = ui.sticky_choice(skey, seasons, seasons[0])
+        c1.pills("Season", seasons, key=skey,
+                 format_func=lambda x: f"{x} (now)" if x == current else x)
+        metric = ui.sticky_choice("tr_metric", list(RACE_METRICS), "Title")
+        c2.pills("Chance of", list(RACE_METRICS), key="tr_metric")
+    col, ev = RACE_METRICS[metric]
+    h = hist[hist["season"] == season].copy()
+    h["snapshot"] = pd.to_datetime(h["snapshot"])
+    snaps = sorted(h["snapshot"].unique())
+    first, last = h[h["snapshot"] == snaps[0]].set_index("team"), h[h["snapshot"] == snaps[-1]].set_index("team")
+    finished = season != current
+    story = next((c for c in (val or {}).get("champions", []) if c["league"] == league and c["season"] == season),
+                 None)
+
+    # ---- headline and key findings ----
+    change = (last[col] - first[col]).sort_values()
+    lead = last[col].idxmax()
+    if finished and story and ev == "title":
+        champ = story["champion"]
+        title = (f"{ui.esc(champ)} won {lname} {season}: {ui.chance(story['preseason_p_title'])} before the season"
+                 + (f", favourite for good from {pd.Timestamp(story['favourite_from_date']):%d %b %Y}"
+                    if story["favourite_from_date"] else ""))
+    elif finished:
+        title = f"{lname} {season}: chance of {metric.lower()} week by week, as the model saw it at the time"
+    else:
+        title = (f"{ui.esc(lead)}: {ui.chance(first.loc[lead, col])} before the season, "
+                 f"{ui.chance(last.loc[lead, col])} now ({metric.lower()})")
+    items = [("Biggest rise", f"{ui.esc(change.index[-1])} {ui.chance(first.loc[change.index[-1], col])} → "
+              f"{ui.chance(last.loc[change.index[-1], col])}", f"Chance of {metric.lower()}, first week to "
+              + ("last week" if finished else "now")),
+             ("Biggest fall", f"{ui.esc(change.index[0])} {ui.chance(first.loc[change.index[0], col])} → "
+              f"{ui.chance(last.loc[change.index[0], col])}", f"Chance of {metric.lower()}, first week to "
+              + ("last week" if finished else "now"))]
+    fav = h.loc[h.groupby("snapshot")[col].idxmax()].set_index("snapshot")["team"]
+    since = next((i for i in range(len(snaps)) if (fav.loc[snaps[i]:] == fav.iloc[-1]).all()), 0)
+    items.append(("Top of this chart", ui.esc(fav.iloc[-1]),
+                  f"Highest {metric.lower()} chance in every week since {pd.Timestamp(snaps[since]):%d %b %Y}"
+                  + (f" ({len(snaps) - since} of {len(snaps)} weeks)" if since else " (all season)")))
+    if focus in last.index:
+        items.append((f"{focus}", f"{ui.chance(first.loc[focus, col])} → {ui.chance(last.loc[focus, col])}",
+                      f"Chance of {metric.lower()}; now {ui.ordinal(int(last.loc[focus, 'position_now']))} on "
+                      f"{int(last.loc[focus, 'points'])} points"
+                      + (f", finished {ui.ordinal(int(last.loc[focus, 'final_pos']))}" if finished else "")))
+    ui.takeaways(items, title=f"Key findings · {len(snaps)} weekly snapshots")
+
+    # ---- the chart ----
+    lines = _race_lines(h, col, focus)
+    with ui.panel(title, "Before every week, the model is refitted on the results so far only and the rest of the "
+                  "season is simulated (4,000 runs a week; the last point of the current season uses the main page's "
+                  "20,000). Hover for the table at that moment." + (" The last point is the final week before the "
+                  "end of the season." if finished else ""), key="tr_chart"):
+        fig = go.Figure()
+        for i, t in enumerate(lines):
+            d = h[h["team"] == t].sort_values("snapshot")
+            mine = t == focus
+            color = SERIES[i % len(SERIES)] if len(lines) <= len(SERIES) else (BLUE if mine else MUTED)
+            fig.add_trace(go.Scatter(
+                x=d["snapshot"], y=d[col], mode="lines+markers", name=t,
+                line=dict(color=color, width=3.5 if mine else 2), marker=dict(size=5 if mine else 4),
+                customdata=np.stack([[ui.ordinal(int(x)) for x in d["position_now"]], d["points"], d["played"]], 1),
+                hovertemplate=f"{ui.esc(t)}: %{{y:.0%}} · %{{customdata[0]}}, %{{customdata[1]}} pts after "
+                              "%{customdata[2]} games<extra></extra>"))
+        fig.update_layout(yaxis=dict(title=f"chance of {metric.lower()}", tickformat=".0%", range=[-0.02, 1.02]),
+                          xaxis_title="week (results before that Monday only)", hovermode="x unified",
+                          legend=dict(orientation="h", y=-0.22, yanchor="top"))
+        st.plotly_chart(style_figure(fig, 440, legend_top=False))
+        hidden = h["team"].nunique() - len(lines)
+        if hidden:
+            st.caption(f"{hidden} other clubs never reached 5 % and are not drawn"
+                       + (f"; {ui.esc(focus)} is drawn with a thicker line." if focus in lines else "."))
+
+    # ---- were these odds any good? (finished seasons only) ----
+    if not val:
+        return
+    e = val["events"][ev]
+    rel = pd.DataFrame(e["reliability"])
+    band = rel[(rel["mean_predicted"] >= 0.7) & (rel["mean_predicted"] < 0.9)]
+    lo, hi = e["diff_ci95"]
+    v = ui.verdict([lo, hi], higher_is_better=False)
+    plain = {"better": "more accurate than", "worse": "less accurate than",
+             "tied": "not clearly different from"}[v]
+    lines_ev = []
+    if len(band):
+        b = band.iloc[0]
+        lines_ev.append(f"<b>Were these odds any good?</b> In {val['league_seasons']} finished seasons "
+                        f"({', '.join(da.LEAGUE_NAMES[k] for k in val['leagues'])}; 2023/24–2025/26), when the model "
+                        f"gave a club about {b['mean_predicted']:.0%} for {metric.lower()}, it happened "
+                        f"{b['observed']:.0%} of the time ({int(b['n']):,} club-weeks).")
+    lines_ev.append(f"Against a version that only reads the table (every club equally strong), the ratings are "
+                    f"<b>{plain}</b> it for {metric.lower()} (Brier {e['brier_model']:.4f} vs "
+                    f"{e['brier_equal_strength']:.4f}; better in {e['seasons_model_better']} of "
+                    f"{val['league_seasons']} seasons).")
+    ui.evidence(lines_ev)
+    if coach:
+        race_validation(val, ev, metric)
+
+
+def race_validation(val, ev, metric):
+    rows = []
+    for k, label in (("title", "Title"), ("top4", "Top 4"), ("relegation", "Relegation (direct)")):
+        e = val["events"][k]
+        v = ui.verdict(e["diff_ci95"], higher_is_better=False)
+        rows.append({"Event": label, "Brier · model": e["brier_model"],
+                     "Brier · table only": e["brier_equal_strength"],
+                     "Δ model − table only (95 % CI)": ui.fmt_ci(e["diff_ci95"], 4),
+                     "Verdict": {"better": "model better", "worse": "table only better",
+                                 "tied": "not distinguishable"}[v],
+                     "Seasons model better": f"{e['seasons_model_better']} / {val['league_seasons']}"})
+    l, r = st.columns([1.25, 1])
+    with l:
+        with ui.panel("Replayed odds against the final tables",
+                      f"{val['snapshots']:,} weekly snapshots of {val['league_seasons']} finished league-seasons, each "
+                      "using only earlier results. Lower Brier is better; the interval resamples whole seasons, "
+                      "because the weeks of one season are strongly linked.", key="tr_val"):
+            st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
+                c: st.column_config.NumberColumn(format="%.4f") for c in ("Brier · model", "Brier · table only")})
+            pairs = (("title", "Title"), ("top4", "Top 4"), ("relegation", "Relegation"))
+            by = pd.DataFrame([{"League": da.LEAGUE_NAMES[k],
+                                **{c: v for e, lab in pairs for c, v in (
+                                    (f"{lab} · model", val["events"][e]["by_league"][k]["model"]),
+                                    (f"{lab} · table only", val["events"][e]["by_league"][k]["equal"]))}}
+                               for k in val["leagues"]])
+            st.caption("Brier by league (three seasons each, so no intervals):")
+            st.dataframe(by, hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.4f")
+                                                             for c in by.columns if c != "League"})
+    with r:
+        rel = pd.DataFrame(val["events"][ev]["reliability"])
+        with ui.panel(f"Calibration · chance of {metric.lower()}", "Predicted vs observed share, all club-weeks; on "
+                      "the diagonal = honest probabilities. Dot size = number of club-weeks.", key="tr_cal"):
+            fig = go.Figure()
+            fig.add_scatter(x=[0, 1], y=[0, 1], mode="lines", line=dict(color=INK2, width=1), name="perfect",
+                            hoverinfo="skip")
+            fig.add_scatter(x=rel["mean_predicted"], y=rel["observed"], mode="markers+lines", name="model",
+                            line=dict(color=BLUE, width=2),
+                            marker=dict(size=np.clip(np.sqrt(rel["n"]) * 0.9, 7, 26), color=BLUE,
+                                        line=dict(color=SURFACE, width=2)),
+                            customdata=rel["n"], hovertemplate="predicted %{x:.0%}<br>happened %{y:.0%}<br>"
+                                                               "%{customdata:,} club-weeks<extra></extra>")
+            fig.update_layout(xaxis=dict(title="predicted chance", tickformat=".0%", range=[-0.02, 1.02]),
+                              yaxis=dict(title="share that happened", tickformat=".0%", range=[-0.02, 1.02]),
+                              showlegend=False)
+            st.plotly_chart(style_figure(fig, 400))
+    with ui.details("How early did the model see each champion?"):
+        st.dataframe(pd.DataFrame([{
+            "League": da.LEAGUE_NAMES[c["league"]], "Season": c["season"], "Champion": c["champion"],
+            "Pre-season chance": c["preseason_p_title"], "Pre-season favourite": c["preseason_favourite"],
+            "Favourite for good from": c["favourite_from_date"] or "—",
+            "Matches played then": c["favourite_from_matches_played"],
+            "Lowest chance": c["lowest_p_title"]} for c in val["champions"]]), hide_index=True, column_config={
+            "Pre-season chance": st.column_config.NumberColumn(format="percent"),
+            "Lowest chance": st.column_config.NumberColumn(format="percent")})
+    ui.limitation("Final positions use points, goal difference and goals; La Liga and Serie A really use head-to-head "
+                  "first, and deductions are not included. Ratings know only goals, so injuries, transfers and "
+                  "managers changing appear only as results change. Only three finished seasons per league: the "
+                  "league-by-league numbers are noisy.")
 
 
 def strength_tab(ratings, results, season, focus, params):

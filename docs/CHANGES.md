@@ -468,3 +468,21 @@ kept when clicked twice; browser check at 1440 px and 375 px. Results: Dixon-Col
 bookmakers in all five leagues (`docs/METHODOLOGY.md` §10.1). Data and artifacts stay local. Status:
 implemented and tested.
 
+### Title race over time (2026-12-15)
+
+Asked for: a graph of how the title race moved, week by week.
+
+| File | Change |
+|---|---|
+| `src/models/match_outcome/title_race_history.py` *(new)* | Before every week of 2026/27 and of 2023/24–2025/26: refit on earlier results only, table at that moment, 4,000 simulations of the rest; a table-only ablation (every club equal); Brier scores against the final tables with a bootstrap over league-seasons; reliability tables; how early each champion was seen. The current point reproduces the main simulation exactly (asserted) |
+| `app/views/current_season.py` | New tab *Title race over time*: season and metric pills, one line per club that reached 5 %, key findings, a calibration sentence for fans, validation tables and a reliability chart for analysts |
+| `app/views/overview.py` | "Did you know?": the least expected champion of the replayed seasons |
+| `app/views/learn.py` | New terms "Title odds, week by week" and "Brier score" (24 terms) |
+| `tests/test_core.py` | Snapshot table and fixtures use only earlier results; Brier and champion story on a toy season (51 tests) |
+| docs | METHODOLOGY §10 and §10.1 refreshed to results through 2026-12-13/14 (same conclusions); new §10.2; DATA, README, DEMO |
+
+Checked: 51 tests pass; every league × season × metric (60 combinations) in both views headless without
+errors; the season and metric pills keep their value when clicked twice; browser check. Result: calibrated
+(about 80 % → 79 %), ratings better than the table alone for top 4 and relegation, title not
+distinguishable over 15 seasons. Data and artifacts stay local. Status: implemented and tested.
+

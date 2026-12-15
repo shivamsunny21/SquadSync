@@ -92,6 +92,10 @@ if the pipeline is re-run they reproduce exactly (fixed seed 42, no training ran
   count, recent ones more). Say that this is the model's assumption, not team news.
 * *Model evaluation* → "Same model, five leagues": beats the base rate in 5 of 5, behind the bookmakers in
   5 of 5. Lower RPS in some leagues means easier-to-call matches, not a better model.
+* *Title race over time*: Serie A → 2024/25 → Title. Napoli had about 1 % in August and only became
+  favourites for good on 28 Apr 2025; Inter fell from 85 %. Every point uses only results before that week.
+* "Were these odds any good?": clubs given about 80 % won the title 79 % of the time (15 finished seasons);
+  the ratings beat the table alone for top 4 and relegation, not clearly for the title.
 
 ## 4f. Fan view and Learn (45 s)
 * The app opens in the Fan view: Home shows "this season" for any club of the five leagues and seven

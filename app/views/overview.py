@@ -1,3 +1,4 @@
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -384,6 +385,17 @@ def _did_you_know():
         items.append(("Leicester 2015/16", f"Won the title in {e['champion_p_title'] * 100:.0f} % of replays",
                       f"Play that season {j['n_sim']:,} times with the same chances: {ui.esc(e['most_likely_champion'])} "
                       f"win it {e['its_p_title'] * 100:.0f} % of the time."))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        v = da.match_outcome("title_race_validation.json")
+        c = min(v["champions"], key=lambda c: c["preseason_p_title"])
+        items.append((f"{c['champion']} {c['season']}", f"{ui.chance(c['preseason_p_title'])} title chance in August",
+                      f"Champions of {LEAGUE_NAMES[c['league']]} all the same. Replaying that season week by week, "
+                      f"the model only made them favourites for good on "
+                      f"{pd.Timestamp(c['favourite_from_date']):%d %b %Y}."
+                      if c["favourite_from_date"] else
+                      f"Champions of {LEAGUE_NAMES[c['league']]} all the same."))
     except Exception:  # noqa: BLE001
         pass
     try:

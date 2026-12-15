@@ -396,6 +396,35 @@ def test_season_simulation_relegation_and_playoff_places():
     assert LEAGUES["bundesliga"][1:] == (2, 1) and LEAGUES["seriea"][1:] == (3, 0)
 
 
+def test_title_race_history_uses_only_earlier_results_and_scores_correctly():
+    from src.models.match_outcome.title_race_history import (brier_by_season, champion_story, equal_strength,
+                                                             fixtures_left, table_at)
+    teams = ["A", "B", "C", "D"]
+    m = pd.DataFrame({"season": "X", "date": pd.to_datetime(["2020-01-01", "2020-01-08"]),
+                      "home_team": ["A", "C"], "away_team": ["B", "D"], "home_goals": [1, 0], "away_goals": [0, 0]})
+    before = m[m["date"] < "2020-01-05"]                      # the second match is after the snapshot
+    t = table_at(before, "X", teams)
+    assert len(t) == 4 and t.iloc[0]["team"] == "A" and t["points"].sum() == 3 and t["played"].sum() == 2
+    t0 = table_at(m.iloc[:0], "X", teams)                     # before kick-off: every club listed on 0
+    assert len(t0) == 4 and (t0["points"] == 0).all()
+    fx = fixtures_left(before, teams, promoted=["D"])
+    assert len(fx) == 4 * 3 - 1 and ("A", "B") not in set(zip(fx.home_team, fx.away_team))
+    assert fx.loc[fx.home_team == "D", "home_promoted"].all()
+    eq = equal_strength({"base": 0.1, "home": 0.2, "rho": 0.0, "prom_att": 0.3, "prom_def": 0.2,
+                         "att": {"A": 1.0}, "dfn": {"A": 1.0}})
+    assert eq["att"] == {} and eq["dfn"] == {} and eq["prom_att"] == 0 and eq["base"] == 0.1
+    # two snapshots of a two-club toy season: A ends first
+    h = pd.DataFrame({"league": "epl", "season": "X", "team": ["A", "B"] * 2, "final_pos": [1, 2] * 2,
+                      "snapshot": pd.to_datetime(["2020-01-01"] * 2 + ["2020-01-08"] * 2),
+                      "p_title": [0.4, 0.6, 0.9, 0.1], "eq_p_title": [0.5] * 4, "matches_played": [0, 0, 1, 1],
+                      **{c: [0.0] * 4 for c in ("p_top4", "eq_p_top4", "p_relegation", "eq_p_relegation")}})
+    b = brier_by_season(h).set_index("event").loc["title"]
+    assert b["model"] == pytest.approx((0.36 + 0.36 + 0.01 + 0.01) / 4) and b["equal"] == pytest.approx(0.25)
+    c = champion_story(h)[0]
+    assert c["champion"] == "A" and c["preseason_favourite"] == "B" and c["favourite_from_snapshot"] == 2
+    assert c["preseason_p_title"] == pytest.approx(0.4) and c["favourite_from_matches_played"] == 1
+
+
 def test_synergy_shrinks_to_expectation_without_history():
     from src.models.compatibility.synergy import credibility_rate, synergy_lift, team_scale
     assert credibility_rate(j=5.0, m=0.0, e=2.0) == pytest.approx(2.0)          # no history -> expectation
